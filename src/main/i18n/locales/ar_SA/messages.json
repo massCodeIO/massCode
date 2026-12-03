@@ -1,0 +1,146 @@
+{
+  "confirm": {
+    "delete": "هل تريد حذف \"{{name}}\"؟",
+    "deleteVariable": "هل تريد حذف المتغير \"{{name}}\"؟",
+    "deleteUnnamedVariable": "هل تريد حذف هذا المتغير؟",
+    "unprotectHttpSecret": "إيقاف حماية \"{{name}}\"؟",
+    "deletePermanently": "هل تريد حذف \"{{name}}\" نهائيًا؟",
+    "deleteConfirmMultipleSnippets": "هل تريد حذف {{count}} من المقتطفات المحددة نهائيًا؟",
+    "emptyTrash": "هل تريد حذف جميع المقتطفات في سلة المهملات نهائيًا؟",
+    "convertTaskToNote": "هل تريد تحويل \"{{name}}\" إلى ملاحظة مرة أخرى؟",
+    "moveVaultOverwrite": [
+      "هل تريد الكتابة فوق المجلد المحدد؟",
+      "المجلد المحدد غير فارغ. سيتم استبدال محتوياته بمحتويات الخزنة الحالية."
+    ],
+    "vaultDoctorApply": [
+      "هل تريد تطبيق إصلاحات الخزنة؟",
+      "سيطبّق massCode إصلاحات البيانات الوصفية الآمنة وقرارات المعرّفات المكررة المحددة. ستُتجاوز التعارضات غير المحددة."
+    ]
+  },
+  "success": {
+    "copied": "تم النسخ إلى الحافظة",
+    "vaultMoved": "تم نقل الخزنة بنجاح.",
+    "vaultLoaded": "تم تحميل الخزنة بنجاح.",
+    "licenseActivated": "تم تفعيل الترخيص. شكرًا لدعمك massCode!",
+    "noteExported": "تم تصدير الملاحظة بنجاح.",
+    "noteFolderSiteExported": "تم تصدير مجلد الملاحظات كموقع HTML.",
+    "vaultDoctorApplied": "الإصلاحات المطبّقة بواسطة Vault Doctor: {{count}}.",
+    "vaultDoctorClean": "لم يعثر Vault Doctor على أي مشكلات.",
+    "artifactExported": "تم حفظ الملف"
+  },
+  "warning": {
+    "noUndo": "لا يمكن التراجع عن هذا الإجراء.",
+    "httpSecretToPlainText": "ستُنقل قيمته إلى البيئة كنص عادي، وبالتالي ستُخزَّن في الخزنة وتُزامَن معها.",
+    "allSnippetsMoveToTrash": "سيتم نقل جميع المقتطفات في هذا المجلد إلى سلة المهملات.",
+    "taskPropertiesRemoved": "ستتم إزالة حالة المهمة وأولويتها وتاريخ استحقاقها.",
+    "deleteTag": "سيؤدي هذا أيضًا إلى إزالة هذا الوسم من جميع المقتطفات.",
+    "createDb": "يرجى تحديد مجلد آخر",
+    "htmlCssPreview": "أضف جزء HTML لعرض النتيجة. أضف CSS للتنسيق وJavaScript للتفاعل.",
+    "codeBlockRenderer": [
+      "عند استخدام Codemirror، يجب أن تطابق اللغة المحددة لكتلة الكود إحدى قيم",
+      "languages"
+    ],
+    "vaultDoctorConflicts": "الخزنة: تعارضات المزامنة التي تحتاج إلى اهتمام: {{count}}",
+    "vaultDoctorReview": "مراجعة",
+    "vaultDoctorNotReady": "لا تزال الخزنة قيد المزامنة مع التخزين السحابي. أعد الفحص بعد قليل.",
+    "cloudFileNotReady": "لا يزال هذا العنصر قيد المزامنة من التخزين السحابي. أعد المحاولة بعد قليل.",
+    "noteExportIncomplete": "تم حفظ التصدير مع بعض القيود: {{details}}",
+    "noteExportLoss": {
+      "mermaid": "أُبقيت المخططات كنص مصدري",
+      "drawings": "معاينات الرسومات مفقودة",
+      "managedImages": "الصور المُدارة غير متاحة",
+      "remoteImages": "تم حظر الصور البعيدة",
+      "richFormatting": "تم الإبقاء على تنسيق المحرر بصيغة Markdown",
+      "internalLinks": "تم الإبقاء على الروابط الداخلية كنص"
+    }
+  },
+  "error": {
+    "fragmentOrderFailed": "تعذّر حفظ ترتيب الأجزاء. أعد المحاولة.",
+    "formatFailed": "تعذّر تنسيق الجزء أو حفظه.",
+    "secretNameRequired": "أدخل اسمًا للسر قبل حفظ قيمته.",
+    "secretEnvironmentMissing": "هذه البيئة لم تعد موجودة.",
+    "secretEncryptionUnavailable": "تعذّر تخزين الأسرار: لا يتوفر تشفير على مستوى نظام التشغيل في هذا النظام.",
+    "secretSaveFailed": "فشل حفظ السر.",
+    "secretRevealFailed": "فشلت قراءة السر. ربما حفظه مستخدم آخر لنظام التشغيل.",
+    "entryNameEmpty": "لا يمكن أن يكون الاسم فارغًا.",
+    "entryNameLeadingDot": "لا يمكن أن يبدأ الاسم بنقطة.",
+    "entryNameInvalidChars": "لا يمكن أن يحتوي الاسم على هذه الأحرف: {{- chars}}",
+    "entryNameTrailingDot": "لا يمكن أن ينتهي الاسم بنقطة.",
+    "entryNameWindowsReserved": "هذا الاسم محجوز في Windows.",
+    "entryNameNoteConflict": "توجد ملاحظة بهذا الاسم في هذا المجلد بالفعل.",
+    "entryNameSnippetConflict": "يوجد مقتطف بهذا الاسم في هذا المجلد بالفعل.",
+    "entryNameRequestConflict": "يوجد طلب بهذا الاسم في هذا المجلد بالفعل.",
+    "entryNameFolderConflict": "يوجد مجلد بهذا الاسم في هذا المستوى بالفعل.",
+    "vaultPathRequired": "مسار الخزنة مطلوب.",
+    "licenseInvalid": "مفتاح الترخيص غير صالح",
+    "noteExportFailed": "فشل تصدير الملاحظة.",
+    "noteFolderSiteExportFailed": "فشل تصدير مجلد الملاحظات.",
+    "copyFailed": "فشل النسخ إلى الحافظة.",
+    "httpEnvironment": {
+      "load": "فشل تحميل البيئات.",
+      "create": "فشل إنشاء البيئة.",
+      "update": "فشل حفظ البيئة. لم تُحفظ تغييراتك.",
+      "delete": "فشل حذف البيئة.",
+      "activate": "فشل تبديل البيئة."
+    },
+    "artifactExportFailed": "تعذّر حفظ الملف"
+  },
+  "description": {
+    "storageVault": "اختر مجلد الخزنة. للمزامنة بين الأجهزة، حدد مجلدًا في iCloud Drive أو Google Drive أو Dropbox.",
+    "language": "لتطبيق تغييرات اللغة، يلزم إعادة تحميل التطبيق."
+  },
+  "special": {
+    "unsponsored": "بلا رعاية"
+  },
+  "donations": {
+    "trigger": {
+      "copy": {
+        "code": "المقتطفات المنسوخة: {{count}} 🚀",
+        "http": "عناصر HTTP المنسوخة: {{count}} 🚀",
+        "notes": "الملاحظات المنسوخة: {{count}} 🚀",
+        "math": "نتائج الحسابات المنسوخة: {{count}} 🚀",
+        "tools": "مخرجات الأدوات المنسوخة: {{count}} 🚀",
+        "drawings": "عناصر الرسم المنسوخة: {{count}} 🚀"
+      },
+      "created": {
+        "code": "المقتطفات المنشأة: {{count}} 🎉",
+        "http": "طلبات HTTP المنشأة: {{count}} 🎉",
+        "notes": "الملاحظات المنشأة: {{count}} 🎉",
+        "math": "الأوراق المنشأة: {{count}} 🎉",
+        "drawings": "الرسومات المنشأة: {{count}} 🎉"
+      },
+      "sent": {
+        "http": "طلبات HTTP المرسلة: {{count}} 🚀"
+      },
+      "streak_7": {
+        "title": "7 أيام متتالية 🔥"
+      },
+      "streak_30": {
+        "title": "شهر مع massCode 🎊"
+      },
+      "streak_100": {
+        "title": "100 يوم مع massCode 🏆"
+      }
+    },
+    "body": {
+      "full": "مرحبًا، أنا أنطون 👋\nأطوّر massCode وأصونه بمفردي. إن كان يفيدك في عملك، فادعم المشروع ليواصل النمو.",
+      "short": "هل يعجبك massCode؟ ادعم المشروع ليواصل النمو."
+    },
+    "actions": {
+      "support": "دعم",
+      "dismiss": "ليس الآن"
+    }
+  },
+  "release": {},
+  "update": {
+    "available": "الإصدار {{newVersion}} متاح الآن للتنزيل.\nإصدارك الحالي هو {{oldVersion}}.",
+    "noAvailable": "لا توجد تحديثات متاحة حاليًا.",
+    "downloading": "يجري تنزيل التحديث v{{version}} في الخلفية. ستظهر لك رسالة لإعادة التشغيل عند جاهزيته.",
+    "availableToast": "يتوفر تحديث",
+    "goToGitHub": "الانتقال إلى GitHub",
+    "downloaded": "التحديث v{{version}} جاهز. أعد تشغيل massCode لتطبيقه.",
+    "restart": "إعادة التشغيل",
+    "whatsNewToast": "اطلع على الجديد في massCode v{{version}}",
+    "releaseNotes": "ملاحظات الإصدار"
+  }
+}

@@ -24,7 +24,7 @@
     "licenseActivated": "تم تفعيل الترخيص. شكرًا لدعمك massCode!",
     "noteExported": "تم تصدير الملاحظة بنجاح.",
     "noteFolderSiteExported": "تم تصدير مجلد الملاحظات كموقع HTML.",
-    "vaultDoctorApplied": "طبّق Vault Doctor ‏{{count}} من الإصلاحات.",
+    "vaultDoctorApplied": "الإصلاحات المطبّقة بواسطة Vault Doctor: {{count}}.",
     "vaultDoctorClean": "لم يعثر Vault Doctor على أي مشكلات.",
     "artifactExported": "تم حفظ الملف"
   },
@@ -40,13 +40,13 @@
       "عند استخدام Codemirror، يجب أن تطابق اللغة المحددة لكتلة الكود إحدى قيم",
       "languages"
     ],
-    "vaultDoctorConflicts": "الخزنة: {{count}} من تعارضات المزامنة تحتاج إلى اهتمام",
+    "vaultDoctorConflicts": "الخزنة: تعارضات المزامنة التي تحتاج إلى اهتمام: {{count}}",
     "vaultDoctorReview": "مراجعة",
     "vaultDoctorNotReady": "لا تزال الخزنة قيد المزامنة مع التخزين السحابي. أعد الفحص بعد قليل.",
     "cloudFileNotReady": "لا يزال هذا العنصر قيد المزامنة من التخزين السحابي. أعد المحاولة بعد قليل.",
     "noteExportIncomplete": "تم حفظ التصدير مع بعض القيود: {{details}}",
     "noteExportLoss": {
-      "mermaid": "تم الإبقاء على المخططات كمصدر",
+      "mermaid": "أُبقيت المخططات كنص مصدري",
       "drawings": "معاينات الرسومات مفقودة",
       "managedImages": "الصور المُدارة غير متاحة",
       "remoteImages": "تم حظر الصور البعيدة",
@@ -90,27 +90,27 @@
     "language": "لتطبيق تغييرات اللغة، يلزم إعادة تحميل التطبيق."
   },
   "special": {
-    "unsponsored": "غير مدعوم"
+    "unsponsored": "بلا رعاية"
   },
   "donations": {
     "trigger": {
       "copy": {
-        "code": "تم نسخ {{count}} من المقتطفات 🚀",
-        "http": "تم نسخ {{count}} من عناصر HTTP 🚀",
-        "notes": "تم نسخ {{count}} من الملاحظات 🚀",
-        "math": "تم نسخ {{count}} من نتائج الحسابات 🚀",
-        "tools": "تم نسخ {{count}} من مخرجات الأدوات 🚀",
-        "drawings": "تم نسخ {{count}} من عناصر الرسم 🚀"
+        "code": "المقتطفات المنسوخة: {{count}} 🚀",
+        "http": "عناصر HTTP المنسوخة: {{count}} 🚀",
+        "notes": "الملاحظات المنسوخة: {{count}} 🚀",
+        "math": "نتائج الحسابات المنسوخة: {{count}} 🚀",
+        "tools": "مخرجات الأدوات المنسوخة: {{count}} 🚀",
+        "drawings": "عناصر الرسم المنسوخة: {{count}} 🚀"
       },
       "created": {
-        "code": "تم إنشاء {{count}} من المقتطفات 🎉",
-        "http": "تم إنشاء {{count}} من طلبات HTTP 🎉",
-        "notes": "تم إنشاء {{count}} من الملاحظات 🎉",
-        "math": "تم إنشاء {{count}} من الأوراق 🎉",
-        "drawings": "تم إنشاء {{count}} من الرسومات 🎉"
+        "code": "المقتطفات المنشأة: {{count}} 🎉",
+        "http": "طلبات HTTP المنشأة: {{count}} 🎉",
+        "notes": "الملاحظات المنشأة: {{count}} 🎉",
+        "math": "الأوراق المنشأة: {{count}} 🎉",
+        "drawings": "الرسومات المنشأة: {{count}} 🎉"
       },
       "sent": {
-        "http": "تم إرسال {{count}} من طلبات HTTP 🚀"
+        "http": "طلبات HTTP المرسلة: {{count}} 🚀"
       },
       "streak_7": {
         "title": "7 أيام متتالية 🔥"

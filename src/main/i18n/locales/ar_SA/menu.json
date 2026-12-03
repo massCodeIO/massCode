@@ -16,7 +16,7 @@
     "viewInGitHub": "عرض على GitHub",
     "changeLog": "سجل التغييرات",
     "reportIssue": "الإبلاغ عن مشكلة",
-    "giveStar": "منح نجمة",
+    "giveStar": "أضف نجمة",
     "extension": {
       "vscode": "إضافة VS Code",
       "raycast": "إضافة Raycast",
@@ -97,7 +97,7 @@
   "history": {
     "label": "السجل",
     "back": "رجوع",
-    "forward": "تقدّم"
+    "forward": "إلى الأمام"
   },
   "devtools": {
     "label": "أدوات المطوّر"

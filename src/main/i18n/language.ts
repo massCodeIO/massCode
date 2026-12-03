@@ -1,4 +1,5 @@
 export const language = {
+  ar_SA: 'العربية',
   cs_CZ: 'Čeština',
   de_DE: 'Deutsch',
   el_GR: 'Ελληνικά',

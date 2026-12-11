@@ -49,8 +49,6 @@ const name = computed({
       content => content.id === props.id,
     )
 
-    // value === undefined: тело фрагмента ещё не загружено, переименование
-    // отправило бы пустой контент.
     if (
       selectedSnippetRecordStatus.value !== 'ready'
       || selectedSnippet.value?.id !== state.snippetId
@@ -61,11 +59,7 @@ const name = computed({
     }
 
     pendingName.value = v
-    addToUpdateContentQueue(selectedSnippet.value.id, content.id, {
-      label: v,
-      language: content.language,
-      value: content.value,
-    })
+    addToUpdateContentQueue(selectedSnippet.value.id, content.id, { label: v })
   },
 })
 

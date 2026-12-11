@@ -486,9 +486,9 @@ async function applyDisplayedContent() {
 
   let nextValue = content?.value ?? ''
   if (snippetId && contentId) {
-    const pendingUpdate = getPendingContentUpdate(snippetId, contentId)
-    if (pendingUpdate)
-      nextValue = pendingUpdate.value ?? ''
+    const pendingValue = getPendingContentUpdate(snippetId, contentId)?.value
+    if (pendingValue !== undefined)
+      nextValue = pendingValue ?? ''
     if (
       isSameContent
       && editor
@@ -543,12 +543,10 @@ function saveEditorContent() {
     return
   }
   const value = editor.state.doc.toString()
-  if (content.value !== value) {
-    addToUpdateContentQueue(selectedSnippet.value.id, content.id, {
-      label: content.label,
-      value,
-      language: content.language,
-    })
+  const snippetId = selectedSnippet.value.id
+  // Undo or Redo can return to the confirmed text while an older edit is unsaved.
+  if (content.value !== value || isContentUpdateBusy(snippetId, content.id)) {
+    addToUpdateContentQueue(snippetId, content.id, { value })
   }
 }
 function onImageDrop(event: DragEvent) {

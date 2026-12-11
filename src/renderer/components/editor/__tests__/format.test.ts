@@ -1,3 +1,4 @@
+import type { SnippetContentsUpdate } from '@/services/api/generated'
 import { redo, undo, undoDepth } from '@codemirror/commands'
 import { json } from '@codemirror/lang-json'
 import { language } from '@codemirror/language'
@@ -21,6 +22,8 @@ const mock = vi.hoisted(() => ({
   invoke: vi.fn(),
   flush: vi.fn(),
   queue: vi.fn(),
+  pendingContent: vi.fn<() => SnippetContentsUpdate | undefined>(),
+  isContentBusy: vi.fn(() => false),
   loadLanguage: vi.fn(),
   created: vi.fn(),
   sonner: vi.fn(),
@@ -45,8 +48,8 @@ vi.mock('@/composables', () => ({
   useSnippetUpdate: () => ({
     flushSnippetContent: mock.flush,
     addToUpdateContentQueue: mock.queue,
-    getPendingContentUpdate: () => undefined,
-    isContentUpdateBusy: () => false,
+    getPendingContentUpdate: mock.pendingContent,
+    isContentUpdateBusy: mock.isContentBusy,
   }),
   useResizeHandle: () => {},
   useDonations: () => ({}),
@@ -271,6 +274,41 @@ it('keeps formatting undoable and resets history even when the next fragment has
   expect(mock.cm.state.selection.main.head).toBe(0)
   app.unmount()
 })
+
+it('queues Undo and Redo when the active fragment is busy even if the result matches saved text', async () => {
+  const { bindings, app } = await setup()
+  const original = mock.source
+  const edited = `${original};`
+  bindings.saveEditorContent()
+  expect(mock.queue).not.toHaveBeenCalled()
+
+  mock.cm.dispatch({ changes: { from: original.length, insert: ';' } })
+  bindings.saveEditorContent()
+  expect(mock.queue).toHaveBeenLastCalledWith(1, 2, { value: edited })
+
+  mock.isContentBusy.mockReturnValueOnce(true)
+  expect(undo(mock.cm)).toBe(true)
+  bindings.saveEditorContent()
+  expect(mock.isContentBusy).toHaveBeenLastCalledWith(1, 2)
+  expect(mock.queue).toHaveBeenLastCalledWith(1, 2, { value: original })
+
+  mock.snippets.selectedSnippetContent.value.value = edited
+  mock.isContentBusy.mockReturnValueOnce(true)
+  expect(redo(mock.cm)).toBe(true)
+  bindings.saveEditorContent()
+  expect(mock.queue).toHaveBeenLastCalledWith(1, 2, { value: edited })
+  app.unmount()
+})
+
+it('loads the saved text when only a fragment rename is pending', async () => {
+  const { bindings, app } = await setup(false)
+  mock.pendingContent.mockReturnValueOnce({ label: 'New label' })
+  await bindings.init()
+  expect(mock.created).toHaveBeenCalledOnce()
+  expect(mock.source).toBe('const x=1')
+  app.unmount()
+})
+
 it('preserves clamped selection and viewport on same-fragment external updates', async () => {
   const { bindings, app } = await setup()
   mock.cm.dispatch({ selection: { anchor: 4, head: 9 } })

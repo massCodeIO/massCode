@@ -1,0 +1,112 @@
+{
+  "app": {
+    "label": "massCode",
+    "preferences": "الإعدادات",
+    "devtools": "أدوات المطوّر",
+    "update": "التحقق من التحديثات...",
+    "quit": "إنهاء massCode",
+    "about": "حول massCode",
+    "hide": "إخفاء massCode",
+    "mathNotebook": "دفتر الحسابات"
+  },
+  "help": {
+    "label": "مساعدة",
+    "website": "الموقع الإلكتروني",
+    "documentation": "التوثيق",
+    "viewInGitHub": "عرض على GitHub",
+    "changeLog": "سجل التغييرات",
+    "reportIssue": "الإبلاغ عن مشكلة",
+    "giveStar": "أضف نجمة",
+    "extension": {
+      "vscode": "إضافة VS Code",
+      "raycast": "إضافة Raycast",
+      "alfred": "إضافة Alfred"
+    },
+    "donate": {
+      "openCollective": "التبرع عبر Open Collective",
+      "payPal": "التبرع عبر PayPal",
+      "gumroad": "التبرع عبر Gumroad (Visa وMastercard وغيرهما)"
+    },
+    "twitter": "X",
+    "devTools": "تبديل أدوات المطوّر"
+  },
+  "file": {
+    "label": "ملف",
+    "new": "جديد"
+  },
+  "view": {
+    "primarySidebar": "الشريط الجانبي الأساسي",
+    "secondarySidebar": "الشريط الجانبي الثانوي",
+    "label": "عرض",
+    "showSidebar": "إظهار/إخفاء الشريط الجانبي",
+    "layout": {
+      "label": "التخطيط",
+      "allPanels": "جميع اللوحات",
+      "listEditor": "القائمة + المحرر",
+      "editorOnly": "المحرر فقط"
+    },
+    "sortBy": {
+      "label": "الترتيب حسب",
+      "dateModified": "تاريخ التعديل",
+      "dateCreated": "تاريخ الإنشاء",
+      "name": "الاسم"
+    },
+    "sortOrder": {
+      "label": "اتجاه الترتيب",
+      "ascending": "تصاعدي",
+      "descending": "تنازلي"
+    },
+    "compactMode": "قائمة مضغوطة",
+    "hideCompletedTasks": "إخفاء المهام المكتملة"
+  },
+  "edit": {
+    "label": "تحرير",
+    "undo": "تراجع",
+    "redo": "إعادة",
+    "cut": "قص",
+    "copy": "نسخ",
+    "paste": "لصق",
+    "delete": "حذف",
+    "selectAll": "تحديد الكل",
+    "find": "بحث"
+  },
+  "editor": {
+    "label": "المحرر",
+    "copySnippet": "نسخ المقتطف",
+    "copyNote": "نسخ الملاحظة",
+    "format": "تنسيق",
+    "normalizeTerminalOutput": "توحيد فواصل الأسطر",
+    "mode": "الوضع",
+    "modeRaw": "Raw",
+    "modeLivePreview": "معاينة مباشرة",
+    "modePreview": "معاينة",
+    "previewCode": "معاينة الكود",
+    "previewScreenshot": "معاينة لقطة الشاشة",
+    "previewJson": "معاينة JSON",
+    "sendRequest": "إرسال الطلب",
+    "fontSizeIncrease": "تكبير الخط",
+    "fontSizeDecrease": "تصغير الخط",
+    "fontSizeReset": "إعادة ضبط حجم الخط"
+  },
+  "markdown": {
+    "preview": "معاينة",
+    "previewMarkdown": "معاينة Markdown",
+    "presentationMode": "وضع العرض التقديمي",
+    "previewMindmap": "معاينة الخريطة الذهنية"
+  },
+  "history": {
+    "label": "السجل",
+    "back": "رجوع",
+    "forward": "إلى الأمام"
+  },
+  "devtools": {
+    "label": "أدوات المطوّر"
+  },
+  "window": {
+    "label": "نافذة",
+    "minimize": "تصغير",
+    "zoom": "تكبير/تصغير",
+    "front": "إحضار الكل إلى الأمام",
+    "close": "إغلاق"
+  }
+}

@@ -1,0 +1,247 @@
+{
+  "label": "أدوات المطورين",
+  "generators": {
+    "label": "المولّدات",
+    "lorem": {
+      "label": "مولّد Lorem Ipsum",
+      "description": "توليد نص تجريبي",
+      "selectType": "تحديد النوع",
+      "maxCount": "الحد الأقصى {{count}}",
+      "types": {
+        "words": "كلمات",
+        "sentences": "جمل",
+        "paragraphs": "فقرات"
+      }
+    },
+    "json": {
+      "label": "مولّد JSON",
+      "description": "توليد بيانات JSON عشوائية بأنواع حقول متعددة",
+      "fields": "الحقول",
+      "fieldName": "اسم الحقل",
+      "selectType": "تحديد النوع",
+      "addField": "إضافة حقل",
+      "rowCount": "عدد الصفوف",
+      "maxRows": "الحد الأقصى 1000",
+      "categories": {
+        "general": "عام",
+        "person": "شخص",
+        "internet": "الإنترنت",
+        "location": "الموقع",
+        "finance": "المال",
+        "commerce": "التجارة",
+        "company": "الشركة",
+        "lorem": "Lorem",
+        "date": "التاريخ",
+        "number": "الرقم",
+        "phone": "الهاتف",
+        "image": "الصورة"
+      },
+      "types": {
+        "rowNumber": "رقم الصف",
+        "firstName": "الاسم الأول",
+        "lastName": "اسم العائلة",
+        "fullName": "الاسم الكامل",
+        "gender": "الجنس",
+        "jobTitle": "المسمى الوظيفي",
+        "email": "البريد الإلكتروني",
+        "username": "اسم المستخدم",
+        "password": "كلمة المرور",
+        "url": "URL",
+        "ipv4": "عنوان IP v4",
+        "ipv6": "عنوان IP v6",
+        "userAgent": "User Agent",
+        "city": "المدينة",
+        "country": "الدولة",
+        "streetAddress": "عنوان الشارع",
+        "zipCode": "الرمز البريدي",
+        "latitude": "خط العرض",
+        "longitude": "خط الطول",
+        "amount": "المبلغ",
+        "currencyCode": "رمز العملة",
+        "creditCardNumber": "رقم بطاقة الائتمان",
+        "productName": "اسم المنتج",
+        "price": "السعر",
+        "department": "القسم",
+        "companyName": "اسم الشركة",
+        "catchPhrase": "عبارة دعائية",
+        "word": "كلمة",
+        "sentence": "جملة",
+        "paragraph": "فقرة",
+        "past": "تاريخ سابق",
+        "future": "تاريخ مستقبلي",
+        "recent": "تاريخ حديث",
+        "birthdate": "تاريخ الميلاد",
+        "int": "عدد صحيح",
+        "float": "عدد عشري",
+        "boolean": "قيمة منطقية",
+        "phoneNumber": "رقم الهاتف",
+        "imei": "IMEI",
+        "avatar": "رابط الصورة الرمزية",
+        "imageUrl": "رابط الصورة"
+      }
+    }
+  },
+  "converters": {
+    "label": "المحوّلات",
+    "caseConverter": {
+      "label": "محوّل حالة الأحرف",
+      "description": "تحويل النص إلى حالات أحرف مختلفة",
+      "caseType": {
+        "uppercase": "أحرف كبيرة",
+        "lowercase": "أحرف صغيرة",
+        "camelcase": "camelCase",
+        "capitalize": "أول حرف كبير",
+        "constantcase": "CONSTANT_CASE",
+        "snakecase": "snake_case",
+        "kebabcase": "kebab-case",
+        "pascalcase": "PascalCase",
+        "dotcase": "dot.case",
+        "pathcase": "path/case"
+      }
+    },
+    "textToUnicode": {
+      "label": "نص إلى Unicode",
+      "description": "تحويل النص إلى Unicode والعكس",
+      "modes": {
+        "textToUnicode": "نص ← Unicode",
+        "unicodeToText": "Unicode ← نص"
+      }
+    },
+    "textToAscii": {
+      "label": "نص إلى ASCII ثنائي",
+      "description": "تحويل النص إلى ASCII ثنائي والعكس",
+      "modes": {
+        "textToAscii": "نص ← ASCII",
+        "asciiToText": "ASCII ← نص"
+      }
+    },
+    "lineBreakNormalizer": {
+      "label": "موحّد فواصل الأسطر",
+      "description": "إزالة فواصل الأسطر اليدوية وتنظيف النص الملصوق من الطرفية"
+    },
+    "base64": {
+      "label": "ترميز / فك ترميز Base64",
+      "description": "ترميز النص إلى Base64 أو فك ترميزه",
+      "modes": {
+        "textToBase64": "نص ← Base64",
+        "base64ToText": "Base64 ← نص"
+      }
+    },
+    "jsonToYaml": {
+      "label": "JSON إلى YAML",
+      "description": "تحويل JSON إلى YAML والعكس",
+      "modes": {
+        "jsonToYaml": "JSON ← YAML",
+        "yamlToJson": "YAML ← JSON"
+      }
+    },
+    "jsonToToml": {
+      "label": "JSON إلى TOML",
+      "description": "تحويل JSON إلى TOML والعكس",
+      "modes": {
+        "jsonToToml": "JSON ← TOML",
+        "tomlToJson": "TOML ← JSON"
+      }
+    },
+    "jsonToXml": {
+      "label": "JSON إلى XML",
+      "description": "تحويل JSON إلى XML والعكس",
+      "modes": {
+        "jsonToXml": "JSON ← XML",
+        "xmlToJson": "XML ← JSON"
+      }
+    },
+    "colorConverter": {
+      "label": "محوّل الألوان",
+      "description": "تحويل اللون بين صيغ مختلفة"
+    }
+  },
+  "crypto": {
+    "label": "التشفير / الأمان",
+    "hash": {
+      "label": "مولّد الهاش",
+      "description": "توليد قيم هاش من النص"
+    },
+    "hmac": {
+      "label": "مولّد HMAC",
+      "description": "توليد رمز مصادقة الرسائل المعتمد على الهاش (HMAC) من مفتاح ورسالة"
+    },
+    "password": {
+      "label": "مولّد كلمات المرور",
+      "description": "توليد كلمة مرور آمنة"
+    },
+    "uuid": {
+      "label": "مولّد UUID",
+      "description": "توليد معرّف فريد عالمي (UUID)"
+    }
+  },
+  "web": {
+    "label": "الويب",
+    "urlParser": {
+      "label": "محلّل URL",
+      "description": "تحليل URL إلى مكوناته"
+    },
+    "urlEncoder": {
+      "label": "ترميز / فك ترميز URL",
+      "description": "ترميز URL أو فك ترميزه",
+      "modes": {
+        "urlEncode": "ترميز URL",
+        "urlDecode": "فك ترميز URL"
+      }
+    },
+    "slugify": {
+      "label": "Slugify",
+      "description": "تحويل النص إلى slug مناسب لـ URL"
+    }
+  },
+  "compare": {
+    "label": "المقارنة",
+    "jsonDiff": {
+      "label": "مقارنة JSON",
+      "description": "مقارنة مستندي JSON وعرض الفروق بينهما",
+      "original": "الأصلي",
+      "modified": "المعدّل",
+      "filters": {
+        "added": "المضاف",
+        "removed": "المحذوف",
+        "modified": "المعدّل"
+      },
+      "empty": "الصق JSON في الحقلين لعرض الفروق",
+      "errors": {
+        "invalidJson": "JSON غير صالح",
+        "diffFailed": "تعذّر حساب الفروق"
+      }
+    }
+  },
+  "form": {
+    "input": "المُدخل",
+    "output": "المُخرج",
+    "inputString": "السلسلة المُدخلة",
+    "outputString": "السلسلة المُخرجة",
+    "inputUrl": "URL المُدخل",
+    "outputUrl": "URL المُخرج",
+    "parsedUrl": "URL المحلَّل",
+    "splitQueryString": "تقسيم سلسلة الاستعلام",
+    "key": "المفتاح",
+    "value": "القيمة",
+    "component": "المكوّن",
+    "result": "النتيجة",
+    "secretKey": "المفتاح السري",
+    "algorithm": "الخوارزمية",
+    "version": "الإصدار",
+    "amount": "الكمية",
+    "type": "النوع",
+    "length": "الطول",
+    "options": "الخيارات",
+    "numbers": "الأرقام",
+    "symbols": "الرموز",
+    "lowercase": "أحرف صغيرة",
+    "uppercase": "أحرف كبيرة",
+    "placeholder": {
+      "text": "أدخل نصًا",
+      "value": "أدخل قيمة",
+      "secretKey": "أدخل مفتاحًا سريًا",
+      "url": "أدخل URL"
+    }
+  }
+}

@@ -187,4 +187,25 @@ describe('useGlobalPicker', () => {
     expect(picker.activeFragment.value?.id).toBe(102)
     expect(picker.frequentCount.value).toBe(1)
   })
+
+  it('caches snippet details and prefetches neighbor snippets', async () => {
+    const deps = createMockDeps()
+    const picker = useGlobalPicker(deps)
+
+    await picker.refreshOnShow()
+    await vi.runAllTimersAsync()
+
+    expect(deps.getSnippet).toHaveBeenCalledTimes(2)
+    deps.getSnippet.mockClear()
+
+    picker.moveSnippetSelection(1)
+    expect(picker.activeSnippet.value?.id).toBe(2)
+    expect(picker.activeFragment.value?.value).toBe('SELECT 1;')
+    expect(deps.getSnippet).not.toHaveBeenCalled()
+
+    picker.moveSnippetSelection(-1)
+    expect(picker.activeSnippet.value?.id).toBe(1)
+    expect(picker.activeFragment.value?.value).toBe('System prompt')
+    expect(deps.getSnippet).not.toHaveBeenCalled()
+  })
 })

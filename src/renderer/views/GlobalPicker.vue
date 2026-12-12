@@ -21,6 +21,8 @@ import '@/components/cm-extensions/codeTokens.css'
 const ALL_FOLDERS_VALUE = '__all__'
 const MAX_PREVIEW_CHARS = 20_000
 const MAX_PREVIEW_LINES = 300
+const HIGHLIGHT_FALLBACK_DELAY_MS = 50
+const HIGHLIGHT_CACHE_LIMIT = 100
 
 const { editorThemeName } = useTheme()
 
@@ -36,7 +38,7 @@ const {
   activeContentIndex,
   activeFragment,
   isSemanticSearching,
-  isLoadingDetail,
+  showLoadingSpinner,
   actionMode,
   copiedFeedback,
   hasQuery,
@@ -60,7 +62,26 @@ const listItemRefs = ref<HTMLElement[]>([])
 const highlightedHtml = ref('')
 const isPreviewTruncated = ref(false)
 const previewLinesCount = ref(0)
+const displayedLanguageLabel = ref('')
+const highlightCache = new Map<string, string>()
 let highlightGeneration = 0
+let highlightFallbackTimer: ReturnType<typeof setTimeout> | null = null
+
+function clearHighlightFallbackTimer() {
+  if (highlightFallbackTimer) {
+    clearTimeout(highlightFallbackTimer)
+    highlightFallbackTimer = null
+  }
+}
+
+function getLanguageDisplayLabel(languageId?: string): string {
+  if (!languageId)
+    return ''
+  return (
+    languages.find(language => language.value === languageId)?.name
+    ?? languageId
+  )
+}
 
 function slicePreviewText(value: string) {
   const lines = value.split(/\r\n|\r|\n/)
@@ -82,28 +103,76 @@ function slicePreviewText(value: string) {
 
 watch(
   () => [
+    activeSnippet.value?.id,
     activeFragment.value?.id,
     activeFragment.value?.value,
     activeFragment.value?.language,
   ] as const,
-  async ([fragmentId, value, language]) => {
+  async ([snippetId, fragmentId, value, language]) => {
     const generation = ++highlightGeneration
-    if (!fragmentId || !value) {
+    clearHighlightFallbackTimer()
+
+    if (!snippetId) {
       highlightedHtml.value = ''
       isPreviewTruncated.value = false
       previewLinesCount.value = 0
+      displayedLanguageLabel.value = ''
+      return
+    }
+
+    // Пока детали нового сниппета ещё грузятся, держим предыдущее превью,
+    // чтобы не вспыхивала пустая/серая панель при быстром переборе стрелками.
+    if (!fragmentId)
+      return
+
+    const langLabel = getLanguageDisplayLabel(language)
+
+    if (!value) {
+      highlightedHtml.value = ''
+      isPreviewTruncated.value = false
+      previewLinesCount.value = 0
+      displayedLanguageLabel.value = langLabel
       return
     }
 
     const preview = slicePreviewText(value)
-    isPreviewTruncated.value = preview.truncated
-    previewLinesCount.value = preview.totalLines
-    highlightedHtml.value = escapeCode(preview.text)
+    const cacheKey = `${fragmentId}:${language || 'plain_text'}:${preview.text.length}:${preview.text.slice(0, 64)}`
+    const cachedHtml = highlightCache.get(cacheKey)
+
+    if (cachedHtml !== undefined) {
+      highlightedHtml.value = cachedHtml
+      isPreviewTruncated.value = preview.truncated
+      previewLinesCount.value = preview.totalLines
+      displayedLanguageLabel.value = langLabel
+      return
+    }
+
+    highlightFallbackTimer = setTimeout(() => {
+      highlightFallbackTimer = null
+      if (generation !== highlightGeneration)
+        return
+      highlightedHtml.value = escapeCode(preview.text)
+      isPreviewTruncated.value = preview.truncated
+      previewLinesCount.value = preview.totalLines
+      displayedLanguageLabel.value = langLabel
+    }, HIGHLIGHT_FALLBACK_DELAY_MS)
 
     const html = await highlightCode(preview.text, language || 'plain_text')
-    if (generation === highlightGeneration) {
-      highlightedHtml.value = html
+    if (generation !== highlightGeneration)
+      return
+
+    clearHighlightFallbackTimer()
+    if (highlightCache.size >= HIGHLIGHT_CACHE_LIMIT) {
+      const oldestKey = highlightCache.keys().next().value
+      if (oldestKey !== undefined)
+        highlightCache.delete(oldestKey)
     }
+    highlightCache.set(cacheKey, html)
+
+    highlightedHtml.value = html
+    isPreviewTruncated.value = preview.truncated
+    previewLinesCount.value = preview.totalLines
+    displayedLanguageLabel.value = langLabel
   },
   { immediate: true },
 )
@@ -122,16 +191,6 @@ const folderSelectValue = computed({
 })
 
 const modKeyLabel = isMac ? '⌘' : 'Ctrl'
-
-const activeLanguageLabel = computed(() => {
-  const languageId = activeFragment.value?.language
-  if (!languageId)
-    return ''
-  return (
-    languages.find(language => language.value === languageId)?.name
-    ?? languageId
-  )
-})
 
 const footerResultsCount = computed(() =>
   results.value.length > 0
@@ -283,6 +342,7 @@ function handleKeydown(event: KeyboardEvent) {
 onMounted(() => {
   window.addEventListener('keydown', handleKeydown)
   ipc.on('system:global-picker:shown', () => {
+    highlightCache.clear()
     void refreshOnShow().then(() => focusInput())
   })
   void refreshOnShow().then(() => focusInput())
@@ -291,6 +351,7 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('keydown', handleKeydown)
   ipc.removeListeners('system:global-picker:shown')
+  clearHighlightFallbackTimer()
   dispose()
 })
 </script>
@@ -485,16 +546,16 @@ onUnmounted(() => {
               <UiEmptyPlaceholder :text="i18n.t('globalPicker.noSelection')" />
             </div>
             <div
-              v-else-if="isLoadingDetail && !activeFragment"
+              v-else-if="showLoadingSpinner"
               class="text-muted-foreground flex h-full items-center justify-center"
             >
               <LoaderCircle class="size-4 animate-spin" />
             </div>
             <UiEmptyPlaceholder
-              v-else-if="!activeFragment?.value"
+              v-else-if="activeFragment && !activeFragment.value"
               :text="i18n.t('globalPicker.emptyFragment')"
             />
-            <template v-else>
+            <template v-else-if="highlightedHtml">
               <!-- eslint-disable-next-line vue/no-v-html -->
               <pre
                 :class="`cm-s-${editorThemeName}`"
@@ -512,10 +573,10 @@ onUnmounted(() => {
             </template>
           </div>
           <div
-            v-if="activeSnippet && activeFragment && activeLanguageLabel"
+            v-if="activeSnippet && !showLoadingSpinner && displayedLanguageLabel"
             class="bg-background/80 text-muted-foreground border-border/60 pointer-events-none absolute right-2.5 bottom-2 rounded-sm border px-1.5 py-0.5 text-[11px] backdrop-blur-xs"
           >
-            {{ activeLanguageLabel }}<template v-if="previewLinesCount > 0">
+            {{ displayedLanguageLabel }}<template v-if="previewLinesCount > 0">
               · {{ i18n.t("globalPicker.linesCount", { count: previewLinesCount }) }}
             </template>
           </div>

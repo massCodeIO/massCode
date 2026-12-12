@@ -34,6 +34,7 @@ export interface GlobalPickerDeps {
 }
 
 const COPY_FEEDBACK_MS = 140
+const DETAIL_SPINNER_DELAY_MS = 120
 
 function createDefaultDeps(): GlobalPickerDeps {
   return {
@@ -81,16 +82,20 @@ export function useGlobalPicker(customDeps?: Partial<GlobalPickerDeps>) {
   const isSearching = ref(false)
   const isSemanticSearching = ref(false)
   const isLoadingDetail = ref(false)
+  const showLoadingSpinner = ref(false)
   const isExecuting = ref(false)
   const actionMode = ref<GlobalPickerActionMode>('copy')
   const copiedFeedback = ref(false)
 
+  const detailCache = new Map<number, GlobalPickerSnippetDetail>()
+  const inflightDetails = new Map<number, Promise<GlobalPickerSnippetDetail | null>>()
   let searchGeneration = 0
   let detailGeneration = 0
   let appliedResponse: AppliedPaletteResponse | undefined
   let wordsTimer: ReturnType<typeof setTimeout> | null = null
   let fullTimer: ReturnType<typeof setTimeout> | null = null
   let feedbackTimer: ReturnType<typeof setTimeout> | null = null
+  let spinnerTimer: ReturnType<typeof setTimeout> | null = null
 
   const activeSnippet = computed(
     () => results.value[activeIndex.value] ?? null,
@@ -147,8 +152,65 @@ export function useGlobalPicker(customDeps?: Partial<GlobalPickerDeps>) {
     }
   }
 
+  function clearSpinnerTimer() {
+    if (spinnerTimer) {
+      clearTimeout(spinnerTimer)
+      spinnerTimer = null
+    }
+  }
+
+  function resolvePreferredContentIndex(
+    snippetId: number,
+    detail: GlobalPickerSnippetDetail | null,
+  ): number {
+    const listItem = results.value.find(item => item.id === snippetId)
+    const preferredIndex
+      = detail && listItem?.lastContentId !== undefined
+        ? detail.contents.findIndex(c => c.id === listItem.lastContentId)
+        : -1
+    return preferredIndex >= 0 ? preferredIndex : 0
+  }
+
+  function fetchSnippetCached(
+    snippetId: number,
+  ): Promise<GlobalPickerSnippetDetail | null> {
+    if (detailCache.has(snippetId))
+      return Promise.resolve(detailCache.get(snippetId)!)
+
+    const inflight = inflightDetails.get(snippetId)
+    if (inflight)
+      return inflight
+
+    const promise = deps
+      .getSnippet(snippetId)
+      .then((detail) => {
+        if (detail)
+          detailCache.set(snippetId, detail)
+        return detail
+      })
+      .finally(() => {
+        inflightDetails.delete(snippetId)
+      })
+    inflightDetails.set(snippetId, promise)
+    return promise
+  }
+
+  function prefetchSnippet(snippetId: number | undefined) {
+    if (!snippetId || detailCache.has(snippetId) || inflightDetails.has(snippetId))
+      return
+    void fetchSnippetCached(snippetId).catch(() => {})
+  }
+
+  function prefetchNeighbors() {
+    prefetchSnippet(results.value[activeIndex.value + 1]?.id)
+    prefetchSnippet(results.value[activeIndex.value - 1]?.id)
+  }
+
   async function loadDetail(snippetId: number | undefined) {
     const generation = ++detailGeneration
+    clearSpinnerTimer()
+    showLoadingSpinner.value = false
+
     if (!snippetId) {
       activeSnippetDetail.value = null
       activeContentIndex.value = 0
@@ -156,21 +218,35 @@ export function useGlobalPicker(customDeps?: Partial<GlobalPickerDeps>) {
       return
     }
 
+    const cached = detailCache.get(snippetId)
+    if (cached) {
+      activeSnippetDetail.value = cached
+      activeContentIndex.value = resolvePreferredContentIndex(snippetId, cached)
+      isLoadingDetail.value = false
+      prefetchNeighbors()
+      return
+    }
+
     isLoadingDetail.value = true
+    spinnerTimer = setTimeout(() => {
+      spinnerTimer = null
+      if (generation === detailGeneration) {
+        showLoadingSpinner.value = true
+      }
+    }, DETAIL_SPINNER_DELAY_MS)
+
     try {
-      const detail = await deps.getSnippet(snippetId)
+      const detail = await fetchSnippetCached(snippetId)
       if (generation !== detailGeneration)
         return
       activeSnippetDetail.value = detail
-      const listItem = results.value.find(item => item.id === snippetId)
-      const preferredIndex
-        = detail && listItem?.lastContentId !== undefined
-          ? detail.contents.findIndex(c => c.id === listItem.lastContentId)
-          : -1
-      activeContentIndex.value = preferredIndex >= 0 ? preferredIndex : 0
+      activeContentIndex.value = resolvePreferredContentIndex(snippetId, detail)
+      prefetchNeighbors()
     }
     finally {
       if (generation === detailGeneration) {
+        clearSpinnerTimer()
+        showLoadingSpinner.value = false
         isLoadingDetail.value = false
       }
     }
@@ -327,6 +403,10 @@ export function useGlobalPicker(customDeps?: Partial<GlobalPickerDeps>) {
   async function refreshOnShow() {
     clearTimers()
     clearFeedbackTimer()
+    clearSpinnerTimer()
+    detailCache.clear()
+    inflightDetails.clear()
+    showLoadingSpinner.value = false
     copiedFeedback.value = false
     query.value = ''
     try {
@@ -390,6 +470,8 @@ export function useGlobalPicker(customDeps?: Partial<GlobalPickerDeps>) {
   async function hide() {
     clearTimers()
     clearFeedbackTimer()
+    clearSpinnerTimer()
+    showLoadingSpinner.value = false
     copiedFeedback.value = false
     await deps.hide()
   }
@@ -397,6 +479,7 @@ export function useGlobalPicker(customDeps?: Partial<GlobalPickerDeps>) {
   function dispose() {
     clearTimers()
     clearFeedbackTimer()
+    clearSpinnerTimer()
   }
 
   return {
@@ -414,6 +497,7 @@ export function useGlobalPicker(customDeps?: Partial<GlobalPickerDeps>) {
     isSearching,
     isSemanticSearching,
     isLoadingDetail,
+    showLoadingSpinner,
     isExecuting,
     actionMode,
     copiedFeedback,

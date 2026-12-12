@@ -9,6 +9,7 @@ import {
 } from '@/components/cm-extensions/contentSearch'
 import {
   useApp,
+  useCopyToClipboard,
   useDonations,
   useEditor,
   useResizeHandle,
@@ -49,7 +50,6 @@ import {
   lineNumbers,
 } from '@codemirror/view'
 import {
-  useClipboard,
   useCssVar,
   useDebounceFn,
   useEventListener,
@@ -65,6 +65,8 @@ const {
 } = useAi()
 const { settings, cursorPosition } = useEditor()
 const { sonner } = useSonner()
+const copyToClipboard = useCopyToClipboard()
+const { incrementCopy } = useDonations()
 const {
   displayedSnippet,
   displayedSnippetContent,
@@ -390,7 +392,7 @@ async function init() {
     return
 
   unregisterAiEditor = registerAiEditor(readAiContext, applyAiEdit)
-  ipc.on('main-menu:copy-snippet', onCopySnippetMenu)
+  ipc.on('main-menu:copy-snippet', copyActiveSnippetContent)
   ipc.on('main-menu:find', onFindMenu)
 
   watch(
@@ -920,13 +922,50 @@ onMounted(() => {
 })
 onBeforeUnmount(() => unregisterNativeEditor?.())
 
-function onCopySnippetMenu() {
+const isCopied = ref(false)
+let copyFeedbackTimer: ReturnType<typeof setTimeout> | undefined
+let copyFeedbackRevision = 0
+
+function resetCopyFeedback() {
+  copyFeedbackRevision += 1
+  if (copyFeedbackTimer) {
+    clearTimeout(copyFeedbackTimer)
+    copyFeedbackTimer = undefined
+  }
+  isCopied.value = false
+}
+
+watch(
+  [() => state.snippetId, () => displayedSnippetContent.value?.id],
+  () => {
+    resetCopyFeedback()
+  },
+)
+
+async function copyActiveSnippetContent() {
   if (!isSelectedSnippetContentReady.value)
     return
 
-  const { copy } = useClipboard({ source: editor?.state.doc.toString() || '' })
-  copy()
-  useDonations().incrementCopy('code')
+  const text = editor
+    ? editor.state.doc.toString()
+    : (selectedSnippetContent.value?.value ?? '')
+  const revision = ++copyFeedbackRevision
+  const ok = await copyToClipboard(text, { silent: true })
+  if (!ok)
+    return
+
+  incrementCopy('code')
+
+  if (isUnmounted || revision !== copyFeedbackRevision)
+    return
+
+  isCopied.value = true
+  if (copyFeedbackTimer)
+    clearTimeout(copyFeedbackTimer)
+  copyFeedbackTimer = setTimeout(() => {
+    isCopied.value = false
+    copyFeedbackTimer = undefined
+  }, 1800)
 }
 
 function normalizeTerminalOutput() {
@@ -980,6 +1019,8 @@ onBeforeUnmount(() => {
     cancelAnimationFrame(contentSearchScrollFrame)
   if (selectedSnippetLoadingTimer)
     clearTimeout(selectedSnippetLoadingTimer)
+  if (copyFeedbackTimer)
+    clearTimeout(copyFeedbackTimer)
   ipc.removeListeners('main-menu:format')
   ipc.removeListeners('main-menu:normalize-code-line-breaks')
   ipc.removeListeners('main-menu:copy-snippet')
@@ -1028,7 +1069,9 @@ onMounted(() => {
     <EditorHeader
       v-if="isShowHeader"
       :inert="!isSelectedSnippetContentReady"
+      :copied="isCopied"
       @focus-editor="focusEditor"
+      @copy="copyActiveSnippetContent"
     />
     <div
       v-show="isShowEditor"

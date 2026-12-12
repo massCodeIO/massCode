@@ -3,8 +3,16 @@ import * as Tabs from '@/components/ui/shadcn/tabs'
 import { useApp, useSnippets } from '@/composables'
 import { i18n } from '@/electron'
 import { useEventListener } from '@vueuse/core'
-import { Plus } from 'lucide-vue-next'
+import { Check, Copy, Plus } from 'lucide-vue-next'
 import Draggable from 'vuedraggable'
+
+defineProps<{
+  copied?: boolean
+}>()
+
+const emit = defineEmits<{
+  copy: []
+}>()
 
 const { state } = useApp()
 const {
@@ -31,6 +39,14 @@ const canEdit = computed(
     && selectedSnippet.value?.id === state.snippetId
     && !displayedSnippet.value?.pendingCloudDownload
     && !pendingContentReorders.has(state.snippetId!),
+)
+
+const canCopy = computed(
+  () =>
+    selectedSnippetRecordStatus.value === 'ready'
+    && displayedSnippet.value?.id === state.snippetId
+    && selectedSnippet.value?.id === state.snippetId
+    && !displayedSnippet.value?.pendingCloudDownload,
 )
 
 function selectFragment(id: string | number) {
@@ -231,6 +247,42 @@ function onDragEnd(event: { originalEvent?: MouseEvent }) {
         @click="onAdd"
       >
         <Plus class="size-4" />
+      </UiActionButton>
+      <UiActionButton
+        size="iconText"
+        class="ml-auto shrink-0 gap-1.5"
+        :class="copied && 'text-success hover:text-success'"
+        :disabled="!canCopy"
+        :tooltip="
+          copied
+            ? i18n.t('action.copied')
+            : i18n.t('menu:editor.copySnippet')
+        "
+        :shortcut="copied ? undefined : 'CommandOrControl+Shift+C'"
+        :aria-label="
+          copied
+            ? i18n.t('action.copied')
+            : i18n.t('menu:editor.copySnippet')
+        "
+        data-editor-copy-button
+        @click="emit('copy')"
+      >
+        <Check
+          v-if="copied"
+          class="size-3.5"
+        />
+        <Copy
+          v-else
+          class="size-3.5"
+        />
+        <UiText
+          as="span"
+          variant="xs"
+          weight="medium"
+          class="text-inherit"
+        >
+          {{ copied ? i18n.t('action.copied') : i18n.t('menu:edit.copy') }}
+        </UiText>
       </UiActionButton>
     </div>
   </Tabs.Tabs>

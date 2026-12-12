@@ -100,4 +100,5 @@ massCode supports response assertions, extraction, trusted JavaScript tests, and
 ## Related comparisons
 
 - [massCode vs Postman](/compare/postman)
+- [massCode vs Yaak](/compare/yaak)
 - [All comparisons](/compare/)

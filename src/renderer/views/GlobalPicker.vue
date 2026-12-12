@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { escapeCode, highlightCode } from '@/components/ai/highlight'
-import { Badge } from '@/components/ui/shadcn/badge'
-import { Button } from '@/components/ui/shadcn/button'
+import { languages } from '@/components/editor/grammars/languages'
 import * as Select from '@/components/ui/shadcn/select'
 import * as Tooltip from '@/components/ui/shadcn/tooltip'
 import { useTheme } from '@/composables'
@@ -11,9 +10,7 @@ import { i18n, ipc } from '@/electron'
 import { cn, isMac } from '@/utils'
 import {
   Check,
-  ClipboardPaste,
   Code2,
-  Copy,
   Folder,
   LoaderCircle,
   Search,
@@ -126,6 +123,16 @@ const folderSelectValue = computed({
 
 const modKeyLabel = isMac ? '⌘' : 'Ctrl'
 
+const activeLanguageLabel = computed(() => {
+  const languageId = activeFragment.value?.language
+  if (!languageId)
+    return ''
+  return (
+    languages.find(language => language.value === languageId)?.name
+    ?? languageId
+  )
+})
+
 const footerResultsCount = computed(() =>
   results.value.length > 0
     ? i18n.t('commandPalette.footer.resultsCount', {
@@ -144,21 +151,48 @@ const footerHints = computed(() => {
       ? i18n.t('globalPicker.hints.copy')
       : i18n.t('globalPicker.hints.paste')
 
-  const hints: { label: string, keys: string[] }[] = [
-    { label: primaryLabel, keys: ['↵'] },
+  const hints: { label: string, keys: string[], action: () => void }[] = [
+    {
+      label: primaryLabel,
+      keys: ['↵'],
+      action: () => {
+        void execute()
+      },
+    },
+    {
+      label: altLabel,
+      keys: [modKeyLabel, '↵'],
+      action: () => {
+        void execute(actionMode.value === 'paste' ? 'copy' : 'paste')
+      },
+    },
   ]
 
   if (activeContentsMeta.value.length > 1) {
     hints.push({
       label: i18n.t('globalPicker.hints.switchTab'),
       keys: ['Tab'],
+      action: () => {
+        cycleFragment(1)
+      },
     })
   }
 
   hints.push(
-    { label: altLabel, keys: [modKeyLabel, '↵'] },
-    { label: i18n.t('globalPicker.hints.openInApp'), keys: [modKeyLabel, 'O'] },
-    { label: i18n.t('globalPicker.hints.close'), keys: ['Esc'] },
+    {
+      label: i18n.t('globalPicker.hints.openInApp'),
+      keys: [modKeyLabel, 'O'],
+      action: () => {
+        void openInApp()
+      },
+    },
+    {
+      label: i18n.t('globalPicker.hints.close'),
+      keys: ['Esc'],
+      action: () => {
+        void hide()
+      },
+    },
   )
 
   return hints
@@ -442,81 +476,49 @@ onUnmounted(() => {
           </button>
         </div>
 
-        <div
-          v-if="activeSnippet && activeFragment"
-          class="border-border flex h-8 shrink-0 items-center justify-between gap-2 border-b px-3"
-        >
-          <div class="flex min-w-0 items-center gap-2">
-            <Badge
-              variant="outline"
-              class="text-muted-foreground font-mono text-[10px] font-normal"
+        <div class="relative min-h-0 flex-1">
+          <div class="scrollbar h-full overflow-y-auto p-3 pb-8">
+            <div
+              v-if="!activeSnippet"
+              class="h-full"
             >
-              {{ activeFragment.language }}
-            </Badge>
-            <UiText
-              v-if="previewLinesCount > 0"
-              as="span"
-              variant="caption"
-              class="text-muted-foreground truncate"
+              <UiEmptyPlaceholder :text="i18n.t('globalPicker.noSelection')" />
+            </div>
+            <div
+              v-else-if="isLoadingDetail && !activeFragment"
+              class="text-muted-foreground flex h-full items-center justify-center"
             >
-              {{ i18n.t("globalPicker.linesCount", { count: previewLinesCount }) }}
-            </UiText>
-          </div>
-          <div class="flex shrink-0 items-center gap-1">
-            <Button
-              size="sm"
-              variant="ghost"
-              class="h-6 px-2 text-xs"
-              @click="execute('copy')"
-            >
-              <Copy class="mr-1 size-3" />
-              {{ i18n.t("globalPicker.hints.copy") }}
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              class="h-6 px-2 text-xs"
-              @click="execute('paste')"
-            >
-              <ClipboardPaste class="mr-1 size-3" />
-              {{ i18n.t("globalPicker.hints.paste") }}
-            </Button>
-          </div>
-        </div>
-
-        <div class="scrollbar relative min-h-0 flex-1 overflow-y-auto p-3">
-          <div
-            v-if="!activeSnippet"
-            class="h-full"
-          >
-            <UiEmptyPlaceholder :text="i18n.t('globalPicker.noSelection')" />
-          </div>
-          <div
-            v-else-if="isLoadingDetail && !activeFragment"
-            class="text-muted-foreground flex h-full items-center justify-center"
-          >
-            <LoaderCircle class="size-4 animate-spin" />
-          </div>
-          <UiEmptyPlaceholder
-            v-else-if="!activeFragment?.value"
-            :text="i18n.t('globalPicker.emptyFragment')"
-          />
-          <template v-else>
-            <!-- eslint-disable-next-line vue/no-v-html -->
-            <pre
-              :class="`cm-s-${editorThemeName}`"
-              class="font-mono text-xs leading-relaxed break-words whitespace-pre-wrap select-text"
-              v-html="highlightedHtml"
+              <LoaderCircle class="size-4 animate-spin" />
+            </div>
+            <UiEmptyPlaceholder
+              v-else-if="!activeFragment?.value"
+              :text="i18n.t('globalPicker.emptyFragment')"
             />
-            <UiText
-              v-if="isPreviewTruncated"
-              as="div"
-              variant="caption"
-              class="text-muted-foreground mt-2"
-            >
-              {{ i18n.t("globalPicker.previewTruncated") }}
-            </UiText>
-          </template>
+            <template v-else>
+              <!-- eslint-disable-next-line vue/no-v-html -->
+              <pre
+                :class="`cm-s-${editorThemeName}`"
+                class="font-mono text-xs leading-relaxed break-words whitespace-pre-wrap select-text"
+                v-html="highlightedHtml"
+              />
+              <UiText
+                v-if="isPreviewTruncated"
+                as="div"
+                variant="caption"
+                class="text-muted-foreground mt-2"
+              >
+                {{ i18n.t("globalPicker.previewTruncated") }}
+              </UiText>
+            </template>
+          </div>
+          <div
+            v-if="activeSnippet && activeFragment && activeLanguageLabel"
+            class="bg-background/80 text-muted-foreground border-border/60 pointer-events-none absolute right-2.5 bottom-2 rounded-sm border px-1.5 py-0.5 text-[11px] backdrop-blur-xs"
+          >
+            {{ activeLanguageLabel }}<template v-if="previewLinesCount > 0">
+              · {{ i18n.t("globalPicker.linesCount", { count: previewLinesCount }) }}
+            </template>
+          </div>
         </div>
       </div>
     </div>
@@ -538,10 +540,12 @@ onUnmounted(() => {
       >
         {{ footerResultsCount }}
       </span>
-      <div
+      <button
         v-for="hint in footerHints"
         :key="hint.label"
-        class="flex items-center gap-1.5"
+        type="button"
+        class="hover:text-foreground flex cursor-default items-center gap-1.5 transition-colors outline-none"
+        @click="hint.action()"
       >
         <span>{{ hint.label }}</span>
         <span class="flex items-center gap-0.5">
@@ -552,7 +556,7 @@ onUnmounted(() => {
             {{ key }}
           </UiKbd>
         </span>
-      </div>
+      </button>
     </div>
   </div>
 </template>

@@ -15,6 +15,11 @@ import {
 } from '../../../shared/aiPromptHistory'
 import { DATE_FORMATS, DEFAULT_DATE_FORMAT } from '../../../shared/dateFormat'
 import {
+  DEFAULT_GLOBAL_PICKER_SHORTCUT,
+  GLOBAL_PICKER_ACTION_MODES,
+  normalizeGlobalPickerShortcut,
+} from '../../../shared/globalPicker'
+import {
   HTTP_HISTORY_DEFAULT_LIMIT,
   HTTP_HISTORY_LIMITS,
 } from '../../../shared/httpHistory'
@@ -50,6 +55,13 @@ const HTTP_DEFAULTS: HttpSettings = {
 
 const TASKS_DEFAULTS: TasksSettings = {
   autoCleanupCompleted: 'never',
+}
+
+export const GLOBAL_PICKER_DEFAULTS: PreferencesStore['globalPicker'] = {
+  enabled: false,
+  shortcut: DEFAULT_GLOBAL_PICKER_SHORTCUT,
+  actionMode: 'copy',
+  restoreClipboard: true,
 }
 
 const API_INTEGRATIONS_DEFAULTS: PreferencesStore['api']['integrations'] = {
@@ -92,6 +104,7 @@ const PREFERENCES_DEFAULTS: PreferencesStore = {
   math: MATH_DEFAULTS,
   http: HTTP_DEFAULTS,
   tasks: TASKS_DEFAULTS,
+  globalPicker: GLOBAL_PICKER_DEFAULTS,
 }
 
 function sanitizeApiIntegrationsSettings(
@@ -295,6 +308,38 @@ function sanitizeTasksSettings(value: unknown): TasksSettings {
   }
 }
 
+export function sanitizeGlobalPickerSettings(
+  value: unknown,
+): PreferencesStore['globalPicker'] {
+  const source = asRecord(value)
+  const rawShortcut = readString(
+    source,
+    'shortcut',
+    GLOBAL_PICKER_DEFAULTS.shortcut,
+  )
+  const shortcut
+    = normalizeGlobalPickerShortcut(rawShortcut)
+      || GLOBAL_PICKER_DEFAULTS.shortcut
+
+  return {
+    enabled:
+      typeof source.enabled === 'boolean'
+        ? source.enabled
+        : GLOBAL_PICKER_DEFAULTS.enabled,
+    shortcut,
+    actionMode: readEnum(
+      source,
+      'actionMode',
+      GLOBAL_PICKER_ACTION_MODES,
+      GLOBAL_PICKER_DEFAULTS.actionMode,
+    ),
+    restoreClipboard:
+      typeof source.restoreClipboard === 'boolean'
+        ? source.restoreClipboard
+        : GLOBAL_PICKER_DEFAULTS.restoreClipboard,
+  }
+}
+
 function sanitizePreferences(value: unknown): PreferencesStore {
   const source = asRecord(value)
   const appearanceSource = asRecord(source.appearance)
@@ -415,6 +460,7 @@ function sanitizePreferences(value: unknown): PreferencesStore {
     math: sanitizeMathSettings(mathSource),
     http: sanitizeHttpSettings(httpSource),
     tasks: sanitizeTasksSettings(tasksSource),
+    globalPicker: sanitizeGlobalPickerSettings(source.globalPicker),
   }
 }
 

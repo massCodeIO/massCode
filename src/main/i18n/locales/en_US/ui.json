@@ -2070,5 +2070,23 @@
         "openSettings": "Click to open settings"
       }
     }
+  },
+  "globalPicker": {
+    "searchPlaceholder": "Search snippets and prompts…",
+    "allFolders": "All folders",
+    "empty": "No snippets found",
+    "untitled": "Untitled",
+    "tabsCount": "{{count}} tabs",
+    "fragmentFallback": "Fragment {{index}}",
+    "noSelection": "Select a snippet to preview",
+    "emptyFragment": "Empty fragment",
+    "copiedFeedback": "Copied!",
+    "hints": {
+      "copy": "Copy",
+      "paste": "Paste",
+      "switchTab": "Fragment",
+      "openInApp": "Open",
+      "close": "Close"
+    }
   }
 }

@@ -19,6 +19,7 @@ import {
   ScanSearch,
   Send,
   Sparkles,
+  Zap,
 } from 'lucide-vue-next'
 import { RouterLink, useRoute } from 'vue-router'
 
@@ -75,6 +76,11 @@ const nav: { label: string, name: string, icon: Component }[] = [
     label: i18n.t('ai.semantic.title'),
     name: RouterName.preferencesSemanticSearch,
     icon: ScanSearch,
+  },
+  {
+    label: i18n.t('preferences:globalPicker.label'),
+    name: RouterName.preferencesGlobalPicker,
+    icon: Zap,
   },
   {
     label: i18n.t('preferences:api.label'),

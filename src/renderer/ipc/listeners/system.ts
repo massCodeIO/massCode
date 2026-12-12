@@ -1,4 +1,5 @@
 import type { AiSemanticProgress } from '~/shared/aiSemantic'
+import type { GlobalPickerNavigatePayload } from '~/shared/globalPicker'
 import {
   type CloudDownloadStatus,
   normalizeCodeSelectionState,
@@ -28,7 +29,7 @@ import { router, RouterName } from '@/router'
 import { getActiveSpaceId } from '@/spaceDefinitions'
 import { retryNotesAssetImages } from '@/utils/notesAssetHydration'
 import { repository } from '../../../../package.json'
-import { handleDeepLink } from './deepLinks'
+import { handleDeepLink, openSnippetDeepLink } from './deepLinks'
 import { registerLifecycleListener } from './lifecycle'
 
 const { state, isCodeSpaceInitialized } = useApp()
@@ -256,6 +257,22 @@ export function registerSystemListeners() {
   refreshSemanticIndexingStatus().catch((error) => {
     console.error('Failed to get semantic indexing status:', error)
   })
+
+  ipc.on(
+    'system:global-picker:navigate-snippet',
+    async (_, payload: GlobalPickerNavigatePayload) => {
+      if (!payload || !Number.isInteger(payload.snippetId))
+        return
+      await openSnippetDeepLink(payload.snippetId)
+      if (
+        payload.contentIndex !== undefined
+        && Number.isInteger(payload.contentIndex)
+        && payload.contentIndex >= 0
+      ) {
+        state.snippetContentIndex = payload.contentIndex
+      }
+    },
+  )
 
   ipc.on('system:error', (_, payload) => {
     console.error(`[system][${payload.context}]`, payload)

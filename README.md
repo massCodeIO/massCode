@@ -5,11 +5,11 @@
 <h1 align="center">massCode</h1>
 
 <p align="center">
-  <strong>Local-first Markdown developer workspace — code snippets, notes, HTTP client, math, drawings, dev tools, and a built-in MCP server.</strong>
+  <strong>Local-first developer workspace — code snippets, notes, HTTP client, math, drawings, and dev tools in one app.</strong>
 </p>
 
 <p align="center">
-  Free, open-source (AGPL-3.0), and offline-ready. Everything stays on disk as plain <code>.md</code> files you own — and connects directly to Claude Code, Cursor, Codex, or VS Code Copilot over local MCP.
+  Free, open-source, and stored locally as plain <code>.md</code> files you own — with a built-in local MCP server for Claude Code, Cursor, Codex, and VS Code Copilot.
 </p>
 
 <p align="center">
@@ -35,7 +35,7 @@
 </p>
 
 <p align="center">
-  <sub>macOS, Windows, and Linux &nbsp;·&nbsp; <code>brew install --cask masscode</code></sub>
+  <sub>Available for macOS, Windows, and Linux</sub>
 </p>
 
 <!--
@@ -57,14 +57,14 @@
 
 ## One local `.md` app instead of tool sprawl
 
-| Instead of juggling... | Use in massCode | Honest scope |
+| Instead of juggling... | Use in massCode | Highlights |
 | --- | --- | --- |
 | Standalone snippet apps & Gists | **Code** | Multi-fragment snippets, 160+ languages, Prettier, JSON Visualizer, image export |
-| Lightweight dev docs & wikis | **Notes & Tasks** | Live Preview, `[[wiki-links]]`, Today/Upcoming tasks, graph, Mermaid *(desktop-only, no third-party plugin marketplace)* |
-| Everyday API collections | **HTTP Client** | REST, GraphQL & WebSocket, envs, OS-keychain secrets, assertions, JS tests, Folder Runner *(local workflows, not cloud team sync or CLI/CI)* |
-| Ad-hoc architecture sketches | **Drawings** | Built-in Excalidraw canvas embedded directly in notes *(local `.excalidraw` files, not real-time multiplayer)* |
+| Lightweight dev docs & wikis | **Notes & Tasks** | Live Preview, `[[wiki-links]]`, Today/Upcoming tasks, graph, Mermaid |
+| Everyday API collections | **HTTP Client** | REST, GraphQL & WebSocket, envs, OS-keychain secrets, assertions, JS tests, Folder Runner |
+| Ad-hoc architecture sketches | **Drawings** | Built-in Excalidraw canvas embedded directly in notes |
 | Scratchpad math & converters | **Math & Dev Tools** | Natural-language calculations, live currencies/units, plus 19 offline encoders, generators & JSON Diff |
-| Copy-pasting context to AI | **MCP + BYOK AI** | Loopback `127.0.0.1` HTTP MCP server with Bearer token for coding agents + built-in BYOK / local-model assistant |
+| Copy-pasting context to AI | **MCP + BYOK AI** | Built-in local MCP server for coding agents + optional BYOK / local-model AI assistant |
 
 ---
 
@@ -74,7 +74,7 @@ Connect **Claude Code**, **Cursor**, **Codex**, or **VS Code Copilot** directly 
 
 - **Shared local memory across repos** — search and read snippets, Markdown notes, and their `[[wiki-links]]` directly from your agent session.
 - **Live API toolbox** — create, preview, and run saved HTTP requests with your active environment and execution history, while secret values and cookies stay stored separately from the synced vault.
-- **Capture & organize safely** — save solutions back into folders with tags, protect updates with `contentRevision` checks, keep modifications opt-in, and rely on Trash instead of permanent deletion.
+- **Capture & organize safely** — save solutions back into folders with tags, protect updates with revision checks, keep modifications opt-in, and rely on Trash instead of permanent deletion.
 - **100% local-first** — the MCP server listens only on `127.0.0.1` (`4321` by default) with Bearer token auth, while snippets, notes, and saved requests stay plain `.md` files on disk (Git / iCloud / Syncthing friendly).
 
 See [MCP Quickstart](https://masscode.io/documentation/mcp/) · [MCP Workflows](https://masscode.io/documentation/mcp/workflows.html) · [MCP Reference](https://masscode.io/documentation/mcp/reference.html).
@@ -102,7 +102,7 @@ Write longer markdown documents right next to your snippets: project docs, draft
 - Cross-space `[[internal links]]` to notes, snippets, and HTTP requests, plus planned placeholders for items you plan to create later
 - Note inspector with section navigation and reordering, link filters, and grouped callouts
 - Fullscreen notes graph for exploring internal links between notes
-- Integrated [Mermaid](https://mermaid-js.github.io/mermaid/#) diagrams and heading-based mind maps (PNG/SVG export)
+- Integrated [Mermaid](https://mermaid.js.org/) diagrams and heading-based mind maps (PNG/SVG export)
 - Fullscreen presentation mode with laser pointer for demos and meetings
 - Callout blocks (`NOTE`, `IMPORTANT`, `WARNING`, `TODO`), image embedding, and HTML, PDF, or static-site export
 
@@ -113,7 +113,7 @@ Build and test API workflows alongside your code snippets and project notes with
 - Send HTTP and GraphQL requests and exchange WebSocket messages
 - Organize collections and nested folders with inherited auth, headers, variables, checks, and scripts
 - Switch environments, protect tokens with OS-keychain secret variables outside the vault, and pass response values via Session variables
-- Check responses with declarative assertions and synchronous JavaScript tests (`mc` API), then run collections or folders in sequence
+- Check responses with assertions and JavaScript tests, then run collections or folders in sequence
 - Edit query parameters, headers, authentication, and JSON, text, form, multipart, or binary file payloads
 - Generate request code for 20 languages and runtimes (29 generators), including cURL
 - Inspect responses and redacted history snapshots, debug traffic in Console, use the built-in Terminal dock, and manage cookies and transport settings
@@ -189,7 +189,7 @@ Cloud providers receive only the context used for the task; use a local model ru
 
 ## Markdown Vault
 
-Your snippets, notes, and HTTP requests live as plain `.md` files on disk with frontmatter metadata (alongside `.excalidraw` drawings and `.state.json` / `.state.yaml` metadata), while HTTP secret values and cookies stay encrypted locally outside the vault.
+Your snippets, notes, and HTTP requests live as plain `.md` files on disk with frontmatter metadata (alongside `.excalidraw` drawings), while HTTP secret values and cookies stay encrypted locally outside the vault.
 
 - **Git-friendly** — track changes and sync via any Git remote
 - **Cloud sync** — works with iCloud Drive, Dropbox, Google Drive, OneDrive, and Syncthing (with safe handling for online-only/offloaded files)

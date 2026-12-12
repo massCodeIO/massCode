@@ -1,25 +1,36 @@
 <script setup lang="ts">
+import { escapeCode, highlightCode } from '@/components/ai/highlight'
 import { Badge } from '@/components/ui/shadcn/badge'
+import { Button } from '@/components/ui/shadcn/button'
 import * as Select from '@/components/ui/shadcn/select'
+import { useTheme } from '@/composables'
 import { splitExcerpt } from '@/composables/command-palette/paletteSearch'
 import { useGlobalPicker } from '@/composables/useGlobalPicker'
 import { i18n, ipc } from '@/electron'
 import { cn, isMac } from '@/utils'
 import {
   Check,
+  ClipboardPaste,
   Code2,
+  Copy,
   Folder,
   LoaderCircle,
   Search,
 } from 'lucide-vue-next'
+import '@/components/cm-extensions/codeTokens.css'
 
 const ALL_FOLDERS_VALUE = '__all__'
+const MAX_PREVIEW_CHARS = 20_000
+const MAX_PREVIEW_LINES = 300
+
+const { editorThemeName } = useTheme()
 
 const {
   query,
   selectedFolderId,
   folders,
   results,
+  strongCount,
   activeIndex,
   activeSnippet,
   activeContentsMeta,
@@ -29,6 +40,9 @@ const {
   isLoadingDetail,
   actionMode,
   copiedFeedback,
+  hasQuery,
+  frequentCount,
+  hasWeakSection,
   runSearchNow,
   scheduleSearch,
   refreshOnShow,
@@ -44,6 +58,56 @@ const {
 
 const searchInputRef = useTemplateRef<HTMLInputElement>('searchInputRef')
 const listItemRefs = ref<HTMLElement[]>([])
+const highlightedHtml = ref('')
+const isPreviewTruncated = ref(false)
+const previewLinesCount = ref(0)
+let highlightGeneration = 0
+
+function slicePreviewText(value: string) {
+  const lines = value.split(/\r\n|\r|\n/)
+  const totalLines = lines.length
+  let truncated = false
+  let text = value
+
+  if (lines.length > MAX_PREVIEW_LINES) {
+    text = lines.slice(0, MAX_PREVIEW_LINES).join('\n')
+    truncated = true
+  }
+  if (text.length > MAX_PREVIEW_CHARS) {
+    text = text.slice(0, MAX_PREVIEW_CHARS)
+    truncated = true
+  }
+
+  return { text, truncated, totalLines }
+}
+
+watch(
+  () => [
+    activeFragment.value?.id,
+    activeFragment.value?.value,
+    activeFragment.value?.language,
+  ] as const,
+  async ([fragmentId, value, language]) => {
+    const generation = ++highlightGeneration
+    if (!fragmentId || !value) {
+      highlightedHtml.value = ''
+      isPreviewTruncated.value = false
+      previewLinesCount.value = 0
+      return
+    }
+
+    const preview = slicePreviewText(value)
+    isPreviewTruncated.value = preview.truncated
+    previewLinesCount.value = preview.totalLines
+    highlightedHtml.value = escapeCode(preview.text)
+
+    const html = await highlightCode(preview.text, language || 'plain_text')
+    if (generation === highlightGeneration) {
+      highlightedHtml.value = html
+    }
+  },
+  { immediate: true },
+)
 
 const folderSelectValue = computed({
   get: () =>
@@ -97,6 +161,21 @@ const footerHints = computed(() => {
 
   return hints
 })
+
+function getSectionHeading(index: number): string {
+  if (!hasQuery.value && frequentCount.value > 0) {
+    if (index === 0)
+      return i18n.t('globalPicker.groups.recent')
+    if (index === frequentCount.value && frequentCount.value < results.value.length)
+      return i18n.t('globalPicker.groups.all')
+  }
+
+  if (hasWeakSection.value && index === strongCount.value) {
+    return i18n.t('commandPalette.groups.possiblyRelated')
+  }
+
+  return ''
+}
 
 function focusInput() {
   nextTick(() => {
@@ -229,78 +308,92 @@ onUnmounted(() => {
           v-if="!results.length"
           :text="i18n.t('globalPicker.empty')"
         />
-        <button
+        <template
           v-for="(item, index) in results"
           :key="item.id"
-          :ref="(el) => { if (el) listItemRefs[index] = el as HTMLElement }"
-          type="button"
-          role="option"
-          :aria-selected="index === activeIndex"
-          :class="
-            cn(
-              'relative flex min-h-11 w-full cursor-default items-start gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-hidden select-none',
-              index === activeIndex
-                ? 'bg-accent text-accent-foreground'
-                : 'hover:bg-muted/50',
-            )
-          "
-          @click="selectSnippet(index)"
-          @dblclick="execute()"
         >
-          <Code2 class="text-muted-foreground mt-[2px] size-4 shrink-0" />
-          <div class="min-w-0 flex-1">
-            <div class="flex min-w-0 items-center gap-2">
+          <UiText
+            v-if="getSectionHeading(index)"
+            as="div"
+            variant="caption"
+            weight="medium"
+            class="text-muted-foreground px-2 py-1"
+            :class="index > 0 ? 'mt-1' : ''"
+          >
+            {{ getSectionHeading(index) }}
+          </UiText>
+          <button
+            :ref="(el) => { if (el) listItemRefs[index] = el as HTMLElement }"
+            type="button"
+            role="option"
+            :aria-selected="index === activeIndex"
+            :class="
+              cn(
+                'relative flex min-h-11 w-full cursor-default items-start gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-hidden select-none',
+                index === activeIndex
+                  ? 'bg-accent text-accent-foreground'
+                  : 'hover:bg-muted/50',
+              )
+            "
+            @click="selectSnippet(index)"
+            @dblclick="execute()"
+          >
+            <Code2 class="text-muted-foreground mt-[2px] size-4 shrink-0" />
+            <div class="min-w-0 flex-1">
+              <div class="flex min-w-0 items-center gap-2">
+                <UiText
+                  as="div"
+                  variant="sm"
+                  weight="medium"
+                  :muted="hasWeakSection && index >= strongCount && index !== activeIndex"
+                  class="min-w-0 flex-1 truncate"
+                >
+                  {{ item.name || i18n.t("globalPicker.untitled") }}
+                </UiText>
+                <Badge
+                  v-if="item.contents.length > 1"
+                  variant="secondary"
+                  class="shrink-0 px-1.5 py-0 text-[10px] font-normal"
+                >
+                  {{ i18n.t("globalPicker.tabsCount", { count: item.contents.length }) }}
+                </Badge>
+                <Badge
+                  v-if="item.reason"
+                  variant="outline"
+                  class="text-muted-foreground shrink-0 font-normal"
+                >
+                  {{ i18n.t(`commandPalette.match.${item.reason}`) }}
+                </Badge>
+              </div>
+
               <UiText
+                v-if="item.folder"
                 as="div"
-                variant="sm"
-                weight="medium"
-                class="min-w-0 flex-1 truncate"
+                variant="caption"
+                class="text-muted-foreground truncate"
               >
-                {{ item.name || i18n.t("globalPicker.untitled") }}
+                {{ item.folder.name }}
               </UiText>
-              <Badge
-                v-if="item.contents.length > 1"
-                variant="secondary"
-                class="shrink-0 px-1.5 py-0 text-[10px] font-normal"
+
+              <UiText
+                v-if="item.excerpt"
+                as="div"
+                variant="caption"
+                class="text-muted-foreground truncate"
               >
-                {{ i18n.t("globalPicker.tabsCount", { count: item.contents.length }) }}
-              </Badge>
-              <Badge
-                v-if="item.reason"
-                variant="outline"
-                class="text-muted-foreground shrink-0 font-normal"
-              >
-                {{ i18n.t(`commandPalette.match.${item.reason}`) }}
-              </Badge>
+                <span
+                  v-for="(segment, segIndex) in splitExcerpt(
+                    item.excerpt.text,
+                    item.excerpt.ranges,
+                  )"
+                  :key="segIndex"
+                  :class="segment.match ? 'text-foreground font-medium' : undefined"
+                  v-text="segment.text"
+                />
+              </UiText>
             </div>
-
-            <UiText
-              v-if="item.folder"
-              as="div"
-              variant="caption"
-              class="text-muted-foreground truncate"
-            >
-              {{ item.folder.name }}
-            </UiText>
-
-            <UiText
-              v-if="item.excerpt"
-              as="div"
-              variant="caption"
-              class="text-muted-foreground truncate"
-            >
-              <span
-                v-for="(segment, segIndex) in splitExcerpt(
-                  item.excerpt.text,
-                  item.excerpt.ranges,
-                )"
-                :key="segIndex"
-                :class="segment.match ? 'text-foreground font-medium' : undefined"
-                v-text="segment.text"
-              />
-            </UiText>
-          </div>
-        </button>
+          </button>
+        </template>
       </div>
 
       <!-- Вкладки фрагментов и превью -->
@@ -327,6 +420,48 @@ onUnmounted(() => {
           </button>
         </div>
 
+        <div
+          v-if="activeSnippet && activeFragment"
+          class="border-border flex h-8 shrink-0 items-center justify-between gap-2 border-b px-3"
+        >
+          <div class="flex min-w-0 items-center gap-2">
+            <Badge
+              variant="outline"
+              class="text-muted-foreground font-mono text-[10px] font-normal"
+            >
+              {{ activeFragment.language }}
+            </Badge>
+            <UiText
+              v-if="previewLinesCount > 0"
+              as="span"
+              variant="caption"
+              class="text-muted-foreground truncate"
+            >
+              {{ i18n.t("globalPicker.linesCount", { count: previewLinesCount }) }}
+            </UiText>
+          </div>
+          <div class="flex shrink-0 items-center gap-1">
+            <Button
+              size="sm"
+              variant="ghost"
+              class="h-6 px-2 text-xs"
+              @click="execute('copy')"
+            >
+              <Copy class="mr-1 size-3" />
+              {{ i18n.t("globalPicker.hints.copy") }}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              class="h-6 px-2 text-xs"
+              @click="execute('paste')"
+            >
+              <ClipboardPaste class="mr-1 size-3" />
+              {{ i18n.t("globalPicker.hints.paste") }}
+            </Button>
+          </div>
+        </div>
+
         <div class="scrollbar relative min-h-0 flex-1 overflow-y-auto p-3">
           <div
             v-if="!activeSnippet"
@@ -344,11 +479,22 @@ onUnmounted(() => {
             v-else-if="!activeFragment?.value"
             :text="i18n.t('globalPicker.emptyFragment')"
           />
-          <pre
-            v-else
-            class="font-mono text-xs leading-relaxed break-words whitespace-pre-wrap select-text"
-            v-text="activeFragment.value"
-          />
+          <template v-else>
+            <!-- eslint-disable-next-line vue/no-v-html -->
+            <pre
+              :class="`cm-s-${editorThemeName}`"
+              class="font-mono text-xs leading-relaxed break-words whitespace-pre-wrap select-text"
+              v-html="highlightedHtml"
+            />
+            <UiText
+              v-if="isPreviewTruncated"
+              as="div"
+              variant="caption"
+              class="text-muted-foreground mt-2"
+            >
+              {{ i18n.t("globalPicker.previewTruncated") }}
+            </UiText>
+          </template>
         </div>
       </div>
     </div>

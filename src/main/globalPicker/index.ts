@@ -23,11 +23,11 @@ import {
   detectGlobalPickerPlatform,
   requestMacAccessibilityPermission,
 } from './platform'
+import { applyUsageTieBreak, getUsageRankScore } from './ranking'
 import { createGlobalShortcutManager } from './shortcut'
 import { createPickerWindowController } from './window'
 
 const MAX_RESULTS = 40
-const DAY_MS = 24 * 60 * 60 * 1000
 
 let controller: ReturnType<typeof createPickerWindowController> | null = null
 let shortcutManager: ReturnType<typeof createGlobalShortcutManager> | null = null
@@ -41,7 +41,11 @@ function readUsage(): GlobalPickerUsageEntry[] {
   return Array.isArray(raw) ? (raw as GlobalPickerUsageEntry[]) : []
 }
 
-function recordSnippetUsage(snippetId: number, query?: string): void {
+function recordSnippetUsage(
+  snippetId: number,
+  contentId: number,
+  query?: string,
+): void {
   const now = Date.now()
   const usage = [...readUsage()]
   const id = `snippet:${snippetId}`
@@ -54,6 +58,7 @@ function recordSnippetUsage(snippetId: number, query?: string): void {
       ...existing,
       openedAt: now,
       openCount: existing.openCount + 1,
+      lastContentId: contentId,
       ...(trimmedQuery ? { lastQuery: trimmedQuery } : {}),
     }
   }
@@ -63,6 +68,7 @@ function recordSnippetUsage(snippetId: number, query?: string): void {
       snippetId,
       openedAt: now,
       openCount: 1,
+      lastContentId: contentId,
       ...(trimmedQuery ? { lastQuery: trimmedQuery } : {}),
     })
   }
@@ -71,21 +77,12 @@ function recordSnippetUsage(snippetId: number, query?: string): void {
   store.app.set('globalPicker.usage', usage.slice(0, 100))
 }
 
-function getUsageRankScore(
-  entry: GlobalPickerUsageEntry | undefined,
-  now: number,
-): number {
-  if (!entry)
-    return 0
-  const ageDays = Math.max(0, (now - entry.openedAt) / DAY_MS)
-  const recencyScore = Math.max(0, 1200 - ageDays * 120)
-  const frequencyScore = Math.min(1800, Math.log2(entry.openCount + 1) * 450)
-  return recencyScore + frequencyScore
-}
-
 function toPickerSnippetItem(
   item: Record<string, unknown>,
-  extras?: Pick<GlobalPickerSnippetItem, 'score' | 'reason' | 'excerpt'>,
+  extras?: Pick<
+    GlobalPickerSnippetItem,
+    'score' | 'reason' | 'excerpt' | 'lastContentId' | 'isFrequent'
+  >,
 ): GlobalPickerSnippetItem {
   const raw = item as unknown as GlobalPickerSnippetItem
   return {
@@ -105,6 +102,10 @@ function toPickerSnippetItem(
     ...(extras?.score !== undefined ? { score: extras.score } : {}),
     ...(extras?.reason ? { reason: extras.reason } : {}),
     ...(extras?.excerpt ? { excerpt: extras.excerpt } : {}),
+    ...(extras?.lastContentId !== undefined
+      ? { lastContentId: extras.lastContentId }
+      : {}),
+    ...(extras?.isFrequent ? { isFrequent: true } : {}),
   }
 }
 
@@ -133,28 +134,37 @@ async function handleSearch(
 
   const query = payload.query.trim()
   const folderId = payload.folderId
+  const now = Date.now()
+  const usageById = new Map(readUsage().map(entry => [entry.snippetId, entry]))
 
   if (!query) {
-    const now = Date.now()
-    const usageById = new Map(readUsage().map(entry => [entry.snippetId, entry]))
     const snippets = storage.snippets.getSnippets({
       isDeleted: 0,
       ...(folderId !== undefined ? { folderId } : {}),
     })
 
     const sorted = snippets
-      .map(snippet => ({
-        snippet,
-        usageScore: getUsageRankScore(usageById.get(snippet.id), now),
-      }))
+      .map((snippet) => {
+        const usageEntry = usageById.get(snippet.id)
+        return {
+          snippet,
+          usageEntry,
+          usageScore: getUsageRankScore(usageEntry, now),
+        }
+      })
       .sort((a, b) => {
         if (b.usageScore !== a.usageScore)
           return b.usageScore - a.usageScore
         return b.snippet.updatedAt - a.snippet.updatedAt
       })
       .slice(0, MAX_RESULTS)
-      .map(({ snippet }) =>
-        toPickerSnippetItem(toSnippetListItem(snippet) as Record<string, unknown>),
+      .map(({ snippet, usageEntry }) =>
+        toPickerSnippetItem(toSnippetListItem(snippet) as Record<string, unknown>, {
+          ...(usageEntry !== undefined ? { isFrequent: true } : {}),
+          ...(usageEntry?.lastContentId !== undefined
+            ? { lastContentId: usageEntry.lastContentId }
+            : {}),
+        }),
       )
 
     return {
@@ -173,13 +183,25 @@ async function handleSearch(
     limit: MAX_RESULTS,
   })
 
+  const rawItems = result.items.map((found) => {
+    const baseItem = toPickerSnippetItem(found.item, {
+      score: found.score,
+      reason: found.reason,
+      excerpt: found.excerpt,
+    })
+    const usageEntry = usageById.get(baseItem.id)
+    return usageEntry?.lastContentId !== undefined
+      ? { ...baseItem, lastContentId: usageEntry.lastContentId }
+      : baseItem
+  })
+
   return {
-    items: result.items.map(found =>
-      toPickerSnippetItem(found.item, {
-        score: found.score,
-        reason: found.reason,
-        excerpt: found.excerpt,
-      }),
+    items: applyUsageTieBreak(
+      rawItems,
+      result.strongCount,
+      usageById,
+      query,
+      now,
     ),
     strongCount: result.strongCount,
     meaning: result.meaning,
@@ -269,7 +291,7 @@ function registerPickerWebContentsHandlers(
       const mode = payload.mode ?? settings.actionMode
       const text = content.value ?? ''
 
-      recordSnippetUsage(snippet.id, payload.query)
+      recordSnippetUsage(snippet.id, content.id, payload.query)
 
       return executeClipboardOrPaste({
         text,

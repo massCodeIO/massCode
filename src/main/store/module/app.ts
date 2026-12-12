@@ -514,6 +514,7 @@ function sanitizeGlobalPickerUsage(value: unknown): GlobalPickerUsageEntry[] {
     const openedAt = entry.openedAt
     const openCount = entry.openCount
     const lastQuery = entry.lastQuery
+    const lastContentId = entry.lastContentId
 
     if (
       typeof id !== 'string'
@@ -531,6 +532,13 @@ function sanitizeGlobalPickerUsage(value: unknown): GlobalPickerUsageEntry[] {
       continue
     }
 
+    const validContentId
+      = typeof lastContentId === 'number'
+        && Number.isInteger(lastContentId)
+        && lastContentId > 0
+        ? lastContentId
+        : undefined
+
     seen.add(id)
     entries.push({
       id,
@@ -538,6 +546,7 @@ function sanitizeGlobalPickerUsage(value: unknown): GlobalPickerUsageEntry[] {
       openedAt,
       openCount,
       ...(lastQuery ? { lastQuery } : {}),
+      ...(validContentId !== undefined ? { lastContentId: validContentId } : {}),
     })
   }
 

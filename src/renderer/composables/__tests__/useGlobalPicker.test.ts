@@ -146,4 +146,45 @@ describe('useGlobalPicker', () => {
     expect(picker.copiedFeedback.value).toBe(false)
     expect(deps.hide).toHaveBeenCalledTimes(1)
   })
+
+  it('restores lastContentId tab and keeps selectedFolderId across refreshOnShow', async () => {
+    const deps = createMockDeps()
+    deps.search.mockResolvedValueOnce({
+      items: [
+        {
+          id: 1,
+          name: 'Prompt Pack',
+          description: null,
+          folder: { id: 10, name: 'AI Prompts' },
+          tags: [],
+          contents: [
+            { id: 101, label: 'System', language: 'markdown' },
+            { id: 102, label: 'User', language: 'markdown' },
+          ],
+          updatedAt: 200,
+          lastContentId: 102,
+          isFrequent: true,
+        },
+      ],
+      strongCount: 1,
+      meaning: 'off' as const,
+      folders: [{ id: 10, name: 'AI Prompts' }],
+    })
+
+    const picker = useGlobalPicker(deps)
+    picker.selectedFolderId.value = 10
+
+    await picker.refreshOnShow()
+    await vi.runAllTimersAsync()
+
+    expect(picker.selectedFolderId.value).toBe(10)
+    expect(deps.search).toHaveBeenCalledWith({
+      query: '',
+      mode: 'words',
+      folderId: 10,
+    })
+    expect(picker.activeContentIndex.value).toBe(1)
+    expect(picker.activeFragment.value?.id).toBe(102)
+    expect(picker.frequentCount.value).toBe(1)
+  })
 })

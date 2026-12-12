@@ -108,6 +108,27 @@ export function useGlobalPicker(customDeps?: Partial<GlobalPickerDeps>) {
     return null
   })
 
+  const hasQuery = computed(() => Boolean(query.value.trim()))
+
+  const frequentCount = computed(() => {
+    if (hasQuery.value)
+      return 0
+    let count = 0
+    for (const item of results.value) {
+      if (!item.isFrequent)
+        break
+      count += 1
+    }
+    return count
+  })
+
+  const hasWeakSection = computed(
+    () =>
+      hasQuery.value
+      && strongCount.value > 0
+      && strongCount.value < results.value.length,
+  )
+
   function clearTimers() {
     if (wordsTimer) {
       clearTimeout(wordsTimer)
@@ -141,7 +162,12 @@ export function useGlobalPicker(customDeps?: Partial<GlobalPickerDeps>) {
       if (generation !== detailGeneration)
         return
       activeSnippetDetail.value = detail
-      activeContentIndex.value = 0
+      const listItem = results.value.find(item => item.id === snippetId)
+      const preferredIndex
+        = detail && listItem?.lastContentId !== undefined
+          ? detail.contents.findIndex(c => c.id === listItem.lastContentId)
+          : -1
+      activeContentIndex.value = preferredIndex >= 0 ? preferredIndex : 0
     }
     finally {
       if (generation === detailGeneration) {
@@ -207,6 +233,15 @@ export function useGlobalPicker(customDeps?: Partial<GlobalPickerDeps>) {
 
       appliedResponse = { generation, phase: 'words' }
       folders.value = wordsRes.folders
+      if (
+        folderId !== undefined
+        && !wordsRes.folders.some(folder => folder.id === folderId)
+      ) {
+        selectedFolderId.value = undefined
+        isSearching.value = false
+        await runSearchNow()
+        return
+      }
       results.value = wordsRes.items
       strongCount.value = wordsRes.strongCount
       activeIndex.value = 0
@@ -294,7 +329,6 @@ export function useGlobalPicker(customDeps?: Partial<GlobalPickerDeps>) {
     clearFeedbackTimer()
     copiedFeedback.value = false
     query.value = ''
-    selectedFolderId.value = undefined
     try {
       const status = await deps.getStatus()
       actionMode.value = status.settings.actionMode
@@ -383,6 +417,9 @@ export function useGlobalPicker(customDeps?: Partial<GlobalPickerDeps>) {
     isExecuting,
     actionMode,
     copiedFeedback,
+    hasQuery,
+    frequentCount,
+    hasWeakSection,
     runSearchNow,
     scheduleSearch,
     refreshOnShow,

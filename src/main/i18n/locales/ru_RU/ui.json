@@ -2094,6 +2094,15 @@
     "noSelection": "Выберите сниппет для просмотра",
     "emptyFragment": "Пустой фрагмент",
     "copiedFeedback": "Скопировано!",
+    "previewTruncated": "Превью сокращено — скопируется весь фрагмент.",
+    "linesCount_one": "{{count}} строка",
+    "linesCount_few": "{{count}} строки",
+    "linesCount_many": "{{count}} строк",
+    "linesCount_other": "{{count}} строк",
+    "groups": {
+      "recent": "Часто используемые",
+      "all": "Все сниппеты"
+    },
     "hints": {
       "copy": "Копировать",
       "paste": "Вставить",

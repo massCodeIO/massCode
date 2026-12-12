@@ -18,6 +18,7 @@ export interface GlobalPickerUsageEntry {
   openedAt: number
   openCount: number
   lastQuery?: string
+  lastContentId?: number
 }
 
 export type GlobalPickerSessionType = 'x11' | 'wayland' | 'unknown'
@@ -65,6 +66,8 @@ export interface GlobalPickerSnippetItem {
   score?: number
   reason?: PaletteMatchReason
   excerpt?: { text: string, ranges: [number, number][] }
+  lastContentId?: number
+  isFrequent?: boolean
 }
 
 export interface GlobalPickerSearchPayload {

@@ -2081,6 +2081,13 @@
     "noSelection": "Select a snippet to preview",
     "emptyFragment": "Empty fragment",
     "copiedFeedback": "Copied!",
+    "previewTruncated": "Preview truncated — full content will be copied.",
+    "linesCount_one": "{{count}} line",
+    "linesCount_other": "{{count}} lines",
+    "groups": {
+      "recent": "Frequently used",
+      "all": "All snippets"
+    },
     "hints": {
       "copy": "Copy",
       "paste": "Paste",

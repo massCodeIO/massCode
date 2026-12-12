@@ -34,36 +34,37 @@ If you are looking for a Postman alternative for local API testing, massCode can
 | Mock servers / monitors | No | Yes |
 | Standalone CLI / CI runner | No | Yes |
 | Team collaboration | Shared files through Git or folder sync | Shared workspaces and governance |
+| AI & MCP | Optional BYOK / local [AI Assistant](/documentation/ai) + built-in local [MCP server](/documentation/mcp/) across Code, Notes, and HTTP | Postman AI features in cloud plans |
 | Other workspaces | Snippets, notes, tasks, math, drawings, tools | API-focused |
 
-Postman's [local-use documentation](https://learning.postman.com/help/faqs/postman-configuration/can-i-use-postman-locally) distinguishes its offline lightweight client from [Native Git](https://learning.postman.com/v11/docs/use/native-git/overview), which works with local collection files but requires sign-in. See [Postman pricing](https://www.postman.com/pricing/) for current plan availability and limits.
-
-## Where Postman fits better
-
-- **CLI and CI automation.** Postman's [tests and scripts](https://learning.postman.com/docs/tests-and-scripts/tests-and-scripts/) work with its Collection Runner and command-line tools. massCode runs saved workflows inside the desktop app; it has no standalone CLI or CI runner.
-- **Broader API tooling.** Postman covers more protocols and authentication methods. massCode supports GraphQL queries and mutations over HTTP and WebSocket messaging, but does not support gRPC, GraphQL subscriptions, or schema introspection.
-- **Mock servers, monitors, and team governance.** Postman's platform includes mock endpoints, scheduled checks, and shared workspaces, with availability depending on the [plan](https://www.postman.com/pricing/). massCode does not provide those managed services.
+Postman's [local-use documentation](https://learning.postman.com/help/faqs/postman-configuration/can-i-use-postman-locally) distinguishes its offline lightweight client from [Native Git](https://learning.postman.com/v11/docs/use/native-git/overview), which works with local collection files but requires sign-in. See [Postman pricing](https://www.postman.com/pricing/) for current plan availability and limits. massCode capabilities updated December 12, 2026.
 
 ## Where massCode fits better
 
-- **API work next to implementation context.** Keep requests alongside [snippets](/documentation/code/library), [notes](/documentation/notes/), and [tasks](/documentation/notes/tasks). An endpoint, its response example, and the work it relates to can live in one app.
-- **Local collections without an account.** Requests are readable Markdown files with YAML frontmatter in your [vault](/documentation/storage). Use your own backups or Git workflow.
-- **Free and open source.** massCode uses [AGPL v3](https://github.com/massCodeIO/massCode/blob/master/LICENSE), with no paid feature tier or per-seat pricing.
+massCode is the stronger choice when you want local API testing without sign-in walls, cloud lock-in, or per-seat subscriptions—connected directly to your snippets, notes, and AI workflows.
+
+- **API work next to implementation context.** Keep requests alongside [snippets](/documentation/code/library), [notes](/documentation/notes/), and [tasks](/documentation/notes/tasks). An endpoint, its response example, and the work it relates to can live in one app and link together via `[[internal links]]`.
+- **Local collections without an account.** Requests are readable Markdown files with YAML frontmatter in your [vault](/documentation/storage), whereas Postman's Native Git mode requires sign-in and its no-account lightweight client omits collections and environments.
+- **Built-in BYOK AI Assistant and local MCP server.** Use your own cloud API key or local models (Ollama, LM Studio) in [AI Assistant](/documentation/ai) to run collections with confirmation and document results in Notes, or connect Claude Code, Cursor, Codex, and VS Code Copilot via the built-in local [MCP server](/documentation/mcp/).
+- **Free and open source.** massCode uses [AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE), with no paid feature tier or per-seat pricing.
+
+<img class="screenshot" :src="withBase('/http-assertions.png')" alt="massCode HTTP Client response assertions and test results">
 
 ### API tools in the workspace
 
 - **Reusable collection setup.** Define shared [auth, headers, variables, scripts, and checks](/documentation/http/collections) at collection or folder level. Requests inherit that setup and can override auth and headers.
 - **Repeatable local testing.** Add [assertions and response extraction](/documentation/http/tests), prepare variables with trusted [JavaScript scripts](/documentation/http/scripts), then run saved requests in sequence with [Folder Runner](/documentation/http/runner).
-- **Variables and credentials.** Use [environments, temporary Session values, and the variables inspector](/documentation/http/environments) to follow a request flow. Built-in secret variables keep sensitive values outside the vault.
-- **Request code generation.** Copy [code previews](/documentation/http/requests#code-generation) for cURL, JavaScript, Python, and other clients to use a request in your own code.
+- **Variables and credentials.** Use [environments, temporary Session values, and the variables inspector](/documentation/http/environments) to follow a request flow. Built-in [secret variables](/documentation/http/environments#secret-variables) keep sensitive values OS-encrypted outside the vault (Linux requires a supported keyring).
+- **Request code generation.** Copy [code previews](/documentation/http/requests#code-generation) for cURL, JavaScript, Python, and other clients (29 generators across 20 languages) to use a request in your own code.
 - **Request debugging.** Inspect [saved request and response snapshots](/documentation/http/responses), view network traffic in [Console](/documentation/http/debugging), and manage cookies and per-request transport settings.
 
-## Honest trade-offs
+## Where Postman fits better
 
-- **Desktop automation has limits.** Folder Runner includes nested folders and supports up to 500 saved HTTP requests, including GraphQL requests. Its temporary variables are separate from manual Session values. There are no scheduled monitors or command-line runs.
-- **Protocol support is scoped.** [GraphQL](/documentation/http/graphql) supports POST queries and mutations, without subscriptions or schema introspection. [WebSocket](/documentation/http/websocket) supports text/JSON messaging, without assertions, scripts, or Folder Runner integration.
-- **Scripts are not interchangeable.** massCode uses its own `mc` API and requires local trust before scripts run. Import translates only a supported subset of Postman scripts; it does not recreate the complete Postman runtime.
-- **Plain files need care.** Requests, scripts, and regular environment values are plain text. Put credentials in [secret variables](/documentation/http/environments#secret-variables), which are encrypted using the operating system and stored outside the vault. Secret values are device-local; Linux requires a supported keyring. Converting a previously shared plain-text value into a secret does not remove it from Git history.
+Postman is the stronger choice when your team depends on cloud governance, CLI/CI automation, mock servers, or broader protocol coverage.
+
+- **CLI, CI automation, mocks, and monitors.** Postman's [tests and scripts](https://learning.postman.com/docs/tests-and-scripts/tests-and-scripts/) run in its Collection Runner, Postman CLI, and Newman, alongside mock endpoints and scheduled monitors. massCode's [Folder Runner](/documentation/http/runner) runs inside the desktop app (up to 500 HTTP/GraphQL requests; its `mc` scripting API uses a supported subset during Postman import and requires local trust) with no standalone CLI, mocks, or monitors.
+- **Broader protocols and authentication.** Postman covers gRPC, GraphQL subscriptions/introspection, OAuth 2.0, and enterprise auth. massCode supports HTTP, [GraphQL](/documentation/http/graphql) POST queries/mutations only, [WebSocket](/documentation/http/websocket) text/JSON messaging (without assertions, scripts, or Folder Runner), and `Bearer`/`Basic`/`API Key` auth.
+- **Managed team governance.** Postman provides shared cloud workspaces and role controls depending on your [plan](https://www.postman.com/pricing/), whereas massCode shares collections through Git or your own folder sync.
 
 ## Who should pick which
 
@@ -116,3 +117,7 @@ Yes, massCode is free and open source under AGPL v3. Postman offers a free tier 
 - [massCode vs Bruno](/compare/bruno)
 - [massCode vs Yaak](/compare/yaak)
 - [All comparisons](/compare/)
+
+<script setup lang="ts">
+import { withBase } from 'vitepress'
+</script>

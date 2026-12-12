@@ -23,7 +23,7 @@ Both store data locally. The decision is whether you want automatic work-context
 | Free use | No paid tier | 7-day trial with a payment card; no ongoing free plan |
 | Storage | Local Markdown Vault | Work memories saved on-device |
 | Main workflow | Save and organize reusable code and notes | Capture activity and recall context with AI |
-| AI | Optional BYOK / local [AI Assistant](/documentation/ai) + local 127.0.0.1 [MCP server](/documentation/mcp/) (user-triggered, no passive activity capture) | Conversational recall and summaries |
+| AI | Optional BYOK / local [AI Assistant](/documentation/ai) + built-in local [MCP server](/documentation/mcp/) (user-triggered, no passive activity capture) | Conversational recall and summaries |
 | Organization controls | File permissions and your sync workflow | Enterprise controls for capture and AI providers |
 | Other workspaces | Notes, tasks, HTTP, math, drawings, tools | Work-context memory across applications |
 | Portability | Snippets and notes readable as `.md` files | Check export options for your installed version |
@@ -72,7 +72,7 @@ No. Its current site describes memories stored on-device. massCode's distinct fe
 
 ### Does massCode have an AI copilot?
 
-Yes, in a different form. massCode includes an optional BYOK / local-model [AI Assistant](/documentation/ai) (OpenAI, Anthropic, Google Gemini, DeepSeek, Mistral, xAI, OpenRouter, Ollama, LM Studio) and a local `127.0.0.1` [MCP server](/documentation/mcp/) for Code, Notes, and HTTP—unlike Pieces, it works on explicit user prompts against your curated vault rather than recording a passive timeline of your activity.
+Yes, in a different form. massCode includes an optional [AI Assistant](/documentation/ai) (using your own cloud API key or local models via Ollama / LM Studio) and a built-in local [MCP server](/documentation/mcp/) for Code, Notes, and HTTP—unlike Pieces, it works on explicit user prompts against your curated vault rather than recording a passive timeline of your activity.
 
 ### Can I import a Pieces export directly?
 

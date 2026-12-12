@@ -7,7 +7,7 @@ description: "Compare massCode with Obsidian, AFFiNE, snippet managers, API clie
 
 # Compare massCode
 
-massCode is a free, open-source, local-first developer workspace. Snippets, markdown notes, tasks, HTTP requests, calculations, drawings, and dev tools live in one app, with your data stored as plain Markdown files on disk.
+massCode is a free, open-source, local-first developer workspace. Snippets, markdown notes, tasks, HTTP requests, calculations, drawings, dev tools, a BYOK/local [AI Assistant](/documentation/ai), and a built-in local [MCP server](/documentation/mcp/) live in one app, with your data stored as plain Markdown files on disk.
 
 This section helps you decide whether massCode fits your workflow, or whether another tool is a better match. Each comparison describes the workflows where another tool can be a better fit, as well as the limits of massCode.
 
@@ -76,6 +76,8 @@ Build HTTP and GraphQL workflows, exchange WebSocket messages, and share authent
 - Local-first [Markdown Vault](/documentation/storage) — your data stays as plain `.md` files on disk
 - Cross-platform: macOS, Windows, Linux
 - More than snippets: [Code](/documentation/code/library), [Notes](/documentation/notes/), [Tasks](/documentation/notes/tasks), [HTTP](/documentation/http/), [Math](/documentation/math/), [Drawings](/documentation/drawings/), [Tools](/documentation/tools/)
+- Built-in BYOK / local [AI Assistant](/documentation/ai) and local [MCP server](/documentation/mcp/) for Claude Code, Cursor, Codex, and VS Code Copilot (Code, Notes, and HTTP)
+- Offline [semantic search](/documentation/search#search-by-meaning) powered by a local model (macOS Apple Silicon, Windows, Linux)
 - Built-in imports for VS Code, Raycast, SnippetsLab, GitHub Gists, and Obsidian, plus [API collections from OpenAPI, Postman, and Bruno](/documentation/http/importing)
 - Sync via any service you already trust — iCloud, Dropbox, Google Drive, Syncthing, or [Git](/documentation/sync)
 - No required account, no vendor lock-in

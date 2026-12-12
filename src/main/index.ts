@@ -41,6 +41,7 @@ import { store } from './store'
 import { startTasksCleanupScheduler, stopTasksCleanupScheduler } from './tasks'
 import { checkForUpdates } from './updates'
 import { log } from './utils'
+import { resolveWindowBackgroundColor } from './windowBackground'
 import { DEFAULT_WINDOW_BOUNDS, normalizeWindowBounds } from './windowBounds'
 import { mainWindowWebPreferences } from './windowSecurity'
 
@@ -159,6 +160,7 @@ function createWindow(sessionToken: string) {
     ...DEFAULT_WINDOW_BOUNDS,
     ...bounds,
     titleBarStyle: process.platform === 'darwin' ? 'hidden' : 'default',
+    backgroundColor: resolveWindowBackgroundColor(),
     webPreferences: {
       ...mainWindowWebPreferences,
       preload: path.join(__dirname, 'preload.js'),

@@ -1,16 +1,15 @@
 <p align="center">
-  <img src="./.github/assets/logo.png" alt="massCode" width="150">
+  <img src="./.github/assets/logo.png" alt="massCode" width="140">
 </p>
 
 <h1 align="center">massCode</h1>
+
 <p align="center">
-A free, open-source developer workspace.
+  <strong>Local-first Markdown developer workspace — code snippets, notes, HTTP client, math, drawings, dev tools, and a built-in MCP server.</strong>
 </p>
 
 <p align="center">
-  <strong>Snippets, notes, HTTP requests, calculations, drawings, and dev tools in one local-first app.</strong>
-  <br>
-  Stored locally as plain Markdown files. Connect your coding agent via MCP to find snippets, read linked notes, and run saved HTTP requests.
+  Free, open-source (AGPL-3.0), and offline-ready. Everything stays on disk as plain <code>.md</code> files you own — and connects directly to Claude Code, Cursor, Codex, or VS Code Copilot over local MCP.
 </p>
 
 <p align="center">
@@ -21,32 +20,185 @@ A free, open-source developer workspace.
 </p>
 
 <p align="center">
-  <a href="https://github.com/massCodeIO/massCode/releases">Download</a> &nbsp;|&nbsp;
+  <a href="https://masscode.io/download/">Download</a> &nbsp;|&nbsp;
   <a href="https://masscode.io/documentation/">Documentation</a> &nbsp;|&nbsp;
   <a href="https://masscode.io/documentation/mcp/">MCP Setup</a> &nbsp;|&nbsp;
-  <a href="https://github.com/massCodeIO/massCode/blob/master/CHANGELOG.md">Changelog</a> &nbsp;|&nbsp;
+  <a href="https://github.com/massCodeIO/massCode/releases">Releases</a> &nbsp;|&nbsp;
   <a href="https://www.reddit.com/r/massCode/">Community</a>
 </p>
 
 <p align="center">
   Extensions:
-  <a href="https://marketplace.visualstudio.com/items?itemName=AntonReshetov.masscode-assistant">VS Code</a> |
-  <a href="https://www.raycast.com/antonreshetov/masscode">Raycast</a>
-</p>
-
-<br>
-
-<p align="center">
-  <img src="./docs/website/public/preview.png" alt="massCode screenshot" width="800">
+  <a href="https://marketplace.visualstudio.com/items?itemName=AntonReshetov.masscode-assistant">VS Code</a> ·
+  <a href="https://www.raycast.com/antonreshetov/masscode">Raycast</a> ·
+  <a href="https://chromewebstore.google.com/detail/masscode-clipper/fkaaogdifollkhjbfoabbiocecehaaii">Chrome Clipper</a>
 </p>
 
 <p align="center">
-  <sub>Available for macOS, Windows, and Linux</sub>
+  <sub>macOS, Windows, and Linux &nbsp;·&nbsp; <code>brew install --cask masscode</code></sub>
 </p>
 
-<br>
+<!--
+  DEMO VIDEO SLOT (25–30s Code -> Notes -> HTTP -> MCP walkthrough)
 
-<br>
+  1. Recommended for GitHub README (crisp H.264 MP4 with native player & scrub bar):
+     Drag and drop the exported `masscode-demo.mp4` (< 10 MB on GitHub Free, 30 fps)
+     directly into GitHub's README editor (or an Issue/PR comment) to generate a
+     `https://github.com/user-attachments/assets/<uuid>` URL, then replace the
+     preview image below with that bare URL on its own line.
+     (GitHub disables autoplay on <video> tags and strips relative local .mp4 paths.)
+  2. Autoplaying inline loop option:
+     Export an optimized animated WebP (`.github/assets/demo.webp`) or GIF (`.github/assets/demo.gif`)
+     and replace `./docs/website/public/preview.png` below with `./.github/assets/demo.webp`.
+-->
+<p align="center">
+  <img src="./docs/website/public/preview.png" alt="massCode developer workspace showing Notes, Code Snippets with AI Assistant, and Drawings" width="840">
+</p>
+
+## One local `.md` app instead of tool sprawl
+
+| Instead of juggling... | Use in massCode | Honest scope |
+| --- | --- | --- |
+| Standalone snippet apps & Gists | **Code** | Multi-fragment snippets, 160+ languages, Prettier, JSON Visualizer, image export |
+| Lightweight dev docs & wikis | **Notes & Tasks** | Live Preview, `[[wiki-links]]`, Today/Upcoming tasks, graph, Mermaid *(desktop-only, no third-party plugin marketplace)* |
+| Everyday API collections | **HTTP Client** | REST, GraphQL & WebSocket, envs, OS-keychain secrets, assertions, JS tests, Folder Runner *(local workflows, not cloud team sync or CLI/CI)* |
+| Ad-hoc architecture sketches | **Drawings** | Built-in Excalidraw canvas embedded directly in notes *(local `.excalidraw` files, not real-time multiplayer)* |
+| Scratchpad math & converters | **Math & Dev Tools** | Natural-language calculations, live currencies/units, plus 19 offline encoders, generators & JSON Diff |
+| Copy-pasting context to AI | **MCP + BYOK AI** | Loopback `127.0.0.1` HTTP MCP server with Bearer token for coding agents + built-in BYOK / local-model assistant |
+
+---
+
+## Local-First Workspace for AI Agents (MCP)
+
+Connect **Claude Code**, **Cursor**, **Codex**, or **VS Code Copilot** directly to your local massCode vault through the built-in MCP server. Your coding agent gets shared local context across every repository without moving your workspace to a cloud service:
+
+- **Shared local memory across repos** — search and read snippets, Markdown notes, and their `[[wiki-links]]` directly from your agent session.
+- **Live API toolbox** — create, preview, and run saved HTTP requests with your active environment and execution history, while secret values and cookies stay stored separately from the synced vault.
+- **Capture & organize safely** — save solutions back into folders with tags, protect updates with `contentRevision` checks, keep modifications opt-in, and rely on Trash instead of permanent deletion.
+- **100% local-first** — the MCP server listens only on `127.0.0.1` (`4321` by default) with Bearer token auth, while snippets, notes, and saved requests stay plain `.md` files on disk (Git / iCloud / Syncthing friendly).
+
+See [MCP Quickstart](https://masscode.io/documentation/mcp/) · [MCP Workflows](https://masscode.io/documentation/mcp/workflows.html) · [MCP Reference](https://masscode.io/documentation/mcp/reference.html).
+
+## Features
+
+### Code Snippets
+
+Use massCode as a focused snippet workspace with multi-level folders, tags, descriptions, and multi-tab fragments for organizing reusable code across projects and languages.
+
+- 160+ syntax languages out of the box
+- Integrated [Prettier](https://prettier.io) for code formatting
+- Real-time HTML & CSS preview for quick prototyping
+- JSON Visualizer for exploring nested structures as interactive graphs
+- Export snippets as polished images with customizable themes
+
+### Notes
+
+Write longer markdown documents right next to your snippets: project docs, drafts, runbooks, research notes, and personal knowledge bases.
+
+- Task notes with status, priority, due dates, and Today / Upcoming / Completed views
+- Completed task cleanup and auto-clean scheduling
+- Dashboard with activity heatmap, recent notes, top linked notes, and a notes graph preview
+- Editor, Live Preview, and Preview modes with editable markdown tables
+- Cross-space `[[internal links]]` to notes, snippets, and HTTP requests, plus planned placeholders for items you plan to create later
+- Note inspector with section navigation and reordering, link filters, and grouped callouts
+- Fullscreen notes graph for exploring internal links between notes
+- Integrated [Mermaid](https://mermaid-js.github.io/mermaid/#) diagrams and heading-based mind maps (PNG/SVG export)
+- Fullscreen presentation mode with laser pointer for demos and meetings
+- Callout blocks (`NOTE`, `IMPORTANT`, `WARNING`, `TODO`), image embedding, and HTML, PDF, or static-site export
+
+### HTTP Client
+
+Build and test API workflows alongside your code snippets and project notes without creating an account.
+
+- Send HTTP and GraphQL requests and exchange WebSocket messages
+- Organize collections and nested folders with inherited auth, headers, variables, checks, and scripts
+- Switch environments, protect tokens with OS-keychain secret variables outside the vault, and pass response values via Session variables
+- Check responses with declarative assertions and synchronous JavaScript tests (`mc` API), then run collections or folders in sequence
+- Edit query parameters, headers, authentication, and JSON, text, form, multipart, or binary file payloads
+- Generate request code for 20 languages and runtimes (29 generators), including cURL
+- Inspect responses and redacted history snapshots, debug traffic in Console, use the built-in Terminal dock, and manage cookies and transport settings
+- Import collections from OpenAPI, Postman, and Bruno
+
+See the [HTTP documentation](https://masscode.io/documentation/http/) to get started.
+
+### Math Notebook
+
+A calculator-style notebook for natural-language calculations, conversions, and date math without leaving your workflow.
+
+- Arithmetic, percentages, unit/CSS conversions, and date, timezone, and timecode math
+- 155+ fiat currencies and 21 cryptocurrencies with live exchange rates and offline cache
+- Variables, `prev`, and aggregates (`sum`, `total`, `average`, `avg`) for iterative calculations
+- Finance calculations (compound interest, ROI, loan repayment)
+
+### Drawings
+
+Sketch diagrams, wireframes, and whiteboard ideas on an [Excalidraw](https://excalidraw.com)-powered canvas next to your snippets and notes.
+
+- Searchable list of drawings with keyboard navigation
+- Pan and zoom remembered per drawing, with fit-to-content to recenter
+- Export drawings as images and embed them directly in your markdown notes
+
+### Developer Tools
+
+Built-in offline utilities (19 tools across 5 categories) for the small tasks that usually send you to a browser tab:
+
+- **Compare:** JSON Diff
+- **Converters:** Case Converter, Text ⇄ Unicode, Text ⇄ ASCII Binary, Line Break Normalizer, Base64, JSON ⇄ TOML/XML/YAML, Color Converter
+- **Crypto & Security:** Hash Generator, HMAC Generator, Password Generator, UUID Generator
+- **Web:** URL Parser, URL Encoder/Decoder, Slugify
+- **Generators:** JSON Generator, Lorem Ipsum
+
+### Command Palette & Search
+
+Jump to spaces, snippets, notes, HTTP requests, and common actions from anywhere with a keyboard-first command palette.
+
+- Open with <kbd>Cmd+P</kbd> on macOS or <kbd>Ctrl+P</kbd> on Windows and Linux
+- Search across snippets, notes, HTTP requests, spaces, and commands
+- Optional offline semantic search ("Search by meaning") powered by a built-in local model
+- Scope search to a space with `@`, filter by `#tag` or `/folder`, open command mode with `>`, or create items directly from search
+
+### Imports
+
+Bring existing work into your vault with preview-first imports for snippets, notes, and API collections.
+
+- Import snippets from VS Code, Raycast, SnippetsLab, and public GitHub Gists
+- Import markdown notes from Obsidian folders
+- Import HTTP collections from OpenAPI, Postman, and Bruno
+- Review detected items, folders, tags, environments, and warnings before writing anything
+
+### Browser Clipper
+
+Save web content from Chrome, Firefox, or Safari into the local massCode app.
+
+- Install the Chrome version from the [Chrome Web Store](https://chromewebstore.google.com/detail/masscode-clipper/fkaaogdifollkhjbfoabbiocecehaaii) (or load local builds for Firefox and Safari)
+- Save selected code as snippets
+- Save selected text or readable page content as notes
+- Save pages or links as HTTP `GET` requests
+- Connect through the local Integration API with an API token
+
+### AI Assistant
+
+Ask the built-in assistant to carry out tasks across Code, Notes, and HTTP using your own AI provider account (OpenAI, Anthropic, Google Gemini, DeepSeek, Mistral, xAI, OpenRouter) or a local model (Ollama, LM Studio).
+
+- Edit and format snippets, organize notes, and update tasks
+- Find records across your vault and use them in a conversation
+- Run HTTP collections with confirmation, explain failed checks, and save reports in Notes
+- Request a diff preview before edits, steer or queue tasks while they run, and undo task changes
+
+Cloud providers receive only the context used for the task; use a local model running on your computer for local processing. See the [AI Assistant guide](https://masscode.io/documentation/ai.html) for setup and examples.
+
+## Markdown Vault
+
+Your snippets, notes, and HTTP requests live as plain `.md` files on disk with frontmatter metadata (alongside `.excalidraw` drawings and `.state.json` / `.state.yaml` metadata), while HTTP secret values and cookies stay encrypted locally outside the vault.
+
+- **Git-friendly** — track changes and sync via any Git remote
+- **Cloud sync** — works with iCloud Drive, Dropbox, Google Drive, OneDrive, and Syncthing (with safe handling for online-only/offloaded files)
+- **Live sync** — massCode watches the vault and picks up external changes in real time
+- **No vendor lock-in** — your data is always yours
+
+## Custom Themes
+
+Customize the app UI and editor syntax highlighting with JSON theme files, or browse and install themes in one click from the built-in [Community Themes Gallery](https://github.com/massCodeIO/masscode-themes). Supports light and dark themes with live reload and automatic OS light/dark theme pairing. See the [theme docs](https://masscode.io/documentation/themes.html).
 
 ## Support
 
@@ -73,145 +225,6 @@ massCode is free and open source. But building and maintaining a quality tool ta
   </a>
 </p>
 
-## About
-
-Originally a snippet manager, massCode now brings together snippets, notes, HTTP requests, calculations, drawings, and developer tools in one desktop app, so everyday work stays in one place.
-
-## Local-First Workspace for AI Agents (MCP)
-
-Connect **Claude Code**, **Cursor**, **Codex**, or **VS Code Copilot** directly to your local massCode vault through the built-in MCP server. Your coding agent gets shared local context across every repository without moving your workspace to a cloud service:
-
-- **Shared local memory across repos** — search and read snippets, Markdown notes, and their `[[wiki-links]]` directly from your agent session.
-- **Live API toolbox** — create, preview, and run saved HTTP requests with your active environment and execution history, while secret values and cookies stay stored separately from the synced vault.
-- **Capture & organize safely** — save solutions back into folders with tags, protect updates with revision checks, and rely on Trash instead of permanent deletion.
-- **100% local-first** — the MCP server listens only on `127.0.0.1`, while snippets, notes, and saved requests stay plain `.md` files on disk (Git / iCloud / Syncthing friendly).
-
-See the [MCP Quickstart](https://masscode.io/documentation/mcp/) · [MCP Workflows](https://masscode.io/documentation/mcp/workflows.html) · [MCP Reference](https://masscode.io/documentation/mcp/reference.html).
-
-## Features
-
-### Code Snippets
-
-Use massCode as a focused snippet workspace with multi-level folders, tags, and fragments for organizing reusable code across projects and languages.
-
-- 160+ syntax grammars out of the box (600+ supported via `.tmLanguage`)
-- Integrated [Prettier](https://prettier.io) for code formatting
-- Real-time HTML & CSS preview for quick prototyping
-- JSON Visualizer for exploring nested structures as interactive graphs
-- Export snippets as polished images with customizable themes
-
-### Notes
-
-Write longer markdown documents right next to your snippets: project docs, drafts, research notes, and personal knowledge bases.
-
-- Task notes with status, priority, due dates, and Today / Upcoming / Completed views
-- Completed task cleanup and auto-clean scheduling
-- Dashboard with activity overview, recent notes, top linked notes, and a notes graph preview
-- Editor, Live Preview, and Preview modes
-- Editable markdown tables with row and column controls
-- Internal links to notes, snippets, and HTTP requests, with placeholders for items you plan to create later
-- Note inspector with section navigation and reordering, link filters, and grouped callouts
-- Fullscreen notes graph for exploring internal links between notes
-- Integrated [Mermaid](https://mermaid-js.github.io/mermaid/#) diagrams
-- Mind maps generated from markdown heading structure
-- Fullscreen presentation mode for demos and meetings
-- Callout blocks, including TODOs for unfinished writing, and image embedding
-
-### HTTP Client
-
-Build and test API workflows alongside your code snippets and project notes.
-
-- Send HTTP and GraphQL requests and exchange WebSocket messages
-- Organize collections and nested folders with shared auth, headers, variables, and scripts
-- Switch environments, protect tokens with local secret variables, and pass response values between requests
-- Check responses with assertions and JavaScript tests, then run collections or folders in sequence
-- Edit query parameters, headers, authentication, and JSON, text, form, or file payloads
-- Generate request code for 20 languages and runtimes, including cURL
-- Inspect responses and saved history, debug traffic in Console, and manage cookies and transport settings
-- Import collections from OpenAPI, Postman, and Bruno
-
-See the [HTTP documentation](https://masscode.io/documentation/http/) to get started.
-
-### Math Notebook
-
-A calculator-style notebook for natural-language calculations, conversions, and date math without leaving your workflow.
-
-- Arithmetic, percentages, unit conversions, and date/time math
-- 166+ fiat currencies, 21 cryptocurrencies with live exchange rates
-- Variables, functions, and aggregates for quick iterative calculations
-- Finance calculations (compound interest, ROI, loan repayment)
-
-### Drawings
-
-Sketch diagrams, wireframes, and whiteboard ideas on an [Excalidraw](https://excalidraw.com)-powered canvas next to your snippets and notes.
-
-- Searchable list of drawings with keyboard navigation
-- Pan and zoom remembered per drawing, with fit-to-content to recenter
-- Export drawings as images
-- Embed drawings directly in your markdown notes
-
-### Developer Tools
-
-Built-in utilities for the small tasks that usually send you to a browser tab:
-
-- **Compare:** JSON Diff
-- **Text:** Case Converter, Slug Generator, URL Parser, Line Break Normalizer
-- **Crypto:** Hash/HMAC Generator, Password Generator, UUID
-- **Encoders:** URL, Base64, JSON to TOML/XML/YAML, Color Converter
-- **Generators:** JSON Generator, Lorem Ipsum
-
-### Command Palette
-
-Jump to spaces, snippets, notes, HTTP requests, and common actions from anywhere with a keyboard-first command palette.
-
-- Open with <kbd>Cmd+P</kbd> on macOS or <kbd>Ctrl+P</kbd> on Windows and Linux
-- Search across snippets, notes, HTTP requests, spaces, and commands
-- Run create actions for snippets, notes, HTTP requests, and folders
-- Scope search to a space with `@` or open command mode with `>`
-
-### Imports
-
-Bring existing work into your vault with preview-first imports for snippets, notes, and API collections.
-
-- Import snippets from VS Code, Raycast, SnippetsLab, and public GitHub Gists
-- Import markdown notes from Obsidian folders
-- Import HTTP collections from OpenAPI, Postman, and Bruno
-- Review detected items, folders, tags, environments, and warnings before writing anything
-
-### Browser Clipper
-
-Save web content from Chrome, Firefox, or Safari into the local massCode app.
-
-- Install the Chrome version from the [Chrome Web Store](https://chromewebstore.google.com/detail/masscode-clipper/fkaaogdifollkhjbfoabbiocecehaaii)
-- Save selected code as snippets
-- Save selected text or readable page content as notes
-- Save pages or links as HTTP `GET` requests
-- Connect through the local Integration API with an API token
-
-### AI Assistant
-
-Ask the built-in assistant to carry out tasks across Code, Notes, and HTTP using your own AI provider account or a local model.
-
-- Edit and format snippets, organize notes, and update tasks
-- Find records across your vault and use them in a conversation
-- Run HTTP collections with confirmation, explain failed checks, and save reports in Notes
-- Request a preview before edits, adjust a task while it runs, and undo changes that support Undo
-
-Cloud providers receive the context used for the task; use a model running on your computer for local processing. See the [AI Assistant guide](https://masscode.io/documentation/ai/) for setup and examples.
-
-## Markdown Vault
-
-Your snippets, notes, and HTTP requests live as plain `.md` files on disk with frontmatter metadata, so the data stays readable and portable.
-
-- **Git-friendly** - track changes and sync via any Git remote
-- **Cloud sync** - works with iCloud, Dropbox, Google Drive, Syncthing
-- **Live sync** - massCode watches the vault and picks up external changes in real time
-- **No vendor lock-in** - your data is always yours
-
-## Custom Themes
-
-Customize the app UI and editor syntax highlighting with JSON theme files, or browse and install themes in one click from the built-in [Community Themes Gallery](https://github.com/massCodeIO/masscode-themes). Supports light and dark themes with live reload and automatic OS light/dark theme pairing. See the [theme docs](https://masscode.io/documentation/themes.html).
-
 ## Contributions
 
 massCode accepts external pull requests only for localizations and new syntax highlighting languages. To report a bug, please [open an issue](https://github.com/massCodeIO/massCode/issues/new/choose). For feature requests and ideas, start a discussion in [GitHub Discussions](https://github.com/massCodeIO/massCode/discussions).
@@ -226,7 +239,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
 ### Prerequisites
 
 - Node.js (>=20.16.0)
-- pnpm (>= 9.0.0)
+- pnpm (>= 10.0.0)
 
 ### Install Dependencies
 
@@ -270,6 +283,6 @@ pnpm dev
 
 ## License
 
-[AGPL-3.0](https://github.com/massCodeIO/massCode/blob/master/LICENSE)
+[AGPL-3.0](https://github.com/massCodeIO/massCode/blob/main/LICENSE)
 
 Copyright (c) 2019-present, [Anton Reshetov](https://github.com/antonreshetov).

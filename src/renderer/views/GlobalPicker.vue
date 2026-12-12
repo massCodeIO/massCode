@@ -59,6 +59,7 @@ const {
 
 const searchInputRef = useTemplateRef<HTMLInputElement>('searchInputRef')
 const listItemRefs = ref<HTMLElement[]>([])
+const isFolderSelectOpen = ref(false)
 const highlightedHtml = ref('')
 const isPreviewTruncated = ref(false)
 const previewLinesCount = ref(0)
@@ -284,11 +285,14 @@ watch(activeIndex, (index) => {
   })
 })
 
-watch(query, () => {
-  scheduleSearch()
+onBeforeUpdate(() => {
+  listItemRefs.value = []
 })
 
 function handleKeydown(event: KeyboardEvent) {
+  if (isFolderSelectOpen.value)
+    return
+
   const mod = isMac ? event.metaKey : event.ctrlKey
 
   if (event.key === 'Escape') {
@@ -369,12 +373,16 @@ onUnmounted(() => {
         type="text"
         :placeholder="i18n.t('globalPicker.searchPlaceholder')"
         class="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm outline-none"
+        @input="scheduleSearch"
       >
       <LoaderCircle
         v-if="isSemanticSearching"
         class="text-muted-foreground size-3.5 shrink-0 animate-spin"
       />
-      <Select.Select v-model="folderSelectValue">
+      <Select.Select
+        v-model="folderSelectValue"
+        v-model:open="isFolderSelectOpen"
+      >
         <Select.SelectTrigger class="h-7 w-40 shrink-0 text-xs">
           <Folder class="text-muted-foreground mr-1 size-3.5 shrink-0" />
           <Select.SelectValue />

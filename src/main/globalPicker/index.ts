@@ -127,86 +127,103 @@ function getStatus(): GlobalPickerStatus {
 async function handleSearch(
   payload: GlobalPickerSearchPayload,
 ): Promise<GlobalPickerSearchResponse> {
-  const storage = useStorage()
-  const folders = storage.folders
-    .getFolders()
-    .map(folder => ({ id: folder.id, name: folder.name }))
-    .sort((a, b) => a.name.localeCompare(b.name))
-
-  const query = payload.query.trim()
-  const folderId = payload.folderId
+  const rawQuery = typeof payload?.query === 'string' ? payload.query : ''
+  const query = rawQuery.trim()
+  const mode = payload?.mode === 'full' ? 'full' : 'words'
+  const folderId
+    = typeof payload?.folderId === 'number'
+      && Number.isInteger(payload.folderId)
+      && payload.folderId > 0
+      ? payload.folderId
+      : undefined
   const now = Date.now()
-  const usageById = new Map(readUsage().map(entry => [entry.snippetId, entry]))
 
-  if (!query) {
-    const snippets = storage.snippets.getSnippets({
-      isDeleted: 0,
+  try {
+    const storage = useStorage()
+    const folders = storage.folders
+      .getFolders()
+      .map(folder => ({ id: folder.id, name: folder.name }))
+      .sort((a, b) => a.name.localeCompare(b.name))
+    const usageById = new Map(readUsage().map(entry => [entry.snippetId, entry]))
+
+    if (!query) {
+      const snippets = storage.snippets.getSnippets({
+        isDeleted: 0,
+        ...(folderId !== undefined ? { folderId } : {}),
+      })
+
+      const sorted = snippets
+        .map((snippet) => {
+          const usageEntry = usageById.get(snippet.id)
+          return {
+            snippet,
+            usageEntry,
+            usageScore: getUsageRankScore(usageEntry, now),
+          }
+        })
+        .sort((a, b) => {
+          if (b.usageScore !== a.usageScore)
+            return b.usageScore - a.usageScore
+          return b.snippet.updatedAt - a.snippet.updatedAt
+        })
+        .slice(0, MAX_RESULTS)
+        .map(({ snippet, usageEntry }) =>
+          toPickerSnippetItem(toSnippetListItem(snippet) as Record<string, unknown>, {
+            ...(usageEntry !== undefined ? { isFrequent: true } : {}),
+            ...(usageEntry?.lastContentId !== undefined
+              ? { lastContentId: usageEntry.lastContentId }
+              : {}),
+          }),
+        )
+
+      return {
+        items: sorted,
+        strongCount: sorted.length,
+        meaning: 'off',
+        folders,
+      }
+    }
+
+    const result = await searchPalette({
+      query: query.slice(0, 500),
+      types: ['snippet'],
+      mode,
       ...(folderId !== undefined ? { folderId } : {}),
+      limit: MAX_RESULTS,
     })
 
-    const sorted = snippets
-      .map((snippet) => {
-        const usageEntry = usageById.get(snippet.id)
-        return {
-          snippet,
-          usageEntry,
-          usageScore: getUsageRankScore(usageEntry, now),
-        }
+    const rawItems = result.items.map((found) => {
+      const baseItem = toPickerSnippetItem(found.item, {
+        score: found.score,
+        reason: found.reason,
+        excerpt: found.excerpt,
       })
-      .sort((a, b) => {
-        if (b.usageScore !== a.usageScore)
-          return b.usageScore - a.usageScore
-        return b.snippet.updatedAt - a.snippet.updatedAt
-      })
-      .slice(0, MAX_RESULTS)
-      .map(({ snippet, usageEntry }) =>
-        toPickerSnippetItem(toSnippetListItem(snippet) as Record<string, unknown>, {
-          ...(usageEntry !== undefined ? { isFrequent: true } : {}),
-          ...(usageEntry?.lastContentId !== undefined
-            ? { lastContentId: usageEntry.lastContentId }
-            : {}),
-        }),
-      )
+      const usageEntry = usageById.get(baseItem.id)
+      return usageEntry?.lastContentId !== undefined
+        ? { ...baseItem, lastContentId: usageEntry.lastContentId }
+        : baseItem
+    })
 
     return {
-      items: sorted,
-      strongCount: sorted.length,
-      meaning: 'off',
+      items: applyUsageTieBreak(
+        rawItems,
+        result.strongCount,
+        usageById,
+        query,
+        now,
+      ),
+      strongCount: result.strongCount,
+      meaning: result.meaning,
       folders,
     }
   }
-
-  const result = await searchPalette({
-    query: query.slice(0, 500),
-    types: ['snippet'],
-    mode: payload.mode,
-    ...(folderId !== undefined ? { folderId } : {}),
-    limit: MAX_RESULTS,
-  })
-
-  const rawItems = result.items.map((found) => {
-    const baseItem = toPickerSnippetItem(found.item, {
-      score: found.score,
-      reason: found.reason,
-      excerpt: found.excerpt,
-    })
-    const usageEntry = usageById.get(baseItem.id)
-    return usageEntry?.lastContentId !== undefined
-      ? { ...baseItem, lastContentId: usageEntry.lastContentId }
-      : baseItem
-  })
-
-  return {
-    items: applyUsageTieBreak(
-      rawItems,
-      result.strongCount,
-      usageById,
-      query,
-      now,
-    ),
-    strongCount: result.strongCount,
-    meaning: result.meaning,
-    folders,
+  catch {
+    return {
+      items: [],
+      strongCount: 0,
+      meaning: 'off',
+      folders: [],
+    }
   }
 }
 
@@ -214,19 +231,24 @@ function handleGetSnippet(snippetId: number): GlobalPickerSnippetDetail | null {
   if (!Number.isInteger(snippetId) || snippetId <= 0)
     return null
 
-  const snippet = useStorage().snippets.getSnippetById(snippetId)
-  if (!snippet || snippet.isDeleted)
-    return null
+  try {
+    const snippet = useStorage().snippets.getSnippetById(snippetId)
+    if (!snippet || snippet.isDeleted)
+      return null
 
-  return {
-    id: snippet.id,
-    name: snippet.name,
-    contents: snippet.contents.map(({ id, label, value, language }) => ({
-      id,
-      label,
-      value,
-      language,
-    })),
+    return {
+      id: snippet.id,
+      name: snippet.name,
+      contents: snippet.contents.map(({ id, label, value, language }) => ({
+        id,
+        label,
+        value,
+        language,
+      })),
+    }
+  }
+  catch {
+    return null
   }
 }
 
@@ -278,29 +300,41 @@ function registerPickerWebContentsHandlers(
       payload: GlobalPickerExecutePayload,
     ): Promise<GlobalPickerExecuteResult> => {
       assertTrusted(event, pickerWebContents, rendererUrl)
-      const snippet = useStorage().snippets.getSnippetById(payload.snippetId)
+      if (!Number.isInteger(payload?.snippetId) || payload.snippetId <= 0)
+        return { outcome: 'not_found' }
+
+      let snippet
+      try {
+        snippet = useStorage().snippets.getSnippetById(payload.snippetId)
+      }
+      catch {
+        return { outcome: 'not_found' }
+      }
       if (!snippet || snippet.isDeleted)
         return { outcome: 'not_found' }
 
       const content
-        = snippet.contents.find(c => c.id === payload.contentId)
-          ?? snippet.contents[0]
+        = (Number.isInteger(payload.contentId)
+          ? snippet.contents.find(c => c.id === payload.contentId)
+          : undefined) ?? snippet.contents[0]
       if (!content)
         return { outcome: 'not_found' }
 
       const settings = readSettings()
-      const mode = payload.mode ?? settings.actionMode
+      const mode
+        = payload.mode === 'copy' || payload.mode === 'paste'
+          ? payload.mode
+          : settings.actionMode
+      const query = typeof payload.query === 'string' ? payload.query : undefined
       const text = content.value ?? ''
 
-      recordSnippetUsage(snippet.id, content.id, payload.query)
+      recordSnippetUsage(snippet.id, content.id, query)
 
       return executeClipboardOrPaste({
         text,
         mode,
         restoreClipboard: settings.restoreClipboard,
-        hidePicker: () => {
-          controller?.hide({ restoreFocus: true })
-        },
+        hidePicker: () => controller?.hide({ restoreFocus: true }),
       })
     },
   )
@@ -309,6 +343,18 @@ function registerPickerWebContentsHandlers(
     'system:global-picker:open-in-app',
     async (event, payload: GlobalPickerNavigatePayload) => {
       assertTrusted(event, pickerWebContents, rendererUrl)
+      if (!Number.isInteger(payload?.snippetId) || payload.snippetId <= 0)
+        return false
+
+      const safePayload: GlobalPickerNavigatePayload = {
+        snippetId: payload.snippetId,
+        ...(typeof payload.contentIndex === 'number'
+          && Number.isInteger(payload.contentIndex)
+          && payload.contentIndex >= 0
+          ? { contentIndex: payload.contentIndex }
+          : {}),
+      }
+
       await controller?.hide({ restoreFocus: false })
 
       const mainWindow = getMainWindow()
@@ -319,7 +365,7 @@ function registerPickerWebContentsHandlers(
         mainWindow.restore()
       mainWindow.show()
       mainWindow.focus()
-      mainWindow.webContents.send('system:global-picker:navigate-snippet', payload)
+      mainWindow.webContents.send('system:global-picker:navigate-snippet', safePayload)
       return true
     },
   )

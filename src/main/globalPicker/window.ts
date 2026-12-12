@@ -108,6 +108,7 @@ export function createPickerWindowController(
   let pickerWindow: BrowserWindow | null = null
   let readyPromise: Promise<void> | null = null
   let lastShownAt = 0
+  let showGeneration = 0
   let mainWindowWasVisible = false
   let previousFrontmostPid: number | null = null
   let isHidingProgrammatically = false
@@ -159,10 +160,12 @@ export function createPickerWindowController(
     targetUrl.hash = '/global-picker'
 
     readyPromise = new Promise<void>((resolve) => {
-      win.once('ready-to-show', () => {
+      const finishReady = () => {
         readyPromise = null
         resolve()
-      })
+      }
+      win.once('ready-to-show', finishReady)
+      win.once('closed', finishReady)
     })
     void win.loadURL(targetUrl.toString())
 
@@ -185,13 +188,23 @@ export function createPickerWindowController(
   }
 
   async function show(): Promise<void> {
+    const generation = ++showGeneration
+    const wasAlreadyReady = Boolean(
+      pickerWindow && !pickerWindow.isDestroyed() && !readyPromise,
+    )
+
     if (process.platform === 'darwin') {
       previousFrontmostPid = await captureFrontmostAppPid()
+      if (generation !== showGeneration)
+        return
     }
 
     const win = ensureWindow()
-    if (readyPromise)
+    if (readyPromise) {
       await readyPromise
+      if (generation !== showGeneration)
+        return
+    }
 
     if (win.isDestroyed())
       return
@@ -216,10 +229,13 @@ export function createPickerWindowController(
     if (process.platform === 'darwin' && !mainWindowWasVisible) {
       app.focus({ steal: true })
     }
-    win.webContents.send('system:global-picker:shown')
+    if (wasAlreadyReady) {
+      win.webContents.send('system:global-picker:shown')
+    }
   }
 
   async function hide(hideOptions: { restoreFocus?: boolean } = {}): Promise<void> {
+    showGeneration += 1
     const { restoreFocus = true } = hideOptions
     if (!pickerWindow || pickerWindow.isDestroyed())
       return

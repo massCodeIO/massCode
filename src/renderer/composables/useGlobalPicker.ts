@@ -243,6 +243,12 @@ export function useGlobalPicker(customDeps?: Partial<GlobalPickerDeps>) {
       activeContentIndex.value = resolvePreferredContentIndex(snippetId, detail)
       prefetchNeighbors()
     }
+    catch {
+      if (generation === detailGeneration) {
+        activeSnippetDetail.value = null
+        activeContentIndex.value = 0
+      }
+    }
     finally {
       if (generation === detailGeneration) {
         clearSpinnerTimer()

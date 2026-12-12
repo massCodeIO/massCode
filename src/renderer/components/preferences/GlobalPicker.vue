@@ -1,67 +1,31 @@
 <script setup lang="ts">
-import type {
-  GlobalPickerActionMode,
-  GlobalPickerSettings,
-  GlobalPickerStatus,
-} from '~/shared/globalPicker'
 import { Button } from '@/components/ui/shadcn/button'
 import * as Select from '@/components/ui/shadcn/select'
 import { Switch } from '@/components/ui/shadcn/switch'
-import { i18n, ipc } from '@/electron'
+import { i18n } from '@/electron'
 import {
   DEFAULT_GLOBAL_PICKER_SHORTCUT,
   normalizeGlobalPickerShortcut,
 } from '~/shared/globalPicker'
+import { useGlobalPickerPreferences } from './useGlobalPickerPreferences'
 
-const status = ref<GlobalPickerStatus | null>(null)
-const isSaving = ref(false)
+const {
+  status,
+  settings,
+  isSaving,
+  isWayland,
+  isMacOs,
+  isWindows,
+  isLinuxX11,
+  loadStatus,
+  updateSettings,
+  requestAccessibility,
+  testPicker,
+  updateActionMode,
+} = useGlobalPickerPreferences()
+
 const isRecordingShortcut = ref(false)
 const shortcutInvalidError = ref(false)
-
-const isWayland = computed(
-  () =>
-    status.value?.platform.platform === 'linux'
-    && status.value?.platform.sessionType === 'wayland',
-)
-
-const isMacOs = computed(() => status.value?.platform.platform === 'darwin')
-const isWindows = computed(() => status.value?.platform.platform === 'win32')
-const isLinuxX11 = computed(
-  () =>
-    status.value?.platform.platform === 'linux'
-    && status.value?.platform.sessionType !== 'wayland',
-)
-
-async function loadStatus() {
-  status.value = (await ipc.invoke(
-    'system:global-picker:status',
-    null,
-  )) as GlobalPickerStatus
-}
-
-async function updateSettings(partial: Partial<GlobalPickerSettings>) {
-  isSaving.value = true
-  try {
-    status.value = (await ipc.invoke(
-      'system:global-picker:configure',
-      partial,
-    )) as GlobalPickerStatus
-  }
-  finally {
-    isSaving.value = false
-  }
-}
-
-async function requestAccessibility() {
-  status.value = (await ipc.invoke(
-    'system:global-picker:request-accessibility',
-    null,
-  )) as GlobalPickerStatus
-}
-
-async function testPicker() {
-  await ipc.invoke('system:global-picker:open', null)
-}
 
 function resetShortcut() {
   shortcutInvalidError.value = false
@@ -156,9 +120,7 @@ function handleRecorderKeydown(event: KeyboardEvent) {
 }
 
 function handleActionModeChange(value: unknown) {
-  if (value === 'copy' || value === 'paste') {
-    void updateSettings({ actionMode: value as GlobalPickerActionMode })
-  }
+  updateActionMode(value)
 }
 
 onMounted(() => {
@@ -176,8 +138,8 @@ onMounted(() => {
         :label="i18n.t('preferences:globalPicker.enabled.label')"
       >
         <Switch
-          :checked="status?.settings.enabled ?? false"
-          :disabled="!status || isSaving"
+          :checked="settings.enabled"
+          :disabled="isSaving"
           @update:checked="updateSettings({ enabled: $event })"
         />
         <template #description>
@@ -191,7 +153,7 @@ onMounted(() => {
         <div class="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
-            :disabled="!status || isSaving"
+            :disabled="isSaving"
             class="min-w-44 justify-start font-mono text-xs"
             @click="
               isRecordingShortcut = !isRecordingShortcut;
@@ -203,20 +165,20 @@ onMounted(() => {
             {{
               isRecordingShortcut
                 ? i18n.t("preferences:globalPicker.shortcut.recording")
-                : status?.settings.shortcut || DEFAULT_GLOBAL_PICKER_SHORTCUT
+                : settings.shortcut
             }}
           </Button>
           <Button
             variant="ghost"
-            :disabled="!status || isSaving"
+            :disabled="isSaving"
             @click="resetShortcut"
           >
             {{ i18n.t("preferences:globalPicker.shortcut.reset") }}
           </Button>
         </div>
         <div
-          v-if="status?.settings.enabled || shortcutInvalidError"
-          class="mt-1.5"
+          v-if="settings.enabled || shortcutInvalidError"
+          class="mt-1.5 min-h-4"
         >
           <UiStatus
             v-if="shortcutInvalidError"
@@ -246,8 +208,8 @@ onMounted(() => {
         :label="i18n.t('preferences:globalPicker.actionMode.label')"
       >
         <Select.Select
-          :model-value="status?.settings.actionMode ?? 'copy'"
-          :disabled="!status || isSaving"
+          :model-value="settings.actionMode"
+          :disabled="isSaving"
           @update:model-value="handleActionModeChange"
         >
           <Select.SelectTrigger class="w-64">
@@ -275,12 +237,12 @@ onMounted(() => {
       </UiMenuFormItem>
 
       <UiMenuFormItem
-        v-if="status?.settings.actionMode === 'paste'"
+        v-if="settings.actionMode === 'paste'"
         :label="i18n.t('preferences:globalPicker.restoreClipboard.label')"
       >
         <Switch
-          :checked="status?.settings.restoreClipboard ?? true"
-          :disabled="!status || isSaving"
+          :checked="settings.restoreClipboard"
+          :disabled="isSaving"
           @update:checked="updateSettings({ restoreClipboard: $event })"
         />
         <template #description>
@@ -296,37 +258,39 @@ onMounted(() => {
         v-if="isMacOs"
         :label="i18n.t('preferences:globalPicker.platform.accessibility.label')"
       >
-        <div class="flex flex-wrap items-center gap-2">
-          <UiStatus
-            :state="status?.platform.accessibilityTrusted ? 'done' : 'error'"
-          >
-            {{
-              status?.platform.accessibilityTrusted
-                ? i18n.t(
-                  "preferences:globalPicker.platform.accessibility.granted",
+        <div class="flex min-h-7 flex-wrap items-center gap-2">
+          <template v-if="status">
+            <UiStatus
+              :state="status.platform.accessibilityTrusted ? 'done' : 'error'"
+            >
+              {{
+                status.platform.accessibilityTrusted
+                  ? i18n.t(
+                    "preferences:globalPicker.platform.accessibility.granted",
+                  )
+                  : i18n.t(
+                    "preferences:globalPicker.platform.accessibility.missing",
+                  )
+              }}
+            </UiStatus>
+            <Button
+              v-if="!status.platform.accessibilityTrusted"
+              variant="outline"
+              @click="requestAccessibility"
+            >
+              {{
+                i18n.t(
+                  "preferences:globalPicker.platform.accessibility.request",
                 )
-                : i18n.t(
-                  "preferences:globalPicker.platform.accessibility.missing",
-                )
-            }}
-          </UiStatus>
-          <Button
-            v-if="!status?.platform.accessibilityTrusted"
-            variant="outline"
-            @click="requestAccessibility"
-          >
-            {{
-              i18n.t(
-                "preferences:globalPicker.platform.accessibility.request",
-              )
-            }}
-          </Button>
-          <Button
-            variant="ghost"
-            @click="loadStatus"
-          >
-            {{ i18n.t("preferences:globalPicker.platform.refresh") }}
-          </Button>
+              }}
+            </Button>
+            <Button
+              variant="ghost"
+              @click="loadStatus"
+            >
+              {{ i18n.t("preferences:globalPicker.platform.refresh") }}
+            </Button>
+          </template>
         </div>
         <template #description>
           {{
@@ -388,7 +352,6 @@ onMounted(() => {
       <UiMenuFormItem :label="i18n.t('preferences:globalPicker.test.label')">
         <Button
           variant="outline"
-          :disabled="!status"
           @click="testPicker"
         >
           {{ i18n.t("preferences:globalPicker.test.button") }}

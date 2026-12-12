@@ -226,22 +226,34 @@ export function createPickerWindowController(
 
     isHidingProgrammatically = true
     try {
-      if (pickerWindow.isVisible()) {
-        pickerWindow.hide()
-      }
-
       if (restoreFocus && process.platform === 'darwin') {
         const pid = previousFrontmostPid
         previousFrontmostPid = null
 
         if (pid !== null) {
+          // Сначала активируем целевое приложение, затем скрываем пикер —
+          // иначе macOS на кадр отдаёт фокус основному окну massCode.
           await activateAppByPid(pid)
+          if (pickerWindow && !pickerWindow.isDestroyed() && pickerWindow.isVisible()) {
+            pickerWindow.hide()
+          }
+          return
         }
-        else if (!mainWindowWasVisible) {
+
+        if (pickerWindow.isVisible()) {
+          pickerWindow.hide()
+        }
+
+        if (!mainWindowWasVisible) {
           // Если основное окно скрыто и предыдущий PID не определён, app.hide()
           // возвращает фокус предыдущему активному приложению ОС.
           app.hide()
         }
+        return
+      }
+
+      if (pickerWindow.isVisible()) {
+        pickerWindow.hide()
       }
     }
     finally {

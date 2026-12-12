@@ -142,5 +142,8 @@
     "restart": "Restart",
     "whatsNewToast": "See what's new in massCode v{{version}}",
     "releaseNotes": "Release notes"
+  },
+  "globalPicker": {
+    "copiedFallback": "Copied to clipboard — paste with ⌘V / Ctrl+V."
   }
 }

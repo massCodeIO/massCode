@@ -230,14 +230,18 @@ async function init() {
   checkVaultHealth()
 }
 
-if (window.location.hash !== '#/http-console')
+const isAuxiliaryWindow
+  = window.location.hash === '#/http-console'
+    || window.location.hash === '#/global-picker'
+
+if (!isAuxiliaryWindow)
   init()
 </script>
 
 <template>
   <Tooltip.TooltipProvider>
     <div
-      v-if="isMac"
+      v-if="isMac && !isAuxiliaryWindow"
       data-title-bar
       class="absolute top-0 z-50 h-3 w-full select-none"
     />
@@ -253,19 +257,21 @@ if (window.location.hash !== '#/http-console')
         v-else
       />
     </RouterView>
-    <ImportsImportDialog />
-    <CommandPalette />
-    <HttpRuntimeLeaveDialog />
-    <div
-      v-if="isLoaderVisible"
-      class="bg-background absolute inset-0 z-50 flex flex-col items-center justify-center"
-    >
-      <template v-if="showLoader">
-        {{ i18n.t("loading") }}
-        <LoaderCircle class="text-muted-foreground mt-4 h-5 w-5 animate-spin" />
-      </template>
-    </div>
-    <Toaster style="--width: 356px; --offset: 12px" />
+    <template v-if="!isAuxiliaryWindow">
+      <ImportsImportDialog />
+      <CommandPalette />
+      <HttpRuntimeLeaveDialog />
+      <div
+        v-if="isLoaderVisible"
+        class="bg-background absolute inset-0 z-50 flex flex-col items-center justify-center"
+      >
+        <template v-if="showLoader">
+          {{ i18n.t("loading") }}
+          <LoaderCircle class="text-muted-foreground mt-4 h-5 w-5 animate-spin" />
+        </template>
+      </div>
+      <Toaster style="--width: 356px; --offset: 12px" />
+    </template>
   </Tooltip.TooltipProvider>
 </template>
 

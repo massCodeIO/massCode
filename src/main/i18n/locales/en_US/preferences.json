@@ -450,5 +450,63 @@
       "v8": "V8",
       "os": "OS"
     }
+  },
+  "globalPicker": {
+    "label": "Global Picker",
+    "description": "Search and copy or paste snippets from any application using a system-wide shortcut.",
+    "enabled": {
+      "label": "Enable Global Picker",
+      "description": "Registers a system-wide shortcut while massCode is running."
+    },
+    "shortcut": {
+      "label": "Global shortcut",
+      "description": "Click the button and press a key combination with at least one modifier.",
+      "recording": "Press shortcut…",
+      "reset": "Reset",
+      "invalid": "Include at least one modifier key (Alt, Ctrl, Cmd, Shift) and a main key.",
+      "registered": "Shortcut active",
+      "conflict": "Shortcut is already used by the OS or another app."
+    },
+    "actionMode": {
+      "label": "Action on Enter",
+      "description": "Copy is always available without OS permissions; Paste falls back to Copy if blocked.",
+      "copy": "Copy to clipboard",
+      "paste": "Paste into active app"
+    },
+    "restoreClipboard": {
+      "label": "Restore clipboard after paste",
+      "description": "Restores your previous clipboard text shortly after pasting."
+    },
+    "platform": {
+      "label": "System integration",
+      "refresh": "Refresh",
+      "waylandNote": "Auto-paste is not supported on Wayland. Copy mode works normally.",
+      "accessibility": {
+        "label": "Accessibility permission",
+        "granted": "Granted",
+        "missing": "Required for auto-paste",
+        "request": "Open System Settings",
+        "description": "Only needed when \"Paste into active app\" is selected. Input Monitoring is never required."
+      },
+      "windows": {
+        "label": "Windows compatibility",
+        "note": "Auto-paste works in standard apps. Elevated (Administrator) windows block synthetic paste and fall back to Copy."
+      },
+      "wayland": {
+        "label": "Wayland session",
+        "note": "Wayland limits global shortcuts and auto-paste."
+      },
+      "linuxX11": {
+        "label": "Linux X11",
+        "xdotoolFound": "xdotool detected",
+        "xdotoolMissing": "xdotool not found",
+        "description": "Install xdotool to enable auto-paste on X11. Without it, Paste falls back to Copy."
+      }
+    },
+    "test": {
+      "label": "Preview picker",
+      "button": "Test Picker",
+      "description": "Opens the Global Picker window right now."
+    }
   }
 }

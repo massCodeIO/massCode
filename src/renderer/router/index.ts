@@ -3,6 +3,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 
 export const RouterName = {
   main: 'main',
+  globalPicker: 'global-picker',
   preferences: 'preferences',
   preferencesStorage: 'preferences/storage',
   preferencesLanguage: 'preferences/language',
@@ -14,6 +15,7 @@ export const RouterName = {
   preferencesAPI: 'preferences/api',
   preferencesAI: 'preferences/ai',
   preferencesSemanticSearch: 'preferences/semantic-search',
+  preferencesGlobalPicker: 'preferences/global-picker',
   preferencesUpdates: 'preferences/updates',
   preferencesSupporter: 'preferences/supporter',
   preferencesAbout: 'preferences/about',
@@ -51,6 +53,11 @@ const routes = [
     path: '/http-console',
     name: 'http-console',
     component: () => import('@/views/HttpConsole.vue'),
+  },
+  {
+    path: '/global-picker',
+    name: RouterName.globalPicker,
+    component: () => import('@/views/GlobalPicker.vue'),
   },
   {
     path: '/',
@@ -110,6 +117,11 @@ const routes = [
         path: 'semantic-search',
         name: RouterName.preferencesSemanticSearch,
         component: () => import('@/components/preferences/SemanticSearch.vue'),
+      },
+      {
+        path: 'global-picker',
+        name: RouterName.preferencesGlobalPicker,
+        component: () => import('@/components/preferences/GlobalPicker.vue'),
       },
       {
         path: 'api',

@@ -137,5 +137,8 @@
     "restart": "Перезапустить",
     "whatsNewToast": "Узнайте, что нового в massCode v{{version}}",
     "releaseNotes": "Release notes"
+  },
+  "globalPicker": {
+    "copiedFallback": "Скопировано в буфер — вставьте через ⌘V / Ctrl+V."
   }
 }

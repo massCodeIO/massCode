@@ -403,8 +403,10 @@ onUnmounted(() => {
         v-model:open="isFolderSelectOpen"
       >
         <Select.SelectTrigger class="h-7 w-40 shrink-0 text-xs">
-          <Folder class="text-muted-foreground mr-1 size-3.5 shrink-0" />
-          <Select.SelectValue />
+          <span class="flex min-w-0 flex-1 items-center gap-1.5">
+            <Folder class="text-muted-foreground size-3.5 shrink-0" />
+            <Select.SelectValue class="truncate" />
+          </span>
         </Select.SelectTrigger>
         <Select.SelectContent
           @close-auto-focus="(event: Event) => {

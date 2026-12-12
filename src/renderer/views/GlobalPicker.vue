@@ -285,12 +285,24 @@ watch(activeIndex, (index) => {
   })
 })
 
+watch(isFolderSelectOpen, (open) => {
+  if (!open) {
+    requestAnimationFrame(() => {
+      focusInput()
+    })
+  }
+})
+
 onBeforeUpdate(() => {
   listItemRefs.value = []
 })
 
 function handleKeydown(event: KeyboardEvent) {
-  if (isFolderSelectOpen.value)
+  if (event.defaultPrevented || isFolderSelectOpen.value)
+    return
+
+  const target = event.target as HTMLElement | null
+  if (target?.closest('[data-slot="select-content"], [data-slot="select-trigger"]'))
     return
 
   const mod = isMac ? event.metaKey : event.ctrlKey
@@ -343,9 +355,15 @@ function handleKeydown(event: KeyboardEvent) {
   }
 }
 
+function handleWindowBlur() {
+  isFolderSelectOpen.value = false
+}
+
 onMounted(() => {
   window.addEventListener('keydown', handleKeydown)
+  window.addEventListener('blur', handleWindowBlur)
   ipc.on('system:global-picker:shown', () => {
+    isFolderSelectOpen.value = false
     highlightCache.clear()
     void refreshOnShow().then(() => focusInput())
   })
@@ -354,6 +372,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('keydown', handleKeydown)
+  window.removeEventListener('blur', handleWindowBlur)
   ipc.removeListeners('system:global-picker:shown')
   clearHighlightFallbackTimer()
   dispose()
@@ -387,7 +406,12 @@ onUnmounted(() => {
           <Folder class="text-muted-foreground mr-1 size-3.5 shrink-0" />
           <Select.SelectValue />
         </Select.SelectTrigger>
-        <Select.SelectContent>
+        <Select.SelectContent
+          @close-auto-focus="(event: Event) => {
+            event.preventDefault();
+            focusInput();
+          }"
+        >
           <Select.SelectItem :value="ALL_FOLDERS_VALUE">
             {{ i18n.t("globalPicker.allFolders") }}
           </Select.SelectItem>

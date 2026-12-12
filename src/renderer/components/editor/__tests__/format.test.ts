@@ -52,7 +52,8 @@ vi.mock('@/composables', () => ({
     isContentUpdateBusy: mock.isContentBusy,
   }),
   useResizeHandle: () => {},
-  useDonations: () => ({}),
+  useCopyToClipboard: () => vi.fn().mockResolvedValue(true),
+  useDonations: () => ({ incrementCopy: vi.fn() }),
   useSonner: () => ({ sonner: mock.sonner }),
 }))
 vi.mock('@/composables/ai/useAi', () => ({

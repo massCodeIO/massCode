@@ -1286,6 +1286,7 @@
     "next": "Next"
   },
   "action": {
+    "copied": "Copied",
     "rowActions": "Row actions",
     "close": "Close",
     "clearSearch": "Clear Search",

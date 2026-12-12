@@ -24,8 +24,13 @@ import {
   getEntryNameValidationIssue,
 } from '~/shared/entryNameValidation'
 
+defineProps<{
+  copied?: boolean
+}>()
+
 const emit = defineEmits<{
   focusEditor: []
+  copy: []
 }>()
 
 const { toggleSecondary } = useSpacePanels()
@@ -335,7 +340,11 @@ function onJsonVisualizerToggle() {
         </UiActionButton>
       </div>
     </div>
-    <EditorHeaderFragments :key="displayedSnippet?.id" />
+    <EditorHeaderFragments
+      :key="displayedSnippet?.id"
+      :copied="copied"
+      @copy="emit('copy')"
+    />
     <EditorDescription v-model:show="isShowDescription" />
     <div
       v-if="isShowTags"

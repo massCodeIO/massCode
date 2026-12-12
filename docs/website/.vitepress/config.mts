@@ -208,6 +208,7 @@ export default defineConfig({
           items: [
             { text: 'Overview', link: '/documentation/' },
             { text: 'Command Palette', link: '/documentation/command-palette' },
+            { text: 'Global Picker', link: '/documentation/global-picker' },
             { text: 'Search', link: '/documentation/search' },
             { text: 'Storage', link: '/documentation/storage' },
             { text: 'Sync', link: '/documentation/sync' },

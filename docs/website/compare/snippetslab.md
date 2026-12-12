@@ -24,7 +24,7 @@ Both tools are free. The real question is whether you live entirely on macOS and
 | Data location | Local Markdown Vault on your disk | Local library, with iCloud Sync between Macs |
 | Snippets | Yes, with folders, tags, and fragments | Yes, with nesting folders, tags, smart groups, shortcuts |
 | Imports | SnippetsLab JSON, VS Code snippets JSON, Raycast snippets JSON, public GitHub Gist URLs, Obsidian markdown folders | SnippetsLab library import/export |
-| Syntax languages | 160+ grammars (600+ via `.tmLanguage`) | 600+ languages and text formats |
+| Syntax languages | 160+ languages out of the box | 600+ languages and text formats |
 | Language detection | Manual selection from a dropdown (default "Plain text") | Automatic detection for 50 most popular languages via Core ML |
 | Markdown notes | Yes, dedicated notes space | Markdown support inside snippets, with Mermaid and LaTeX |
 | API client | [HTTP, GraphQL, WebSocket, tests, and runner](/documentation/http/) | No |

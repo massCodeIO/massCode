@@ -31,21 +31,21 @@ Bruno focuses on API collections, testing, and command-line automation. massCode
 | CLI / CI automation | No standalone runner | Yes |
 | Authentication | Inherited auth, Basic, Bearer, and API Key (header or query) | Broader built-in options, including OAuth 2.0 |
 | Variables | Collection/folder variables, environments, local secrets, Session extraction and inspector | Environments and scripting variables |
+| AI & MCP | Optional BYOK / local [AI Assistant](/documentation/ai) + built-in local [MCP server](/documentation/mcp/) across Code, Notes, and HTTP | Separate AI integrations; check current paid edition features |
 | Other workspaces | Snippets, notes, tasks, math, drawings, tools | API-focused |
 
-Bruno documents its [local collection model](https://docs.usebruno.com/get-started/bruno-basics/create-a-collection) and [MIT core license](https://github.com/usebruno/bruno/blob/main/license.md). HTTP, GraphQL, gRPC, scripting, and testing are included in its free offering; see [Bruno pricing](https://www.usebruno.com/pricing) for current paid enhancements.
-
-## Where Bruno fits better
-
-- **API automation beyond the desktop.** Bruno's [Collection Runner and CLI](https://docs.usebruno.com/get-started/bruno-basics/run-a-collection) let you run collections locally or in CI/CD pipelines. massCode's Folder Runner runs inside the app.
-- **Dedicated API workflows.** If requests and test suites are the whole job, Bruno keeps that work in a purpose-built client. Its local collection files fit a repository-based workflow without needing a broader workspace.
-- **Broader authentication and gRPC.** Bruno provides [built-in authentication options](https://docs.usebruno.com/v2/auth/overview) such as OAuth 2.0, and supports gRPC. massCode provides inherited auth, Basic, Bearer, and API Key, but has no OAuth flow or gRPC client.
+Bruno documents its [local collection model](https://docs.usebruno.com/get-started/bruno-basics/create-a-collection) and [MIT core license](https://github.com/usebruno/bruno/blob/main/license.md). HTTP, GraphQL, gRPC, scripting, and testing are included in its free offering; see [Bruno pricing](https://www.usebruno.com/pricing) for current paid enhancements. massCode capabilities updated December 12, 2026.
 
 ## Where massCode fits better
 
-- **Requests alongside the rest of your project context.** Keep API examples near [snippets](/documentation/code/library), [notes](/documentation/notes/), and [tasks](/documentation/notes/tasks), with calculations, drawings, and developer tools available in the same app.
+massCode is the stronger choice when you want local API testing inside your full developer workspace—with zero paid tiers and built-in AI/MCP tooling.
+
+- **Requests alongside the rest of your project context.** Keep API examples near [snippets](/documentation/code/library), [notes](/documentation/notes/), and [tasks](/documentation/notes/tasks), with calculations, drawings, and developer tools available in the same app. Link directly from Notes to any saved endpoint with `[[internal links]]`.
 - **A shared Markdown Vault.** HTTP requests use the same [local storage](/documentation/storage) and folder-based backup or sync workflow as the rest of your massCode content.
-- **Code ready to reuse.** Generate [request snippets](/documentation/http/requests#code-generation) for cURL, JavaScript, Python, and other clients, then keep useful code in your snippet library.
+- **Built-in BYOK AI Assistant and local MCP server.** Use your own cloud API key or local models (Ollama, LM Studio) in [AI Assistant](/documentation/ai) to run collections with confirmation and document failures in Notes, or connect Claude Code, Cursor, Codex, and VS Code Copilot through the built-in local [MCP server](/documentation/mcp/).
+- **Code ready to reuse.** Generate [request snippets](/documentation/http/requests#code-generation) for cURL, JavaScript, Python, and other clients (29 generators across 20 languages), then keep useful code in your snippet library.
+
+<img class="screenshot" :src="withBase('/http-overview.png')" alt="massCode HTTP space showing collections, environments, and response inspection">
 
 ### API tools in the workspace
 
@@ -53,13 +53,13 @@ Bruno documents its [local collection model](https://docs.usebruno.com/get-start
 - **Local request flows.** Check responses with [assertions and extraction](/documentation/http/tests), add trusted [JavaScript tests](/documentation/http/scripts), and run saved requests with [Folder Runner](/documentation/http/runner). The [variables inspector](/documentation/http/environments#session-variables-and-inspector) helps track environment and temporary Session values while sending requests manually.
 - **Request debugging.** Inspect [saved request and response snapshots](/documentation/http/responses), view network traffic in [Console](/documentation/http/debugging), and manage cookies and per-request transport settings.
 
-## Honest trade-offs
+## Where Bruno fits better
 
-Both tools offer local files and offline work, so switching to massCode is primarily a choice to bring API work into your developer workspace. Bruno is the more direct fit when you need a dedicated client with CLI/CI automation.
+Bruno is the stronger choice when you need a dedicated API client with CLI/CI automation, broader auth/protocols, or native `.bru` repository workflows.
 
-massCode's Folder Runner supports up to 500 saved HTTP requests, including nested folders and GraphQL requests. [GraphQL](/documentation/http/graphql) is limited to POST queries and mutations, without subscriptions or schema introspection. [WebSocket](/documentation/http/websocket) handles text/JSON messages but does not participate in tests, scripts, or folder runs. massCode has no standalone CI runner, mock servers, or scheduled monitors.
-
-Requests, scripts, and regular environment values in massCode are plain text. Use [secret variables](/documentation/http/environments#secret-variables) for credentials: values are encrypted using the operating system, stored outside the vault, and entered separately on each device. Linux requires a supported keyring. Review imported data before syncing or committing it.
+- **API automation beyond the desktop.** Bruno's [Collection Runner and CLI](https://docs.usebruno.com/get-started/bruno-basics/run-a-collection) let you run collections in CI/CD pipelines. massCode's Folder Runner runs inside the desktop app (up to 500 HTTP/GraphQL requests) and has no standalone CLI runner, mock servers, or scheduled monitors.
+- **Broader authentication and protocols.** Bruno provides [built-in authentication options](https://docs.usebruno.com/v2/auth/overview) such as OAuth 2.0, plus gRPC and full GraphQL/WebSocket workflows. massCode provides inherited auth, Basic, Bearer, and API Key (no OAuth flow or gRPC), limits [GraphQL](/documentation/http/graphql) to POST queries/mutations without subscriptions or introspection, and keeps [WebSocket](/documentation/http/websocket) separate from tests and Folder Runner.
+- **Dedicated `.bru` repository workflows.** If API collections are the whole job, Bruno keeps them in native `.bru` files without surrounding spaces. In massCode, requests, scripts, and regular variables are plain `.md`/YAML text—keep credentials in OS-encrypted [secret variables](/documentation/http/environments#secret-variables) stored locally outside the vault (Linux requires a supported keyring).
 
 ## Migrating from Bruno to massCode
 
@@ -79,7 +79,7 @@ Review inherited auth on each request; imported API keys become header or query 
 
 ### Is massCode an open-source Bruno alternative?
 
-Yes, for local API development inside a broader workspace. massCode is free under [AGPL v3](https://github.com/massCodeIO/massCode/blob/master/LICENSE), while Bruno's core is MIT-licensed. Both are local-first; choose based on workspace integration versus dedicated API tooling and CLI automation.
+Yes, for local API development inside a broader workspace. massCode is free under [AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE), while Bruno's core is MIT-licensed. Both are local-first; choose based on workspace integration versus dedicated API tooling and CLI automation.
 
 ### Does Bruno require a cloud account?
 
@@ -100,4 +100,9 @@ massCode supports response assertions, extraction, trusted JavaScript tests, and
 ## Related comparisons
 
 - [massCode vs Postman](/compare/postman)
+- [massCode vs Yaak](/compare/yaak)
 - [All comparisons](/compare/)
+
+<script setup lang="ts">
+import { withBase } from 'vitepress'
+</script>

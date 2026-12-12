@@ -32,43 +32,30 @@ If you need a dedicated task manager for personal and team productivity, with mo
 | Views | Tasks, Today, Upcoming, Completed | List, Calendar, Board, Today, Upcoming, custom filters |
 | Mobile app | No | Yes (iOS, Android, wearables) |
 | Collaboration | File-level (shared folder, Git) | Built-in shared projects and team workspaces |
-| AI features | None built in | Task Assist, Filter Assist, Email Assist, Ramble |
+| AI features | Optional BYOK / local [AI Assistant](/documentation/ai) + built-in local [MCP server](/documentation/mcp/) | Task Assist, Filter Assist, Email Assist, Ramble |
 | Integrations | VS Code and Raycast extensions | 80+ integrations |
 | Account required | No | Yes |
 
 Annual USD web prices checked September 6, 2026; regional prices, taxes, and monthly billing differ. Beginner includes 5 personal projects and task reminders; Pro adds calendar layout and custom reminders.
 
-Sources for Todoist features and pricing: [todoist.com/features](https://todoist.com/features) and [todoist.com/pricing](https://todoist.com/pricing).
-
-## Where Todoist fits better
-
-Todoist is a strong choice when tasks are the product, not a side feature of your notes app.
-
-- **You want a dedicated cross-device task manager.** Todoist runs on macOS, Windows, Linux, iOS, Android, the web, browser extensions, and wearables, with cloud sync between all of them.
-- **You want a rich task model.** Projects, sections, subtasks, labels, descriptions, four priority levels, and recurring tasks give you a deeper structure than a markdown note with a status.
-- **You want natural-language quick add and reminders.** Quick Add parses dates and recurrences from plain text. Reminders surface tasks at the right moment.
-- **You want managed collaboration.** Shared projects, the Business plan with team workspaces, roles, and centralized billing are built in.
-- **You want AI in the task flow.** Todoist offers Task Assist, Filter Assist, Email Assist, and the Ramble voice/text capture feature.
-- **You want lots of integrations.** Calendars, email, Slack, IFTTT, Zapier and many other services connect into Todoist.
+Sources for Todoist features and pricing: [todoist.com/features](https://todoist.com/features) and [todoist.com/pricing](https://todoist.com/pricing). massCode capabilities updated December 12, 2026.
 
 ## Where massCode fits better
 
-massCode tasks are a strong choice when the task is closer to a working note than to a standalone to-do.
+massCode tasks are a strong choice when the task is an active engineering note rather than a standalone to-do—without an account or recurring Pro subscription.
 
-- **You want tasks to live with the work.** A massCode task is a note. The same markdown editor holds checklists, code snippets, links, meeting notes, mermaid diagrams, and internal links to other notes. See [Notes Tasks](/documentation/notes/tasks).
-- **You want plain Markdown files on disk.** Every task is a `.md` file with frontmatter in your [Markdown Vault](/documentation/storage) — readable in any editor, diffable in Git, easy to back up.
-- **You want one workspace, not five apps.** Tasks share the app with [Code](/documentation/code/library), [Notes](/documentation/notes/), [HTTP](/documentation/http/), [Math](/documentation/math/), [Drawings](/documentation/drawings/), and [Tools](/documentation/tools/).
-- **You want sync without a vendor.** Point [iCloud, Dropbox, Google Drive, Syncthing, or Git](/documentation/sync) at your vault. No required account.
-- **You want full transparency.** The source is on [GitHub](https://github.com/massCodeIO/massCode) under AGPL v3.
+- **Tasks live directly alongside the code and endpoints.** A massCode task is a note: checklists, code snippets, meeting notes, Mermaid diagrams, and cross-space `[[internal links]]` to Code and HTTP live in the same editor. See [Notes Tasks](/documentation/notes/tasks).
+- **Plain Markdown files on disk.** Every task is a `.md` file with frontmatter in your [Markdown Vault](/documentation/storage)—readable in any editor, diffable in Git, and synced via [iCloud, Dropbox, Google Drive, Syncthing, or Git](/documentation/sync) with no vendor account.
+- **One workspace with AI and MCP built in.** Tasks share the app with [Code](/documentation/code/library), [Notes](/documentation/notes/), [HTTP](/documentation/http/), [Math](/documentation/math/), [Drawings](/documentation/drawings/), [Tools](/documentation/tools/), an optional BYOK/local [AI Assistant](/documentation/ai), and a built-in local [MCP server](/documentation/mcp/) so coding agents can read and update task notes locally.
+- **Free and open source.** The source is on [GitHub](https://github.com/massCodeIO/massCode) under [AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE).
 
-## Honest trade-offs
+## Where Todoist fits better
 
-- **No mobile app in massCode.** Todoist runs everywhere; massCode is a desktop workspace for macOS, Windows, and Linux.
-- **No reminders or notifications in massCode.** Due dates are shown in the list and in the **Today** / **Upcoming** views, but the app does not push you a reminder.
-- **No recurring tasks in massCode.** A task has a single `due` date.
-- **No first-class subtasks in massCode.** You can write a markdown checklist inside the task body, but those checklist items are not separate task entities with their own status, priority, or due date.
-- **No built-in team workspace.** Sharing happens at the file layer through a shared Git repo or shared cloud folder.
-- **No AI assists.** massCode does not ship AI features.
+Todoist is a strong choice when personal or team task scheduling is the core job—covering mobile workflows and automation outside massCode's desktop workspace.
+
+- **Cross-device apps, push reminders, and recurring tasks.** Todoist runs on iOS, Android, web, and wearables with cloud sync, natural-language Quick Add, custom reminders, and recurring schedules. massCode is desktop-only (macOS, Windows, Linux); tasks support a single `due` date surfaced in **Today** and **Upcoming** views without push reminders or recurrence.
+- **Richer task hierarchy and managed team collaboration.** Todoist adds projects, sections, first-class subtasks, labels, shared team workspaces, and 80+ integrations. massCode uses checklist items inside the note body rather than separate subtask entities, and collaborates at the file level via Git or shared folders.
+- **Built-in productivity AI assists.** Todoist offers Task Assist, Filter Assist, Email Assist, and Ramble voice capture tuned for task triage.
 
 ## Who should pick which
 

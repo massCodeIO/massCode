@@ -23,12 +23,12 @@ Both store data locally. The decision is whether you want automatic work-context
 | Free use | No paid tier | 7-day trial with a payment card; no ongoing free plan |
 | Storage | Local Markdown Vault | Work memories saved on-device |
 | Main workflow | Save and organize reusable code and notes | Capture activity and recall context with AI |
-| AI | No built-in assistant | Conversational recall and summaries |
+| AI | Optional BYOK / local [AI Assistant](/documentation/ai) + built-in local [MCP server](/documentation/mcp/) (user-triggered, no passive activity capture) | Conversational recall and summaries |
 | Organization controls | File permissions and your sync workflow | Enterprise controls for capture and AI providers |
 | Other workspaces | Notes, tasks, HTTP, math, drawings, tools | Work-context memory across applications |
 | Portability | Snippets and notes readable as `.md` files | Check export options for your installed version |
 
-Sources: [Pieces product overview](https://pieces.app/) and [pricing](https://pieces.app/pricing), checked September 6, 2026. Prices above use monthly USD web billing; annual options differ. Older descriptions of a free snippet tier or a contact-only Teams plan do not reflect that pricing page.
+Sources: [Pieces product overview](https://pieces.app/) and [pricing](https://pieces.app/pricing), checked September 6, 2026; massCode capabilities updated December 12, 2026. Prices above use monthly USD web billing; annual options differ. Older descriptions of a free snippet tier or a contact-only Teams plan do not reflect that pricing page.
 
 ## When Pieces is a better fit
 
@@ -45,7 +45,7 @@ Choose massCode if your question is “where should I keep this reusable code an
 - **Related project work.** Keep an endpoint in [HTTP](/documentation/http/), an explanation in [Notes](/documentation/notes/), and a follow-up as a [task](/documentation/notes/tasks).
 - **No account or subscription.** Use the desktop app locally and choose your own [sync](/documentation/sync) service.
 
-massCode does not capture a timeline of your activity, answer AI questions about past work, or provide managed organization policies. Its source is available under [AGPL v3](https://github.com/massCodeIO/massCode/blob/master/LICENSE).
+massCode does not capture a passive timeline of your activity or provide managed organization capture policies. Its source is available under [AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE).
 
 ## Moving an existing snippet library
 
@@ -72,7 +72,7 @@ No. Its current site describes memories stored on-device. massCode's distinct fe
 
 ### Does massCode have an AI copilot?
 
-No. It provides organization, editing, and search for the material you save. Choose based on whether that library or an AI memory workflow is your priority.
+Yes, in a different form. massCode includes an optional [AI Assistant](/documentation/ai) (using your own cloud API key or local models via Ollama / LM Studio) and a built-in local [MCP server](/documentation/mcp/) for Code, Notes, and HTTP—unlike Pieces, it works on explicit user prompts against your curated vault rather than recording a passive timeline of your activity.
 
 ### Can I import a Pieces export directly?
 

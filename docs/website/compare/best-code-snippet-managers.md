@@ -28,7 +28,7 @@ This is a documentation-based comparison by the massCode project. We reviewed th
 
 | Tool | License | Platforms | Storage | Account | Scope |
 | --- | --- | --- | --- | --- | --- |
-| [massCode](#masscode) | Open source (AGPL v3) | macOS, Windows, Linux | Local Markdown files | No | Snippets + notes, HTTP, math, drawings, tools |
+| [massCode](#masscode) | Open source (AGPL v3) | macOS, Windows, Linux | Local Markdown files | No | Snippets + notes, HTTP, math, drawings, tools, BYOK AI & MCP |
 | [SnippetsLab](#snippetslab) | Proprietary | macOS only | Local library | No | Snippets |
 | [Pieces](#pieces) | Proprietary | See current desktop downloads | On-device memories | Subscription | AI work-context memory |
 | [Cacher](#cacher) | Proprietary | macOS, Windows, Linux | Cloud | Yes | Snippets, team libraries |
@@ -70,11 +70,12 @@ For a reproducible evaluation, use the [sample workflow](/compare/#try-a-small-w
 
 [massCode](https://github.com/massCodeIO/massCode) is a free, open-source, local-first developer workspace. Snippets sit alongside notes, HTTP requests, math sheets, drawings, and dev tools, and everything is stored as plain Markdown files in a [Markdown Vault](/documentation/storage) on your own disk.
 
-- **License:** [AGPL v3](https://github.com/massCodeIO/massCode/blob/master/LICENSE), source on [GitHub](https://github.com/massCodeIO/massCode)
+- **License:** [AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE), source on [GitHub](https://github.com/massCodeIO/massCode)
 - **Platforms:** macOS, Windows, Linux
 - **Storage:** Local `.md` files you can read, edit, and back up without the app
 - **Account:** None required
-- **Search:** Full-text across snippets and notes (HTTP requests by name and URL)
+- **Search:** Full-text across snippets and notes (HTTP requests by name and URL), plus optional offline [semantic search](/documentation/search#search-by-meaning)
+- **AI & MCP:** Optional BYOK / local [AI Assistant](/documentation/ai) and built-in local [MCP server](/documentation/mcp/) for Claude Code, Cursor, Codex, and VS Code Copilot
 - **Imports:** VS Code snippets JSON, Raycast snippets JSON, SnippetsLab JSON, public GitHub Gist URLs, and Obsidian markdown folders
 - **Sync:** Bring your own — iCloud, Dropbox, Google Drive, Syncthing, or [Git](/documentation/sync)
 

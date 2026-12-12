@@ -4,7 +4,7 @@ import { version } from './_data/assets.json'
 const siteUrl = 'https://masscode.io'
 const siteTitle = 'massCode'
 const redditUrl = 'https://www.reddit.com/r/massCode/'
-const description = 'Free, open-source developer workspace for code snippets, Markdown notes, API requests, diagrams, calculations, and built-in developer tools.'
+const description = 'Free, open-source, local-first Markdown developer workspace for snippets, notes, HTTP requests, drawings, math, dev tools, AI, and local MCP.'
 const ogImage = `${siteUrl}/og-image.png`
 const gsv = 'h-rU1tSutO83wOyvi4syrk_XTvgennlUPkL6fMmq5cI'
 
@@ -182,13 +182,17 @@ export default defineConfig({
             { text: 'massCode vs Raycast Snippets', link: '/compare/raycast' },
             { text: 'massCode vs GitHub Gist', link: '/compare/github-gist' },
             { text: 'massCode vs Obsidian', link: '/compare/obsidian' },
+            { text: 'massCode vs AFFiNE', link: '/compare/affine' },
             { text: 'massCode vs Postman', link: '/compare/postman' },
             { text: 'massCode vs Bruno', link: '/compare/bruno' },
+            { text: 'massCode vs Yaak', link: '/compare/yaak' },
             { text: 'massCode vs Todoist', link: '/compare/todoist' },
             { text: 'massCode vs TickTick', link: '/compare/ticktick' },
             { text: 'massCode vs Things 3', link: '/compare/things' },
             { text: 'massCode vs Apple Reminders', link: '/compare/apple-reminders' },
             { text: 'massCode vs Obsidian Tasks', link: '/compare/obsidian-tasks' },
+            { text: 'massCode vs DevToys', link: '/compare/devtoys' },
+            { text: 'massCode vs Soulver', link: '/compare/soulver' },
             { text: 'Best Code Snippet Managers', link: '/compare/best-code-snippet-managers' },
             { text: 'Code Snippet Manager for Mac', link: '/compare/code-snippet-manager-for-mac' },
             { text: 'Code Snippet Manager for Windows', link: '/compare/code-snippet-manager-for-windows' },

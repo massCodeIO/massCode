@@ -22,13 +22,13 @@ Looking specifically at task management? See [massCode vs Obsidian Tasks](/compa
 | | massCode | Obsidian |
 | --- | --- | --- |
 | Category | Open-source developer workspace | Extensible Markdown knowledge base (PKM) |
-| License | Open source ([AGPL v3](https://github.com/massCodeIO/massCode/blob/master/LICENSE)) | Proprietary core; open Markdown and JSON Canvas formats |
+| License | Open source ([AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE)) | Proprietary core; open Markdown and JSON Canvas formats |
 | Pricing | Free | App is free for personal and commercial use; optional Commercial license US$50/user/year, Obsidian Sync from US$4/month (annual) or US$5/month (monthly), Obsidian Publish from US$8/site/month (annual) or US$10/month (monthly) |
-| Storage | Local [Markdown Vault](/documentation/storage) (`.md`, `.excalidraw`, `.state.json`/`.state.yaml`) | Local folder of plain `.md` files and `.canvas` files |
+| Storage | Local [Markdown Vault](/documentation/storage) (plain `.md` files and `.excalidraw` drawings) | Local folder of plain `.md` files and `.canvas` files |
 | Account required | No | No (optional account for Sync, Publish, or licenses) |
 | Platforms | macOS, Windows, Linux | macOS, Windows, Linux, iOS, Android |
 | Built-in dev workspaces | Code snippets, HTTP/GraphQL/WebSocket client, Math notebook, Drawings (Excalidraw), dev tools | Notes and Canvas out of the box; developer tools require plugins or separate apps |
-| Notes & linking | CodeMirror 6 Live Preview, editable tables, `[[internal links]]` across notes/snippets/HTTP, Notes Graph, Mermaid, Mindmap, Presentation | Markdown editor, `[[wikilinks]]`, block/heading references, backlinks, Graph View, Canvas, Mermaid |
+| Notes & linking | Markdown editor with Live Preview, editable tables, `[[internal links]]` across notes/snippets/HTTP, Notes Graph, Mermaid, Mindmap, Presentation | Markdown editor, `[[wikilinks]]`, block/heading references, backlinks, Graph View, Canvas, Mermaid |
 | Tasks | Built-in note-level [Tasks](/documentation/notes/tasks) with status, priority, due date, and smart views | Checklists out of the box; queryable tasks and recurrence via community plugins |
 | Search | Instant list search, Command Palette with `@space` / `#tag` / `/folder` filters, optional offline local [semantic search](/documentation/search#search-by-meaning) | Full-text search with operators, Quick Switcher, properties/tag search; semantic search via plugins |
 | AI & MCP | Built-in optional BYOK [AI Assistant](/documentation/ai) (cloud APIs or local Ollama / LM Studio) + built-in localhost [MCP server](/documentation/mcp/) | No built-in AI assistant or official MCP server; available via community plugins |
@@ -38,34 +38,26 @@ Looking specifically at task management? See [massCode vs Obsidian Tasks](/compa
 
 Sources: [Obsidian overview](https://obsidian.md/), [Obsidian pricing](https://obsidian.md/pricing), [Obsidian download](https://obsidian.md/download), [Obsidian Sync](https://obsidian.md/sync), and [Obsidian Publish](https://obsidian.md/publish), checked November 24, 2026. Check Obsidian's pricing page for current terms and discounts.
 
-## Where Obsidian fits better
-
-Obsidian is the stronger choice when your primary goal is a deeply customizable, long-term knowledge base across all your devices.
-
-- **Deep PKM and custom workflows.** Obsidian's community plugin ecosystem (such as Dataview, Templater, Kanban, and Obsidian Tasks) plus CSS snippets and core Canvas let you shape the app around almost any note-taking methodology.
-- **Mobile apps on iOS and Android.** Obsidian runs on phones and tablets with access to themes and plugins. massCode is desktop-only.
-- **Official encrypted sync and publishing.** If you want turnkey end-to-end encrypted sync across desktop and mobile or one-click hosted docs, Obsidian Sync and Obsidian Publish are built for that job.
-- **Arbitrary vault folders.** Obsidian opens any folder of Markdown files directly without imposing top-level workspace directories for separate tool types.
-- **Rich note-linking primitives.** Heading references, block IDs (`^block`), custom YAML properties, and community query languages go further than massCode's lighter note model.
-
 ## Where massCode fits better
 
-massCode is the stronger choice when you want a ready-to-use developer workspace rather than a note app you have to assemble from plugins.
+massCode is the stronger choice when you want a ready-to-use developer workspace rather than a note app you have to assemble and maintain from third-party plugins.
 
 - **Snippets, notes, APIs, math, diagrams, and tools in one app.** Keep multi-fragment [Code snippets](/documentation/code/library), [Markdown notes](/documentation/notes/), [HTTP / GraphQL / WebSocket requests](/documentation/http/), [Math calculations](/documentation/math/), [Excalidraw drawings](/documentation/drawings/), and [Tools](/documentation/tools/) together without maintaining a plugin stack or juggling separate apps.
 - **Cross-space links between docs, code, and endpoints.** [Internal links](/documentation/notes/internal-links) in Notes do not stop at other notes: you can link directly to a snippet in Code or a saved request in HTTP, drop planned placeholders (`[[...]]`) for items you have not created yet, and jump across spaces with shared Back/Forward history.
 - **Built-in AI assistant and local MCP server.** Connect your own cloud API key or local Ollama / LM Studio model in [AI Assistant](/documentation/ai) to edit snippets, organize notes, and run HTTP flows with diff previews and Undo. Enable the built-in localhost [MCP server](/documentation/mcp/) to give Claude Code, Cursor, Codex, or VS Code Copilot direct access to your snippets, linked notes, and saved HTTP requests across every repository.
-- **Offline semantic search out of the box.** Turn on [search by meaning](/documentation/search#search-by-meaning) to find snippets, notes, and HTTP requests by concept—even across languages—using a built-in local model that runs offline without sending data to a third party.
-- **Free and open source under AGPL v3.** The full desktop application is open source on [GitHub](https://github.com/massCodeIO/massCode), with no proprietary core and no paid feature tiers.
+- **Offline semantic search out of the box.** Turn on [search by meaning](/documentation/search#search-by-meaning) to find snippets, notes, and HTTP requests by concept—even across languages—using a built-in local model that runs offline without sending data to a third party (note: unavailable on Intel Macs, where word search works normally).
+- **Free and open source under AGPL v3.** The full desktop application is open source on [GitHub](https://github.com/massCodeIO/massCode), with no proprietary core and no paid commercial tier.
 
-## Honest trade-offs
+<img class="screenshot" :src="withBase('/notes-dashboard.png')" alt="massCode Notes Dashboard showing activity heatmap, linked notes, and interactive graph">
 
-- **No plugin ecosystem or vault query language.** massCode ships Notes Graph, internal links, Mermaid, Mindmap, Presentation mode, Excalidraw Drawings, and Tasks out of the box, but it has no third-party plugin marketplace and no equivalent to Dataview queries or Templater scripts.
-- **Desktop only.** massCode runs on macOS, Windows, and Linux. There are no iOS or Android apps.
-- **No managed sync or hosted publishing.** You sync your [Markdown Vault](/documentation/storage) with iCloud, Dropbox, Google Drive, OneDrive, Syncthing, or Git. Conflict resolution and version history depend on the sync layer you choose (though massCode handles [offloaded cloud files](/documentation/sync#offloaded-online-only-files) safely).
-- **Simpler Markdown metadata and linking.** Notes support tags, folders, task properties, and `[[internal links]]` by title or folder path, without arbitrary typed property schemas or Obsidian block references.
-- **Opinionated vault layout.** massCode organizes its vault into spaces (`code`, `notes`, `http`, `drawings`) with `.state.json` / `.state.yaml` metadata files rather than opening an arbitrary Markdown folder in place.
-- **Semantic search platform limit.** Built-in local semantic search is not available on Intel Macs (word search still works everywhere).
+## Where Obsidian fits better
+
+Obsidian is the stronger choice when your primary goal is a deeply customizable, long-term PKM across mobile and desktop—or when you rely on plugins and managed hosting that massCode intentionally skips.
+
+- **Deep PKM and community plugin ecosystem.** Obsidian's plugins (such as Dataview, Templater, Kanban, and Obsidian Tasks), CSS snippets, heading/block IDs (`^block`), and custom YAML properties go further than massCode's lighter note model, whereas massCode has no third-party plugin marketplace or vault query language.
+- **Mobile apps on iOS and Android.** Obsidian runs on phones and tablets with access to themes and plugins; massCode is desktop-only (macOS, Windows, Linux).
+- **Official encrypted sync and hosted publishing.** Obsidian Sync and Obsidian Publish provide turnkey E2EE sync and web hosting. massCode syncs its [Markdown Vault](/documentation/storage) via iCloud, Dropbox, Google Drive, OneDrive, Syncthing, or Git (with safe handling for [offloaded cloud files](/documentation/sync#offloaded-online-only-files)), and exports notes to HTML, PDF, or static sites locally.
+- **Arbitrary vault folders.** Obsidian opens any folder of Markdown files directly without top-level space directories (`code`, `notes`, `http`, `drawings`) or vault metadata files.
 
 ## Migrating from Obsidian to massCode
 
@@ -100,7 +92,7 @@ Start by importing one active engineering folder instead of an entire multi-year
 
 ### Is massCode an open-source alternative to Obsidian?
 
-For developers looking for a local-first Markdown workspace, yes—massCode is open source under [AGPL v3](https://github.com/massCodeIO/massCode/blob/master/LICENSE), whereas Obsidian's core app is proprietary. That said, massCode is not a drop-in clone of Obsidian's plugin ecosystem; it trades third-party extensibility for built-in developer spaces (Code, HTTP, Math, Drawings, Tools) and MCP integration.
+For developers looking for a local-first Markdown workspace, yes—massCode is open source under [AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE), whereas Obsidian's core app is proprietary. That said, massCode is not a drop-in clone of Obsidian's plugin ecosystem; it trades third-party extensibility for built-in developer spaces (Code, HTTP, Math, Drawings, Tools) and MCP integration.
 
 ### Can I open my existing Obsidian vault directly in massCode?
 
@@ -124,7 +116,12 @@ massCode models each task as a whole note with frontmatter `status`, `priority`,
 
 ## Related comparisons
 
+- [massCode vs AFFiNE](/compare/affine)
 - [massCode vs Obsidian Tasks](/compare/obsidian-tasks)
 - [Local-first storage and file portability](/compare/local-first)
 - [Markdown-first task manager for developers](/compare/markdown-first-tasks)
 - [All comparisons](/compare/)
+
+<script setup lang="ts">
+import { withBase } from 'vitepress'
+</script>

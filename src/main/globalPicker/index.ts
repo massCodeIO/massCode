@@ -12,13 +12,13 @@ import type {
   GlobalPickerUsageEntry,
 } from '../../shared/globalPicker'
 import path from 'node:path'
-import { nativeTheme } from 'electron'
 import { searchPalette } from '../ai/paletteSearch'
 import { toSnippetListItem } from '../api/listItems'
 import { isTrustedApiRequest } from '../api/requestIpc'
 import { useStorage } from '../storage'
 import { store } from '../store'
 import { sanitizeGlobalPickerSettings } from '../store/module/preferences'
+import { resolveWindowBackgroundColor } from '../windowBackground'
 import { executeClipboardOrPaste } from './paste'
 import {
   detectGlobalPickerPlatform,
@@ -371,15 +371,6 @@ function registerPickerWebContentsHandlers(
   )
 }
 
-function resolvePickerBackgroundColor(): string {
-  const theme = String(store.preferences.get('appearance.theme') || 'auto')
-  if (theme === 'dark')
-    return '#212121'
-  if (theme === 'light')
-    return '#ffffff'
-  return nativeTheme.shouldUseDarkColors ? '#212121' : '#ffffff'
-}
-
 export function initGlobalPicker(options: {
   getMainWindow: () => BrowserWindow | undefined
   rendererUrl: string
@@ -394,7 +385,7 @@ export function initGlobalPicker(options: {
     rendererUrl: options.rendererUrl,
     preloadPath: path.join(__dirname, '../preload.js'),
     getMainWindow: options.getMainWindow,
-    getBackgroundColor: resolvePickerBackgroundColor,
+    getBackgroundColor: resolveWindowBackgroundColor,
     onWindowCreated: pickerWebContents =>
       registerPickerWebContentsHandlers(
         pickerWebContents,

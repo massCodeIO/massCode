@@ -59,7 +59,7 @@
 
 | Instead of juggling... | Use in massCode | Highlights |
 | --- | --- | --- |
-| Standalone snippet apps & Gists | **Code** | Multi-fragment snippets, 160+ languages, Prettier, JSON Visualizer, image export |
+| Standalone snippet apps & Gists | **Code** | Multi-fragment snippets, Global Picker, 160+ languages, Prettier, JSON Visualizer, image export |
 | Lightweight dev docs & wikis | **Notes & Tasks** | Live Preview, `[[wiki-links]]`, Today/Upcoming tasks, graph, Mermaid |
 | Everyday API collections | **HTTP Client** | REST, GraphQL & WebSocket, envs, OS-keychain secrets, assertions, JS tests, Folder Runner |
 | Ad-hoc architecture sketches | **Drawings** | Built-in Excalidraw canvas embedded directly in notes |
@@ -90,6 +90,7 @@ Use massCode as a focused snippet workspace with multi-level folders, tags, desc
 - Real-time HTML & CSS preview for quick prototyping
 - JSON Visualizer for exploring nested structures as interactive graphs
 - Export snippets as polished images with customizable themes
+- System-wide [Global Picker](https://masscode.io/documentation/global-picker.html) to search snippets, switch fragments, and copy or paste into any app
 
 ### Notes
 

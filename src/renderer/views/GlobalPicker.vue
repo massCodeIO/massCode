@@ -3,6 +3,7 @@ import { escapeCode, highlightCode } from '@/components/ai/highlight'
 import { Badge } from '@/components/ui/shadcn/badge'
 import { Button } from '@/components/ui/shadcn/button'
 import * as Select from '@/components/ui/shadcn/select'
+import * as Tooltip from '@/components/ui/shadcn/tooltip'
 import { useTheme } from '@/composables'
 import { splitExcerpt } from '@/composables/command-palette/paletteSearch'
 import { useGlobalPicker } from '@/composables/useGlobalPicker'
@@ -16,6 +17,7 @@ import {
   Folder,
   LoaderCircle,
   Search,
+  Sparkles,
 } from 'lucide-vue-next'
 import '@/components/cm-extensions/codeTokens.css'
 
@@ -340,7 +342,7 @@ onUnmounted(() => {
           >
             <Code2 class="text-muted-foreground mt-[2px] size-4 shrink-0" />
             <div class="min-w-0 flex-1">
-              <div class="flex min-w-0 items-center gap-2">
+              <div class="flex min-w-0 items-center gap-1.5">
                 <UiText
                   as="div"
                   variant="sm"
@@ -350,30 +352,50 @@ onUnmounted(() => {
                 >
                   {{ item.name || i18n.t("globalPicker.untitled") }}
                 </UiText>
-                <Badge
-                  v-if="item.contents.length > 1"
-                  variant="secondary"
-                  class="shrink-0 px-1.5 py-0 text-[10px] font-normal"
+                <Tooltip.Tooltip
+                  v-if="item.reason === 'meaning' || item.reason === 'both'"
                 >
-                  {{ i18n.t("globalPicker.tabsCount", { count: item.contents.length }) }}
-                </Badge>
-                <Badge
-                  v-if="item.reason"
-                  variant="outline"
-                  class="text-muted-foreground shrink-0 font-normal"
-                >
-                  {{ i18n.t(`commandPalette.match.${item.reason}`) }}
-                </Badge>
+                  <Tooltip.TooltipTrigger as-child>
+                    <Sparkles
+                      class="text-muted-foreground size-3 shrink-0"
+                      :aria-label="i18n.t(`commandPalette.match.${item.reason}`)"
+                    />
+                  </Tooltip.TooltipTrigger>
+                  <Tooltip.TooltipContent>
+                    {{ i18n.t(`commandPalette.match.${item.reason}`) }}
+                  </Tooltip.TooltipContent>
+                </Tooltip.Tooltip>
               </div>
 
-              <UiText
-                v-if="item.folder"
-                as="div"
-                variant="caption"
-                class="text-muted-foreground truncate"
+              <div
+                v-if="item.folder || item.contents.length > 1"
+                class="flex min-w-0 items-center gap-1"
               >
-                {{ item.folder.name }}
-              </UiText>
+                <UiText
+                  v-if="item.folder"
+                  as="span"
+                  variant="caption"
+                  class="text-muted-foreground min-w-0 truncate"
+                >
+                  {{ item.folder.name }}
+                </UiText>
+                <UiText
+                  v-if="item.folder && item.contents.length > 1"
+                  as="span"
+                  variant="caption"
+                  class="text-muted-foreground shrink-0"
+                >
+                  ·
+                </UiText>
+                <UiText
+                  v-if="item.contents.length > 1"
+                  as="span"
+                  variant="caption"
+                  class="text-muted-foreground shrink-0 whitespace-nowrap"
+                >
+                  {{ i18n.t("globalPicker.fragmentsCount", { count: item.contents.length }) }}
+                </UiText>
+              </div>
 
               <UiText
                 v-if="item.excerpt"

@@ -1,7 +1,7 @@
 import type { Rectangle, WebContents } from 'electron'
 import { execFile } from 'node:child_process'
 import process from 'node:process'
-import { app, BrowserWindow, screen } from 'electron'
+import { app, BrowserWindow, nativeTheme, screen } from 'electron'
 import { mainWindowWebPreferences } from '../windowSecurity'
 
 export const PICKER_WIDTH = 680
@@ -98,6 +98,7 @@ interface PickerWindowControllerOptions {
   rendererUrl: string
   preloadPath: string
   getMainWindow: () => BrowserWindow | undefined
+  getBackgroundColor?: () => string
   onWindowCreated: (webContents: WebContents) => void
 }
 
@@ -110,6 +111,12 @@ export function createPickerWindowController(
   let mainWindowWasVisible = false
   let previousFrontmostPid: number | null = null
   let isHidingProgrammatically = false
+
+  function resolveBackgroundColor(): string {
+    if (options.getBackgroundColor)
+      return options.getBackgroundColor()
+    return nativeTheme.shouldUseDarkColors ? '#212121' : '#ffffff'
+  }
 
   function ensureWindow(): BrowserWindow {
     if (pickerWindow && !pickerWindow.isDestroyed())
@@ -128,6 +135,7 @@ export function createPickerWindowController(
       fullscreenable: false,
       skipTaskbar: true,
       show: false,
+      backgroundColor: resolveBackgroundColor(),
       webPreferences: {
         ...mainWindowWebPreferences,
         preload: options.preloadPath,
@@ -151,7 +159,7 @@ export function createPickerWindowController(
     targetUrl.hash = '/global-picker'
 
     readyPromise = new Promise<void>((resolve) => {
-      win.webContents.once('did-finish-load', () => {
+      win.once('ready-to-show', () => {
         readyPromise = null
         resolve()
       })
@@ -199,6 +207,7 @@ export function createPickerWindowController(
     const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
     const bounds = computePickerWindowBounds(display.workArea)
     win.setBounds(bounds)
+    win.setBackgroundColor(resolveBackgroundColor())
 
     lastShownAt = Date.now()
     win.show()

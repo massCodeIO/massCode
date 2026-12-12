@@ -4,6 +4,7 @@ import { computePickerWindowBounds, PICKER_HEIGHT, PICKER_WIDTH } from '../windo
 vi.mock('electron', () => ({
   app: { hide: vi.fn() },
   BrowserWindow: vi.fn(),
+  nativeTheme: { shouldUseDarkColors: false },
   screen: {
     getCursorScreenPoint: vi.fn(() => ({ x: 0, y: 0 })),
     getDisplayNearestPoint: vi.fn(() => ({

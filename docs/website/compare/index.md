@@ -1,19 +1,20 @@
 ---
 title: Compare massCode
-description: "Compare massCode with Obsidian, snippet managers, API clients, and task apps. Choose by storage, price, platforms, and migration needs."
+description: "Compare massCode with Obsidian, AFFiNE, snippet managers, API clients like Postman, Bruno, and Yaak, task apps, DevToys, and Soulver."
 ---
 
 [Home](/) / Compare
 
 # Compare massCode
 
-massCode is a free, open-source, local-first developer workspace. Snippets, markdown notes, tasks, HTTP requests, calculations, drawings, and dev tools live in one app, with your data stored as plain Markdown files on disk.
+massCode is a free, open-source, local-first developer workspace. Snippets, markdown notes, tasks, HTTP requests, calculations, drawings, dev tools, a BYOK/local [AI Assistant](/documentation/ai), and a built-in local [MCP server](/documentation/mcp/) live in one app, with your data stored as plain Markdown files on disk.
 
 This section helps you decide whether massCode fits your workflow, or whether another tool is a better match. Each comparison describes the workflows where another tool can be a better fit, as well as the limits of massCode.
 
 ## Snippet managers and developer workspaces
 
 - [massCode vs Obsidian](/compare/obsidian) — batteries-included open-source developer workspace vs extensible Markdown PKM
+- [massCode vs AFFiNE](/compare/affine) — plain-file developer workspace vs all-in-one block document and Edgeless canvas suite
 - [massCode vs Pieces](/compare/pieces) — curated Markdown library vs on-device AI work memory
 - [massCode vs Cacher](/compare/cacher) — open-source local app vs team-oriented cloud SaaS
 - [massCode vs SnippetsLab](/compare/snippetslab) — cross-platform vs macOS-only
@@ -26,6 +27,12 @@ Build HTTP and GraphQL workflows, exchange WebSocket messages, and share authent
 
 - [massCode vs Postman](/compare/postman) — local API testing inside a developer workspace vs a cloud-first API platform
 - [massCode vs Bruno](/compare/bruno) — integrated snippets, notes, and API testing vs a dedicated local-first client with CLI automation
+- [massCode vs Yaak](/compare/yaak) — free AGPL workspace with HTTP, GraphQL, and WebSocket vs commercial-licensed dedicated client with gRPC, SSE, and plugins
+
+## Developer tools and math notebooks
+
+- [massCode vs DevToys](/compare/devtoys) — 19 everyday utilities inside a broader developer workspace vs a dedicated 30+ tool offline toolbox with CLI and extensions
+- [massCode vs Soulver](/compare/soulver) — free cross-platform Math Notebook inside a developer workspace vs Apple-only native prose calculator with Shortcuts and CLI
 
 ## Task managers
 
@@ -56,15 +63,21 @@ Build HTTP and GraphQL workflows, exchange WebSocket messages, and share authent
 - If you want a **paid Apple-only task manager** with a polished native UI, look at Things 3.
 - If you only need a **free Apple-built-in task app**, Apple Reminders is already on your devices.
 - If you want a **general-purpose Markdown knowledge base** with mobile apps, official encrypted sync, and a massive plugin ecosystem, look at [Obsidian](/compare/obsidian).
+- If you want an **all-in-one document and infinite canvas workspace** with relational databases and real-time multiplayer, look at [AFFiNE](/compare/affine).
 - If your notes already live in **Obsidian** and you want tasks scattered through that vault, look at the [Obsidian Tasks plugin](/compare/obsidian-tasks).
+- If you need a **dedicated lightweight API client** with gRPC, SSE, plugins, and encrypted Git YAML mirror, look at [Yaak](/compare/yaak).
+- If you need a **specialized offline developer utility box** with 30+ converters, testers, clipboard detection, and a CLI, look at [DevToys](/compare/devtoys).
+- If you live on **Apple devices** and want a native prose calculator with Apple Shortcuts, Quick Look, and live stocks/weather, look at [Soulver](/compare/soulver).
 - If you need a **free, open-source, cross-platform, local-first workspace** that goes beyond snippets — snippets, notes, tasks, HTTP requests, math, drawings, and dev tools in one app — that is where massCode fits.
 
 ## What you get with massCode
 
-- Free and open source under [AGPL v3](https://github.com/massCodeIO/massCode/blob/master/LICENSE)
+- Free and open source under [AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE)
 - Local-first [Markdown Vault](/documentation/storage) — your data stays as plain `.md` files on disk
 - Cross-platform: macOS, Windows, Linux
 - More than snippets: [Code](/documentation/code/library), [Notes](/documentation/notes/), [Tasks](/documentation/notes/tasks), [HTTP](/documentation/http/), [Math](/documentation/math/), [Drawings](/documentation/drawings/), [Tools](/documentation/tools/)
+- Built-in BYOK / local [AI Assistant](/documentation/ai) and local [MCP server](/documentation/mcp/) for Claude Code, Cursor, Codex, and VS Code Copilot (Code, Notes, and HTTP)
+- Offline [semantic search](/documentation/search#search-by-meaning) powered by a local model (macOS Apple Silicon, Windows, Linux)
 - Built-in imports for VS Code, Raycast, SnippetsLab, GitHub Gists, and Obsidian, plus [API collections from OpenAPI, Postman, and Bruno](/documentation/http/importing)
 - Sync via any service you already trust — iCloud, Dropbox, Google Drive, Syncthing, or [Git](/documentation/sync)
 - No required account, no vendor lock-in
@@ -73,7 +86,7 @@ Build HTTP and GraphQL workflows, exchange WebSocket messages, and share authent
 
 These pages are published by the [massCode project](https://github.com/massCodeIO/massCode), which develops one of the products being compared. They are documentation-based comparisons, not independent hands-on reviews or performance rankings.
 
-The September 6, 2026 editorial review used linked official product pages, pricing, repositories, and massCode documentation and implementation. Competitor apps were not benchmarked or installed for this review. A documented feature is not evidence of its speed, reliability, or user experience; unverified migration paths are not presented as tested workflows.
+The September 6, 2026 baseline editorial review and subsequent updates (checked on the source dates listed per page) used linked official product pages, pricing, repositories, and massCode documentation and implementation. Competitor apps were not benchmarked or installed for this review. A documented feature is not evidence of its speed, reliability, or user experience; unverified migration paths are not presented as tested workflows.
 
 “Best” means a fit for the stated use case: a code library, sharing, text expansion, API testing, or task planning. We separate storage location, file format, license, account requirements, and paid features rather than treating them as interchangeable.
 

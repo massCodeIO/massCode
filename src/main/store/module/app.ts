@@ -1,3 +1,4 @@
+import type { GlobalPickerUsageEntry } from '../../../shared/globalPicker'
 import type {
   AppStore,
   CodeState,
@@ -116,6 +117,9 @@ const APP_STORE_DEFAULTS: AppStore = {
   },
   commandPalette: {
     recent: [],
+    usage: [],
+  },
+  globalPicker: {
     usage: [],
   },
   donations: {
@@ -495,6 +499,60 @@ function sanitizeCommandPaletteUsage(
   return entries.slice(0, 100)
 }
 
+function sanitizeGlobalPickerUsage(value: unknown): GlobalPickerUsageEntry[] {
+  if (!Array.isArray(value)) {
+    return []
+  }
+
+  const entries: GlobalPickerUsageEntry[] = []
+  const seen = new Set<string>()
+
+  for (const rawEntry of value) {
+    const entry = asRecord(rawEntry)
+    const id = entry.id
+    const snippetId = entry.snippetId
+    const openedAt = entry.openedAt
+    const openCount = entry.openCount
+    const lastQuery = entry.lastQuery
+    const lastContentId = entry.lastContentId
+
+    if (
+      typeof id !== 'string'
+      || seen.has(id)
+      || typeof snippetId !== 'number'
+      || !Number.isInteger(snippetId)
+      || snippetId <= 0
+      || typeof openedAt !== 'number'
+      || !Number.isFinite(openedAt)
+      || typeof openCount !== 'number'
+      || !Number.isFinite(openCount)
+      || openCount < 1
+      || (lastQuery !== undefined && typeof lastQuery !== 'string')
+    ) {
+      continue
+    }
+
+    const validContentId
+      = typeof lastContentId === 'number'
+        && Number.isInteger(lastContentId)
+        && lastContentId > 0
+        ? lastContentId
+        : undefined
+
+    seen.add(id)
+    entries.push({
+      id,
+      snippetId,
+      openedAt,
+      openCount,
+      ...(lastQuery ? { lastQuery } : {}),
+      ...(validContentId !== undefined ? { lastContentId: validContentId } : {}),
+    })
+  }
+
+  return entries.slice(0, 100)
+}
+
 function sanitizeDrawingViewports(
   value: unknown,
 ): Record<string, DrawingViewportState> {
@@ -653,6 +711,7 @@ function sanitizeAppStore(value: unknown): AppStore {
   const notesSource = asRecord(source.notes)
   const notificationsSource = asRecord(source.notifications)
   const commandPaletteSource = asRecord(source.commandPalette)
+  const globalPickerSource = asRecord(source.globalPicker)
   const legacySizes = asRecord(source.sizes)
   const codeLayoutSource = asRecord(codeSource.layout)
   const httpLayoutSource = asRecord(httpSource.layout)
@@ -922,6 +981,9 @@ function sanitizeAppStore(value: unknown): AppStore {
     commandPalette: {
       recent: sanitizeCommandPaletteRecent(commandPaletteSource.recent),
       usage: sanitizeCommandPaletteUsage(commandPaletteSource.usage),
+    },
+    globalPicker: {
+      usage: sanitizeGlobalPickerUsage(globalPickerSource.usage),
     },
     donations: sanitizeDonations(source.donations),
     math: {

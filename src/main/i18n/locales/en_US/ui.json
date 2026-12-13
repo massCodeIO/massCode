@@ -1286,6 +1286,7 @@
     "next": "Next"
   },
   "action": {
+    "copied": "Copied",
     "rowActions": "Row actions",
     "close": "Close",
     "clearSearch": "Clear Search",
@@ -2069,6 +2070,32 @@
         "wordsReady": "Search by words already works",
         "openSettings": "Click to open settings"
       }
+    }
+  },
+  "globalPicker": {
+    "searchPlaceholder": "Search snippets and prompts…",
+    "allFolders": "All folders",
+    "empty": "No snippets found",
+    "untitled": "Untitled",
+    "fragmentsCount_one": "{{count}} fragment",
+    "fragmentsCount_other": "{{count}} fragments",
+    "fragmentFallback": "Fragment {{index}}",
+    "noSelection": "Select a snippet to preview",
+    "emptyFragment": "Empty fragment",
+    "copiedFeedback": "Copied!",
+    "previewTruncated": "Preview truncated — full content will be copied.",
+    "linesCount_one": "{{count}} line",
+    "linesCount_other": "{{count}} lines",
+    "groups": {
+      "recent": "Frequently used",
+      "all": "All snippets"
+    },
+    "hints": {
+      "copy": "Copy",
+      "paste": "Paste",
+      "switchTab": "Fragment",
+      "openInApp": "Open",
+      "close": "Close"
     }
   }
 }

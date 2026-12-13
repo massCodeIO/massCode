@@ -10,16 +10,23 @@ async function setup() {
   const updateSnippetContent = vi.fn(
     async (..._args: unknown[]): Promise<void> => undefined,
   )
+  const isRetriableSaveError = vi.fn(() => false)
   vi.doMock('../useSnippets', () => ({
     useSnippets: () => ({ updateSnippet, updateSnippetContent }),
   }))
   vi.doMock('../useStorageMutation', () => ({ markUserEdit: vi.fn() }))
-  vi.doMock('@/utils', () => ({ isRetriableSaveError: () => false }))
+  vi.doMock('@/utils', () => ({ isRetriableSaveError }))
   const { useSnippetUpdate } = await import('../useSnippetUpdate')
-  return { ...useSnippetUpdate(), updateSnippet, updateSnippetContent }
+  return {
+    ...useSnippetUpdate(),
+    updateSnippet,
+    updateSnippetContent,
+    isRetriableSaveError,
+  }
 }
 
 afterEach(() => {
+  vi.restoreAllMocks()
   vi.clearAllTimers()
   vi.useRealTimers()
 })
@@ -30,6 +37,23 @@ describe('snippet content persistence', () => {
     language: 'javascript',
     value,
   })
+
+  it('keeps the final text and pending label within the debounce window', async () => {
+    const context = await setup()
+    context.addToUpdateContentQueue(1, 11, { value: 'edited' })
+    context.addToUpdateContentQueue(1, 11, { label: 'renamed' })
+    await vi.advanceTimersByTimeAsync(200)
+    context.addToUpdateContentQueue(1, 11, { value: 'original' })
+    await vi.advanceTimersByTimeAsync(499)
+    expect(context.updateSnippetContent).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(context.updateSnippetContent).toHaveBeenCalledExactlyOnceWith(
+      1,
+      11,
+      { label: 'renamed', value: 'original' },
+    )
+  })
+
   it('flushes only the requested fragment without waiting for debounce', async () => {
     const context = await setup()
     context.addToUpdateContentQueue(1, 11, content('AI edit'))
@@ -73,6 +97,92 @@ describe('snippet content persistence', () => {
       1,
       11,
       content('latest'),
+    )
+    expect(context.isContentUpdateBusy(1, 11)).toBe(false)
+  })
+
+  it('exposes the latest text when Undo is queued during an in-flight save', async () => {
+    const context = await setup()
+    let finish!: () => void
+    context.updateSnippetContent.mockImplementationOnce(
+      () => new Promise<void>(resolve => (finish = resolve)),
+    )
+    context.addToUpdateContentQueue(1, 11, { value: 'edited' })
+    await vi.advanceTimersByTimeAsync(500)
+    expect(context.getPendingContentUpdate(1, 11)).toEqual({ value: 'edited' })
+
+    context.addToUpdateContentQueue(1, 11, { value: 'original' })
+    expect(context.getPendingContentUpdate(1, 11)).toEqual({
+      value: 'original',
+    })
+    expect(context.getPendingContentUpdate(1, 22)).toBeUndefined()
+    expect(context.updateSnippetContent).toHaveBeenCalledTimes(1)
+
+    finish()
+    await vi.advanceTimersByTimeAsync(500)
+    expect(context.updateSnippetContent).toHaveBeenNthCalledWith(2, 1, 11, {
+      value: 'original',
+    })
+    expect(context.getPendingContentUpdate(1, 11)).toBeUndefined()
+  })
+
+  it('preserves older fields on a transient failure and retries the latest text', async () => {
+    const context = await setup()
+    context.isRetriableSaveError.mockReturnValueOnce(true)
+    vi.spyOn(console, 'error').mockImplementationOnce(() => {})
+    let fail!: (error: Error) => void
+    context.updateSnippetContent.mockImplementationOnce(
+      () => new Promise<void>((_resolve, reject) => (fail = reject)),
+    )
+    context.addToUpdateContentQueue(1, 11, {
+      label: 'renamed',
+      value: 'edited',
+    })
+    await vi.advanceTimersByTimeAsync(500)
+    context.addToUpdateContentQueue(1, 11, { value: 'original' })
+    expect(context.getPendingContentUpdate(1, 11)).toEqual({
+      label: 'renamed',
+      value: 'original',
+    })
+
+    fail(new Error('TEMPORARY_FAILURE'))
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(context.updateSnippetContent).toHaveBeenNthCalledWith(2, 1, 11, {
+      label: 'renamed',
+      value: 'original',
+    })
+    expect(context.isContentUpdateBusy(1, 11)).toBe(false)
+  })
+
+  it('keeps unsaved text alongside a newer rename after permanent failures', async () => {
+    const context = await setup()
+    const error = new Error('WRITE_DENIED')
+    let fail!: (error: Error) => void
+    context.updateSnippetContent
+      .mockImplementationOnce(
+        () => new Promise<void>((_resolve, reject) => (fail = reject)),
+      )
+      .mockRejectedValueOnce(error)
+    vi.spyOn(console, 'error').mockImplementationOnce(() => {})
+
+    context.addToUpdateContentQueue(1, 11, { value: 'edited' })
+    const firstSave = context.flushSnippetContent(1, 11)
+    context.addToUpdateContentQueue(1, 11, { label: 'renamed' })
+    fail(error)
+    await expect(firstSave).rejects.toThrow('WRITE_DENIED')
+
+    const patch = { label: 'renamed', value: 'edited' }
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(context.updateSnippetContent).toHaveBeenCalledTimes(2)
+    expect(context.updateSnippetContent).toHaveBeenLastCalledWith(1, 11, patch)
+    expect(context.getPendingContentUpdate(1, 11)).toEqual(patch)
+
+    await context.flushSnippetContent(1, 11)
+    expect(context.updateSnippetContent).toHaveBeenNthCalledWith(
+      3,
+      1,
+      11,
+      patch,
     )
     expect(context.isContentUpdateBusy(1, 11)).toBe(false)
   })

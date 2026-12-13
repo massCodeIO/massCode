@@ -1295,6 +1295,7 @@
     "next": "Далее"
   },
   "action": {
+    "copied": "Скопировано",
     "rowActions": "Действия со строкой",
     "close": "Закрыть",
     "clearSearch": "Очистить поиск",
@@ -2082,6 +2083,36 @@
         "wordsReady": "Поиск по словам уже работает",
         "openSettings": "Нажмите, чтобы открыть настройки"
       }
+    }
+  },
+  "globalPicker": {
+    "searchPlaceholder": "Поиск сниппетов и промптов…",
+    "allFolders": "Все папки",
+    "empty": "Сниппеты не найдены",
+    "untitled": "Без названия",
+    "fragmentsCount_one": "{{count}} фрагмент",
+    "fragmentsCount_few": "{{count}} фрагмента",
+    "fragmentsCount_many": "{{count}} фрагментов",
+    "fragmentsCount_other": "{{count}} фрагментов",
+    "fragmentFallback": "Фрагмент {{index}}",
+    "noSelection": "Выберите сниппет для просмотра",
+    "emptyFragment": "Пустой фрагмент",
+    "copiedFeedback": "Скопировано!",
+    "previewTruncated": "Превью сокращено — скопируется весь фрагмент.",
+    "linesCount_one": "{{count}} строка",
+    "linesCount_few": "{{count}} строки",
+    "linesCount_many": "{{count}} строк",
+    "linesCount_other": "{{count}} строк",
+    "groups": {
+      "recent": "Часто используемые",
+      "all": "Все сниппеты"
+    },
+    "hints": {
+      "copy": "Копировать",
+      "paste": "Вставить",
+      "switchTab": "Фрагмент",
+      "openInApp": "Открыть",
+      "close": "Закрыть"
     }
   }
 }

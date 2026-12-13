@@ -16,6 +16,7 @@ import {
 } from './benchmark'
 import { cleanupDockBadge, refreshDockBadge } from './dockBadge'
 import { resolveFolderIconResponse } from './folderIcons'
+import { disposeGlobalPicker, initGlobalPicker } from './globalPicker'
 import { registerIPC } from './ipc'
 import { registerHttpConsoleHandlers } from './ipc/handlers/httpConsole'
 import { registerHttpCookieHandlers } from './ipc/handlers/httpCookies'
@@ -40,6 +41,7 @@ import { store } from './store'
 import { startTasksCleanupScheduler, stopTasksCleanupScheduler } from './tasks'
 import { checkForUpdates } from './updates'
 import { log } from './utils'
+import { resolveWindowBackgroundColor } from './windowBackground'
 import { DEFAULT_WINDOW_BOUNDS, normalizeWindowBounds } from './windowBounds'
 import { mainWindowWebPreferences } from './windowSecurity'
 
@@ -123,6 +125,7 @@ export function prepareQuit(): boolean {
   stopThemeWatcher()
   stopTasksCleanupScheduler()
   cleanupDockBadge()
+  disposeGlobalPicker()
   stopBuiltinModel()
   return true
 }
@@ -157,6 +160,7 @@ function createWindow(sessionToken: string) {
     ...DEFAULT_WINDOW_BOUNDS,
     ...bounds,
     titleBarStyle: process.platform === 'darwin' ? 'hidden' : 'default',
+    backgroundColor: resolveWindowBackgroundColor(),
     webPreferences: {
       ...mainWindowWebPreferences,
       preload: path.join(__dirname, 'preload.js'),
@@ -184,6 +188,10 @@ function createWindow(sessionToken: string) {
     store.preferences.get('api.port') as number,
     benchmarkEnabled ? recordBenchmark : undefined,
   )
+  initGlobalPicker({
+    getMainWindow: () => mainWindow,
+    rendererUrl,
+  })
 
   if (isDev) {
     mainWindow.webContents.on('devtools-opened', () => {

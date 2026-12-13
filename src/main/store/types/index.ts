@@ -1,4 +1,8 @@
 import type { DateFormat } from '../../../shared/dateFormat'
+import type {
+  GlobalPickerSettings,
+  GlobalPickerUsageEntry,
+} from '../../../shared/globalPicker'
 import type { HttpRequestPreviewFormat } from '../../../shared/httpPreview'
 import type { CommunityThemesStoreState } from './theme'
 
@@ -196,6 +200,9 @@ export interface AppStore {
     recent: CommandPaletteRecentEntry[]
     usage: CommandPaletteUsageEntry[]
   }
+  globalPicker: {
+    usage: GlobalPickerUsageEntry[]
+  }
   donations: DonationsState
   drawings: {
     contentSort: ContentSortState
@@ -304,6 +311,7 @@ export interface PreferencesStore {
   math: MathSettings
   http: HttpSettings
   tasks: TasksSettings
+  globalPicker: GlobalPickerSettings
 }
 
 export interface MathSheet {

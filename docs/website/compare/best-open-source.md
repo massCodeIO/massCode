@@ -27,7 +27,7 @@ A pure snippet manager is enough for many people. But the day-to-day workflow of
 
 ## How massCode fits the criteria
 
-[massCode](https://github.com/massCodeIO/massCode) is a free, open-source developer workspace under [AGPL v3](https://github.com/massCodeIO/massCode/blob/master/LICENSE).
+[massCode](https://github.com/massCodeIO/massCode) is a free, open-source developer workspace under [AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE).
 
 - **License:** AGPL v3, OSI-approved
 - **Source:** [github.com/massCodeIO/massCode](https://github.com/massCodeIO/massCode)
@@ -35,6 +35,7 @@ A pure snippet manager is enough for many people. But the day-to-day workflow of
 - **Account required:** None
 - **Platforms:** macOS, Windows, Linux
 - **Scope:** [Code](/documentation/code/library), [Notes](/documentation/notes/), [HTTP](/documentation/http/), [Math](/documentation/math/), [Drawings](/documentation/drawings/), and [Tools](/documentation/tools/) in one app
+- **AI & MCP:** Optional BYOK / local [AI Assistant](/documentation/ai) and built-in local [MCP server](/documentation/mcp/) exposing your snippets, linked notes, and saved HTTP requests to Claude Code, Cursor, Codex, and VS Code Copilot
 - **Imports:** VS Code snippets JSON, Raycast snippets JSON, SnippetsLab JSON, public GitHub Gist URLs, and Obsidian markdown folders
 - **Sync:** Bring your own — [iCloud, Dropbox, Google Drive, Syncthing, or Git](/documentation/sync)
 - **Active development:** Continuously released on [GitHub Releases](https://github.com/massCodeIO/massCode/releases)
@@ -51,7 +52,7 @@ These projects focus on snippets and stay narrow.
 
 - **[Lepton](https://github.com/hackjutsu/Lepton)** — "a lean code snippet manager powered by GitHub Gist." MIT licensed, available on macOS, Windows, and Linux, with [2.0.0 released in July 2026](https://github.com/hackjutsu/Lepton/releases). The right fit if your snippets must round-trip with GitHub Gists, including GitHub Enterprise. No notes, HTTP, or math.
 - **[Snibox](https://github.com/snibox/snibox)** — "a self-hosted snippet manager." MIT licensed. Web app you run on your own server. Good when you want to host a snippet library yourself; not a desktop app.
-- **[massCode](https://github.com/massCodeIO/massCode)** — open-source local-first developer workspace. AGPL v3. Snippets plus Notes, HTTP, Math, and Tools. macOS, Windows, Linux.
+- **[massCode](https://github.com/massCodeIO/massCode)** — open-source local-first developer workspace. AGPL v3. Snippets plus Notes, HTTP, Math, Drawings, Tools, BYOK/local AI Assistant, and a local MCP server. macOS, Windows, Linux.
 
 ### Notes-first options, including a proprietary alternative
 

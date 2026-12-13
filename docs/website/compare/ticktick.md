@@ -35,37 +35,24 @@ If you want a single task app that also handles habits, time-boxing, and reviews
 | Collaboration | File-level (shared folder, Git) | Built-in list and task sharing |
 | Account required | No | Yes |
 
-Sources for TickTick features and pricing: [TickTick features](https://ticktick.com) and [Premium pricing](https://ticktick.com/upgrade). The annual USD web price was checked on September 6, 2026; app-store and regional prices may differ.
-
-## Where TickTick fits better
-
-TickTick is a strong choice when you want one app that covers tasks, habits, and time-boxing on every device.
-
-- **You want a cross-device task manager.** TickTick runs on macOS, Windows, Linux, the web, iOS, Android, Apple Watch, and Wear OS, with real-time cloud sync.
-- **You want a rich task model.** Lists, sections, subtasks, tags, four priority levels, recurring tasks with custom rules, and natural-language quick add.
-- **You want a built-in Pomodoro and habit tracker.** TickTick ships a focus timer and a habit tracker with statistics in the same app as your tasks.
-- **You want many planning views.** List, Calendar (yearly, monthly, weekly, daily, agenda), Kanban, Timeline, and the Eisenhower Matrix are all built in.
-- **You want strong reminders.** Reminders can repeat until you complete the task, which suits people who routinely miss notifications.
-- **You want shared lists.** TickTick supports task sharing, assignment, and shared lists out of the box.
+Sources for TickTick features and pricing: [TickTick features](https://ticktick.com) and [Premium pricing](https://ticktick.com/upgrade). The annual USD web price was checked on September 6, 2026; app-store and regional prices may differ. massCode capabilities updated December 12, 2026.
 
 ## Where massCode fits better
 
-massCode is a strong choice when tasks should live with the rest of your developer notes, not in a separate app.
+massCode is a strong choice when engineering tasks belong inside the same local workspace as your code, notes, and APIs—free and without a cloud account.
 
-- **You want tasks to live with the work.** A massCode task is a note. The same markdown editor holds checklists, code snippets, mermaid diagrams, links, and meeting notes. See [Notes Tasks](/documentation/notes/tasks).
-- **You want plain Markdown files on disk.** Every task is a `.md` file with frontmatter in your [Markdown Vault](/documentation/storage) — readable, diffable, easy to back up.
-- **You want one workspace, not five apps.** Tasks share the app with [Code](/documentation/code/library), [Notes](/documentation/notes/), [HTTP](/documentation/http/), [Math](/documentation/math/), [Drawings](/documentation/drawings/), and [Tools](/documentation/tools/).
-- **You want sync without a vendor.** Point [iCloud, Dropbox, Google Drive, Syncthing, or Git](/documentation/sync) at your vault. No required account.
-- **You want full transparency.** The source is on [GitHub](https://github.com/massCodeIO/massCode) under AGPL v3.
+- **Tasks live with the implementation context.** A massCode task is a note: the same editor holds checklists, code snippets, Mermaid diagrams, and cross-space `[[internal links]]` to Code and HTTP. See [Notes Tasks](/documentation/notes/tasks).
+- **Plain Markdown files on disk.** Every task is a `.md` file with frontmatter in your [Markdown Vault](/documentation/storage)—readable, diffable in Git, and synced via [iCloud, Dropbox, Google Drive, Syncthing, or Git](/documentation/sync) with no account required.
+- **One developer workspace with AI and MCP.** Tasks share the app with [Code](/documentation/code/library), [Notes](/documentation/notes/), [HTTP](/documentation/http/), [Math](/documentation/math/), [Drawings](/documentation/drawings/), [Tools](/documentation/tools/), an optional BYOK/local [AI Assistant](/documentation/ai), and a built-in local [MCP server](/documentation/mcp/) so coding agents can read and update task notes locally.
+- **Free and open source.** The source is on [GitHub](https://github.com/massCodeIO/massCode) under [AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE).
 
-## Honest trade-offs
+## Where TickTick fits better
 
-- **No mobile app in massCode.** TickTick runs on phones, tablets, and watches; massCode is a desktop workspace for macOS, Windows, and Linux.
-- **No reminders or notifications in massCode.** Due dates are visible in the list and the **Today** / **Upcoming** views, but the app does not push you a notification.
-- **No recurring tasks in massCode.** A task has a single `due` date.
-- **No first-class subtasks in massCode.** You can write a markdown checklist inside the body, but those checklist items are not separate task entities.
-- **No Pomodoro or habit tracker.** TickTick bundles those; massCode does not.
-- **No built-in team workspace.** Sharing happens at the file layer through a shared Git repo or shared cloud folder.
+TickTick is a strong choice when you want one cross-device productivity app covering personal habits, time-boxing, and recurring reminders.
+
+- **Cross-device apps, push reminders, and recurring tasks.** TickTick runs on mobile, web, and watches with real-time cloud sync, custom recurring rules, natural-language quick add, and repeating alerts. massCode is desktop-only (macOS, Windows, Linux); tasks support a single `due` date surfaced in **Today** and **Upcoming** views without push notifications or recurrence.
+- **Built-in Pomodoro, habit tracker, and planning views.** TickTick includes a focus timer, habit statistics, Calendar, Kanban, Timeline, and Eisenhower Matrix views alongside first-class subtasks. massCode uses Markdown checklists inside the task body rather than separate subtask entities.
+- **Managed list sharing.** TickTick provides built-in task assignment and shared lists, whereas massCode shares files through Git or folder sync.
 
 ## Who should pick which
 

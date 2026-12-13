@@ -1,7 +1,7 @@
 {
   "name": "masscode",
   "version": "6.4.0",
-  "description": "A free and open source code snippets manager for developers",
+  "description": "A free, open-source, local-first Markdown developer workspace for code snippets, notes, HTTP requests, drawings, math, dev tools, AI, and MCP",
   "author": {
     "name": "Anton Reshetov",
     "url": "https://github.com/antonreshetov"

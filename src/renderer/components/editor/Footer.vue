@@ -25,8 +25,6 @@ function onSelect(value: string) {
 
   const content = selectedSnippetContent.value
 
-  // value === undefined: тело фрагмента ещё не загружено, смена языка
-  // отправила бы пустой контент.
   if (
     selectedSnippetRecordStatus.value !== 'ready'
     || selectedSnippet.value?.id !== state.snippetId
@@ -37,8 +35,6 @@ function onSelect(value: string) {
   }
 
   updateSnippetContent(selectedSnippet.value.id, content.id, {
-    label: content.label,
-    value: content.value,
     language: value,
   })
 }

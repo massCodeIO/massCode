@@ -11,12 +11,14 @@ import {
   useHttpApp,
   useHttpSpaceInit,
   useMathNotebook,
+  useNoteContent,
   useNoteFolders,
   useNotes,
   useNotesApp,
   useNotesDashboard,
   useNotesGraph,
   useNoteTags,
+  useNoteUpdate,
   useSemanticIndexing,
   useSnippets,
   useSnippetUpdate,
@@ -42,7 +44,12 @@ const {
   getSnippets,
   refreshSelectedSnippet,
 } = useSnippets()
-const { hasBusyContentUpdates } = useSnippetUpdate()
+const {
+  hasBusyContentUpdates,
+  flushPendingUpdates: flushSnippetUpdates,
+} = useSnippetUpdate()
+const { flushPendingNoteContent } = useNoteContent()
+const { flushPendingUpdates: flushNoteUpdates } = useNoteUpdate()
 const { shouldSkipStorageSyncRefresh } = useStorageMutation()
 const {
   reloadFromDisk: reloadMathFromDisk,
@@ -186,7 +193,12 @@ function scheduleStorageSyncRefresh(delayOverride?: number) {
 }
 
 export function registerSystemListeners() {
-  registerLifecycleListener(flushMathWrites)
+  registerLifecycleListener(
+    flushMathWrites,
+    flushSnippetUpdates,
+    flushPendingNoteContent,
+    flushNoteUpdates,
+  )
   ipc.on('system:deep-link', async (_, url: string) => {
     try {
       await handleDeepLink(url)

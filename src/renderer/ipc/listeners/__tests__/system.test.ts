@@ -31,6 +31,11 @@ async function setup(
   const shouldSkipStorageSyncRefresh = vi.fn(() => storageSyncBusy.value)
   const setSemanticIndexingStatus = vi.fn()
   const refreshSemanticIndexingStatus = vi.fn(async () => undefined)
+  const flushMathWrites = vi.fn(async () => undefined)
+  const flushSnippetUpdates = vi.fn(async () => undefined)
+  const flushPendingNoteContent = vi.fn(async () => undefined)
+  const flushNoteUpdates = vi.fn(async () => undefined)
+  const ipcSend = vi.fn()
 
   vi.doMock('@/composables', () => ({
     initCodeSpace: vi.fn(async () => undefined),
@@ -66,7 +71,7 @@ async function setup(
     }),
     useMathNotebook: () => ({
       markStale: vi.fn(),
-      flushPendingWrites: vi.fn(),
+      flushPendingWrites: flushMathWrites,
       reloadFromDisk: reloadMathFromDisk,
     }),
     useDrawings: () => ({
@@ -91,6 +96,9 @@ async function setup(
     useNoteFolders: () => ({
       getNoteFolders,
     }),
+    useNoteContent: () => ({
+      flushPendingNoteContent,
+    }),
     useNotes: () => ({
       getNotes,
       refreshSelectedNote: vi.fn(async () => undefined),
@@ -112,6 +120,9 @@ async function setup(
     useNoteTags: () => ({
       getNoteTags,
     }),
+    useNoteUpdate: () => ({
+      flushPendingUpdates: flushNoteUpdates,
+    }),
     useSnippets: () => ({
       selectSnippet: vi.fn(),
       getSnippets,
@@ -121,6 +132,7 @@ async function setup(
     }),
     useSnippetUpdate: () => ({
       hasBusyContentUpdates: vi.fn(() => false),
+      flushPendingUpdates: flushSnippetUpdates,
     }),
     useSonner: () => ({
       sonner: vi.fn(),
@@ -137,6 +149,7 @@ async function setup(
       on: vi.fn((channel: string, handler: (...args: any[]) => void) => {
         ipcHandlers.set(channel, handler)
       }),
+      send: ipcSend,
       invoke: vi.fn(),
     },
   }))
@@ -174,6 +187,10 @@ async function setup(
   registerSystemListeners()
 
   return {
+    flushMathWrites,
+    flushNoteUpdates,
+    flushPendingNoteContent,
+    flushSnippetUpdates,
     getNotesGraph,
     getFolders,
     getTags,
@@ -183,6 +200,7 @@ async function setup(
     getSnippets,
     refreshHttpSpaceFromDisk,
     ipcHandlers,
+    ipcSend,
     isCodeSpaceInitialized,
     isHttpSpaceInitialized,
     isNotesSpaceInitialized,
@@ -300,4 +318,18 @@ it('requests a post-sync graph refresh instead of joining a pre-sync read', asyn
   expect(context.getNotesGraph).toHaveBeenCalledExactlyOnceWith({
     fresh: true,
   })
+})
+
+it('flushes math, snippets, note content, and note metadata on system:confirm-leave', async () => {
+  const context = await setup('notes')
+  await context.ipcHandlers.get('system:confirm-leave')?.(undefined, { id: 3 })
+
+  expect(context.flushMathWrites).toHaveBeenCalledOnce()
+  expect(context.flushSnippetUpdates).toHaveBeenCalledOnce()
+  expect(context.flushPendingNoteContent).toHaveBeenCalledOnce()
+  expect(context.flushNoteUpdates).toHaveBeenCalledOnce()
+  expect(context.ipcSend).toHaveBeenCalledExactlyOnceWith(
+    'system:confirm-leave-result',
+    { id: 3, allowed: true },
+  )
 })

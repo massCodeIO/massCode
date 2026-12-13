@@ -8,60 +8,9 @@ import { useHttpStorage } from '../../storage'
 import { log } from '../../utils'
 import { commonAddResponse } from '../dto/common/response'
 import { httpEnvironmentsDTO } from '../dto/http-environments'
+import { mapStorageError } from '../storageError'
 
 const app = new Elysia({ prefix: '/http-environments' })
-
-function parseStorageError(
-  error: unknown,
-): { code: string, message: string } | null {
-  if (!(error instanceof Error)) {
-    return null
-  }
-
-  const separatorIndex = error.message.indexOf(':')
-  if (separatorIndex <= 0) {
-    return null
-  }
-
-  return {
-    code: error.message.slice(0, separatorIndex),
-    message: error.message.slice(separatorIndex + 1).trim(),
-  }
-}
-
-function mapStorageError(status: unknown, error: unknown): never {
-  const setStatus = status as (
-    code: number,
-    payload: { message: string },
-  ) => never
-  const parsedError = parseStorageError(error)
-
-  if (!parsedError) {
-    return setStatus(500, { message: 'Internal storage error' })
-  }
-
-  if (parsedError.code === 'NAME_CONFLICT') {
-    return setStatus(409, { message: parsedError.message })
-  }
-
-  if (
-    parsedError.code === 'VAULT_HYDRATING'
-    || parsedError.code === 'CLOUD_FILE_NOT_DOWNLOADED'
-  ) {
-    return setStatus(503, { message: parsedError.message })
-  }
-
-  if (
-    parsedError.code === 'INVALID_NAME'
-    || parsedError.code === 'RESERVED_NAME'
-  ) {
-    return setStatus(400, { message: parsedError.message })
-  }
-
-  return setStatus(500, {
-    message: parsedError.message || 'Internal storage error',
-  })
-}
 
 app
   .use(httpEnvironmentsDTO)
@@ -103,7 +52,7 @@ app
   )
   .post(
     '/',
-    ({ body, status }) => {
+    ({ body }) => {
       const storage = useHttpStorage()
       try {
         const { id } = storage.environments.createEnvironment(body)
@@ -111,7 +60,7 @@ app
         return { id }
       }
       catch (error) {
-        return mapStorageError(status, error)
+        return mapStorageError(error)
       }
     },
     {
@@ -141,7 +90,7 @@ app
         return { message: 'Environment updated' }
       }
       catch (error) {
-        return mapStorageError(status, error)
+        return mapStorageError(error)
       }
     },
     {
@@ -156,8 +105,14 @@ app
     ({ params, status }) => {
       const storage = useHttpStorage()
       const id = Number(params.id)
-      const { deleted, secretScopeId }
-        = storage.environments.deleteEnvironment(id)
+      let deleted: boolean
+      let secretScopeId: string | undefined
+      try {
+        ({ deleted, secretScopeId } = storage.environments.deleteEnvironment(id))
+      }
+      catch (error) {
+        return mapStorageError(error)
+      }
 
       if (!deleted) {
         return status(404, { message: 'Environment not found' })
@@ -182,13 +137,18 @@ app
     '/active',
     ({ body, status }) => {
       const storage = useHttpStorage()
-      const { notFound } = storage.environments.setActiveEnvironment(body.id)
+      try {
+        const { notFound } = storage.environments.setActiveEnvironment(body.id)
 
-      if (notFound) {
-        return status(404, { message: 'Environment not found' })
+        if (notFound) {
+          return status(404, { message: 'Environment not found' })
+        }
+
+        return { message: 'Active environment set' }
       }
-
-      return { message: 'Active environment set' }
+      catch (error) {
+        return mapStorageError(error)
+      }
     },
     {
       body: 'httpEnvironmentsSetActive',

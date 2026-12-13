@@ -8,67 +8,9 @@ import {
 } from '../dto/common/response'
 import { notesDTO } from '../dto/notes'
 import { toNoteListItem } from '../listItems'
+import { mapStorageError } from '../storageError'
 
 const app = new Elysia({ prefix: '/notes' })
-
-function parseStorageError(
-  error: unknown,
-): { code: string, message: string } | null {
-  if (!(error instanceof Error)) {
-    return null
-  }
-
-  const separatorIndex = error.message.indexOf(':')
-  if (separatorIndex <= 0) {
-    return null
-  }
-
-  return {
-    code: error.message.slice(0, separatorIndex),
-    message: error.message.slice(separatorIndex + 1).trim(),
-  }
-}
-
-function mapStorageError(status: unknown, error: unknown): never {
-  const setStatus = status as (
-    code: number,
-    payload: { message: string },
-  ) => never
-  const parsedError = parseStorageError(error)
-
-  if (!parsedError) {
-    return setStatus(500, { message: 'Internal storage error' })
-  }
-
-  if (parsedError.code === 'NAME_CONFLICT') {
-    return setStatus(409, { message: parsedError.message })
-  }
-
-  if (
-    parsedError.code === 'VAULT_HYDRATING'
-    || parsedError.code === 'CLOUD_FILE_NOT_DOWNLOADED'
-  ) {
-    return setStatus(503, { message: parsedError.message })
-  }
-
-  if (
-    parsedError.code === 'FOLDER_NOT_FOUND'
-    || parsedError.code === 'NOTE_NOT_FOUND'
-  ) {
-    return setStatus(404, { message: parsedError.message })
-  }
-
-  if (
-    parsedError.code === 'INVALID_NAME'
-    || parsedError.code === 'RESERVED_NAME'
-  ) {
-    return setStatus(400, { message: parsedError.message })
-  }
-
-  return setStatus(500, {
-    message: parsedError.message || 'Internal storage error',
-  })
-}
 
 app
   .use(notesDTO)
@@ -128,7 +70,7 @@ app
   )
   .post(
     '/',
-    ({ body, status }) => {
+    ({ body }) => {
       const storage = useNotesStorage()
       try {
         const { id } = storage.notes.createNote(body)
@@ -136,7 +78,7 @@ app
         return { id }
       }
       catch (error) {
-        return mapStorageError(status, error)
+        return mapStorageError(error)
       }
     },
     {
@@ -168,7 +110,7 @@ app
         return { message: 'Note updated' }
       }
       catch (error) {
-        return mapStorageError(status, error)
+        return mapStorageError(error)
       }
     },
     {
@@ -195,7 +137,7 @@ app
         return { message: 'Note content updated' }
       }
       catch (error) {
-        return mapStorageError(status, error)
+        return mapStorageError(error)
       }
     },
     {
@@ -226,7 +168,7 @@ app
         return { message: 'Note properties updated' }
       }
       catch (error) {
-        return mapStorageError(status, error)
+        return mapStorageError(error)
       }
     },
     {
@@ -240,20 +182,25 @@ app
     '/:id/tags/:tagId',
     ({ params, status }) => {
       const storage = useNotesStorage()
-      const { noteFound, tagFound } = storage.notes.addTagToNote(
-        Number(params.id),
-        Number(params.tagId),
-      )
+      try {
+        const { noteFound, tagFound } = storage.notes.addTagToNote(
+          Number(params.id),
+          Number(params.tagId),
+        )
 
-      if (!noteFound) {
-        return status(404, { message: 'Note not found' })
+        if (!noteFound) {
+          return status(404, { message: 'Note not found' })
+        }
+
+        if (!tagFound) {
+          return status(404, { message: 'Tag not found' })
+        }
+
+        return { message: 'Tag added to note' }
       }
-
-      if (!tagFound) {
-        return status(404, { message: 'Tag not found' })
+      catch (error) {
+        return mapStorageError(error)
       }
-
-      return { message: 'Tag added to note' }
     },
     {
       detail: {
@@ -265,27 +212,32 @@ app
     '/:id/tags/:tagId',
     ({ params, status }) => {
       const storage = useNotesStorage()
-      const { noteFound, tagFound, relationFound }
-        = storage.notes.deleteTagFromNote(
-          Number(params.id),
-          Number(params.tagId),
-        )
+      try {
+        const { noteFound, tagFound, relationFound }
+          = storage.notes.deleteTagFromNote(
+            Number(params.id),
+            Number(params.tagId),
+          )
 
-      if (!noteFound) {
-        return status(404, { message: 'Note not found' })
+        if (!noteFound) {
+          return status(404, { message: 'Note not found' })
+        }
+
+        if (!tagFound) {
+          return status(404, { message: 'Tag not found' })
+        }
+
+        if (!relationFound) {
+          return status(404, {
+            message: 'Tag is not associated with this note',
+          })
+        }
+
+        return { message: 'Tag removed from note' }
       }
-
-      if (!tagFound) {
-        return status(404, { message: 'Tag not found' })
+      catch (error) {
+        return mapStorageError(error)
       }
-
-      if (!relationFound) {
-        return status(404, {
-          message: 'Tag is not associated with this note',
-        })
-      }
-
-      return { message: 'Tag removed from note' }
     },
     {
       detail: {
@@ -297,13 +249,18 @@ app
     '/:id',
     ({ params, status }) => {
       const storage = useNotesStorage()
-      const { deleted } = storage.notes.deleteNote(Number(params.id))
+      try {
+        const { deleted } = storage.notes.deleteNote(Number(params.id))
 
-      if (!deleted) {
-        return status(404, { message: 'Note not found' })
+        if (!deleted) {
+          return status(404, { message: 'Note not found' })
+        }
+
+        return { message: 'Note deleted' }
       }
-
-      return { message: 'Note deleted' }
+      catch (error) {
+        return mapStorageError(error)
+      }
     },
     {
       detail: {
@@ -315,14 +272,19 @@ app
     '/trash',
     ({ status }) => {
       const storage = useNotesStorage()
-      const { deletedCount } = storage.notes.emptyTrash()
+      try {
+        const { deletedCount } = storage.notes.emptyTrash()
 
-      if (!deletedCount) {
-        return status(404, { message: 'No notes in trash' })
+        if (!deletedCount) {
+          return status(404, { message: 'No notes in trash' })
+        }
+
+        return {
+          message: `Successfully emptied trash: ${deletedCount} note(s) deleted`,
+        }
       }
-
-      return {
-        message: `Successfully emptied trash: ${deletedCount} note(s) deleted`,
+      catch (error) {
+        return mapStorageError(error)
       }
     },
     {
@@ -334,8 +296,13 @@ app
   .post(
     '/tasks/cleanup',
     () => {
-      const count = runTasksCleanupNow()
-      return { count }
+      try {
+        const count = runTasksCleanupNow()
+        return { count }
+      }
+      catch (error) {
+        return mapStorageError(error)
+      }
     },
     {
       response: 'notesTasksCleanupResponse',

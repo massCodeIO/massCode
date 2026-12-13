@@ -1081,4 +1081,30 @@ describe('code snippets storage validations', () => {
     expect(storage.getSnippetById(first.id)?.contents).toHaveLength(1)
     expect(storage.getSnippetById(second.id)?.contents).toHaveLength(0)
   })
+
+  it('throws CLOUD_FILE_NOT_DOWNLOADED before content lookup for pending placeholder without meta', () => {
+    const storage = createSnippetsStorage()
+    const { id } = storage.createSnippet({ name: 'Placeholder' })
+    const content = storage.createSnippetContent(id, {
+      label: 'Fragment 1',
+      language: 'plain_text',
+      value: 'hello',
+    })
+
+    const paths = getPaths(tempVaultPath)
+    const cache = getRuntimeCache(paths)
+    const snippet = cache.snippets.find(item => item.id === id)!
+    snippet.contents = []
+    snippet.pendingCloudDownload = true
+
+    expect(() =>
+      storage.updateSnippetContent(id, content.id, { value: 'updated' }),
+    ).toThrow('CLOUD_FILE_NOT_DOWNLOADED')
+    expect(() => storage.deleteSnippetContent(id, content.id)).toThrow(
+      'CLOUD_FILE_NOT_DOWNLOADED',
+    )
+    expect(() => storage.reorderSnippetContents(id, [content.id])).toThrow(
+      'CLOUD_FILE_NOT_DOWNLOADED',
+    )
+  })
 })

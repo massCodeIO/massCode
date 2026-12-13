@@ -11,64 +11,9 @@ import {
 } from '../dto/common/response'
 import { httpRequestsDTO } from '../dto/http-requests'
 import { toHttpRequestListItem } from '../listItems'
+import { mapStorageError } from '../storageError'
 
 const app = new Elysia({ prefix: '/http-requests' })
-
-function parseStorageError(
-  error: unknown,
-): { code: string, message: string } | null {
-  if (!(error instanceof Error)) {
-    return null
-  }
-
-  const separatorIndex = error.message.indexOf(':')
-  if (separatorIndex <= 0) {
-    return null
-  }
-
-  return {
-    code: error.message.slice(0, separatorIndex),
-    message: error.message.slice(separatorIndex + 1).trim(),
-  }
-}
-
-function mapStorageError(status: unknown, error: unknown): never {
-  const setStatus = status as (
-    code: number,
-    payload: { message: string },
-  ) => never
-  const parsedError = parseStorageError(error)
-
-  if (!parsedError) {
-    return setStatus(500, { message: 'Internal storage error' })
-  }
-
-  if (parsedError.code === 'NAME_CONFLICT' || parsedError.code === 'CONFLICT') {
-    return setStatus(409, { message: parsedError.message })
-  }
-
-  if (
-    parsedError.code === 'VAULT_HYDRATING'
-    || parsedError.code === 'CLOUD_FILE_NOT_DOWNLOADED'
-  ) {
-    return setStatus(503, { message: parsedError.message })
-  }
-
-  if (parsedError.code === 'FOLDER_NOT_FOUND') {
-    return setStatus(404, { message: parsedError.message })
-  }
-
-  if (
-    parsedError.code === 'INVALID_NAME'
-    || parsedError.code === 'RESERVED_NAME'
-  ) {
-    return setStatus(400, { message: parsedError.message })
-  }
-
-  return setStatus(500, {
-    message: parsedError.message || 'Internal storage error',
-  })
-}
 
 app
   .use(httpRequestsDTO)
@@ -112,7 +57,7 @@ app
   )
   .post(
     '/',
-    ({ body, status }) => {
+    ({ body }) => {
       const storage = useHttpStorage()
       try {
         const { id } = storage.requests.createRequest(body)
@@ -120,7 +65,7 @@ app
         return { id }
       }
       catch (error) {
-        return mapStorageError(status, error)
+        return mapStorageError(error)
       }
     },
     {
@@ -186,7 +131,7 @@ app
         }
       }
       catch (error) {
-        return mapStorageError(status, error)
+        return mapStorageError(error)
       }
     },
     {
@@ -208,14 +153,19 @@ app
     '/trash',
     ({ status }) => {
       const storage = useHttpStorage()
-      const { deletedCount } = storage.requests.emptyTrash()
+      try {
+        const { deletedCount } = storage.requests.emptyTrash()
 
-      if (!deletedCount) {
-        return status(404, { message: 'No HTTP requests in trash' })
+        if (!deletedCount) {
+          return status(404, { message: 'No HTTP requests in trash' })
+        }
+
+        return {
+          message: `Successfully emptied trash: ${deletedCount} request(s) deleted`,
+        }
       }
-
-      return {
-        message: `Successfully emptied trash: ${deletedCount} request(s) deleted`,
+      catch (error) {
+        return mapStorageError(error)
       }
     },
     {
@@ -228,13 +178,18 @@ app
     '/:id',
     ({ params, status }) => {
       const storage = useHttpStorage()
-      const { deleted } = storage.requests.deleteRequest(Number(params.id))
+      try {
+        const { deleted } = storage.requests.deleteRequest(Number(params.id))
 
-      if (!deleted) {
-        return status(404, { message: 'Request not found' })
+        if (!deleted) {
+          return status(404, { message: 'Request not found' })
+        }
+
+        return { message: 'Request deleted' }
       }
-
-      return { message: 'Request deleted' }
+      catch (error) {
+        return mapStorageError(error)
+      }
     },
     {
       detail: {

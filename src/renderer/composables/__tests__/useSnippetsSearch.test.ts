@@ -56,6 +56,8 @@ async function setup(options: SetupOptions = {}) {
   }))
   const postSnippetsByIdContents = vi.fn()
   const patchSnippetsByIdContentsOrder = vi.fn(async () => ({}))
+  const patchSnippetsById = vi.fn(async () => ({}))
+  const patchSnippetsByIdContentsByContentId = vi.fn(async () => ({}))
 
   // useContentSort читает store.app при импорте модуля: мокается целиком,
   // чтобы не тянуть electron store в тест.
@@ -103,8 +105,8 @@ async function setup(options: SetupOptions = {}) {
         // отсутствие метода давало «зелёные» тесты с TypeError в stderr.
         getSnippetsById,
         patchSnippetsByIdContentsOrder,
-        patchSnippetsById: vi.fn(),
-        patchSnippetsByIdContentsByContentId: vi.fn(),
+        patchSnippetsById,
+        patchSnippetsByIdContentsByContentId,
         postSnippets: vi.fn(),
         postSnippetsByIdContents,
         postSnippetsByIdTagsByTagId: vi.fn(),
@@ -146,6 +148,8 @@ async function setup(options: SetupOptions = {}) {
     getSnippetsById,
     postSnippetsByIdContents,
     patchSnippetsByIdContentsOrder,
+    patchSnippetsById,
+    patchSnippetsByIdContentsByContentId,
     stateSnapshots,
     snippets,
     state,
@@ -492,6 +496,211 @@ it('keeps the mounted Code record when typing invalidates a guarded refresh duri
   })
   expect(await refreshing).toBe(false)
   expect(snippets.selectedSnippet.value).toEqual(before)
+})
+
+describe('per-snippet save revision vs GET race', () => {
+  it('reloads concurrent GET started before updateSnippetContent instead of reverting content', async () => {
+    const {
+      snippets,
+      getSnippetsById,
+      patchSnippetsByIdContentsByContentId,
+    } = await setup({ snippetId: 1 })
+    await snippets.refreshSelectedSnippet()
+    const initialRecord = snippets.displayedSnippetRecord.value!
+
+    let finishPatch!: () => void
+    let finishStaleGet!: (
+      value: Awaited<ReturnType<typeof getSnippetsById>>,
+    ) => void
+    patchSnippetsByIdContentsByContentId.mockImplementationOnce(
+      () => new Promise<void>(resolve => (finishPatch = resolve)),
+    )
+    getSnippetsById.mockImplementationOnce(
+      () => new Promise(resolve => (finishStaleGet = resolve)),
+    )
+    getSnippetsById.mockResolvedValueOnce({
+      data: {
+        ...initialRecord,
+        contents: [
+          {
+            ...initialRecord.contents[0]!,
+            value: 'Saved content',
+          },
+        ],
+      },
+    })
+
+    const refresh = snippets.refreshSelectedSnippet()
+    const save = snippets.updateSnippetContent(1, 10, {
+      value: 'Saved content',
+    })
+
+    finishPatch()
+    await save
+    expect(snippets.displayedSnippetContent.value?.value).toBe('Saved content')
+
+    finishStaleGet({
+      data: {
+        ...initialRecord,
+        contents: [
+          {
+            ...initialRecord.contents[0]!,
+            value: 'Stale content',
+          },
+        ],
+      },
+    })
+    await refresh
+
+    expect(getSnippetsById).toHaveBeenCalledTimes(3)
+    expect(snippets.displayedSnippetContent.value?.value).toBe('Saved content')
+    expect(snippets.selectedSnippetRecordStatus.value).toBe('ready')
+  })
+
+  it('reloads concurrent GET started before updateSnippet instead of reverting metadata', async () => {
+    const { snippets, getSnippetsById, patchSnippetsById } = await setup({
+      snippetId: 1,
+    })
+    await snippets.refreshSelectedSnippet()
+    const initialRecord = snippets.displayedSnippetRecord.value!
+
+    let finishPatch!: () => void
+    let finishStaleGet!: (
+      value: Awaited<ReturnType<typeof getSnippetsById>>,
+    ) => void
+    patchSnippetsById.mockImplementationOnce(
+      () => new Promise<void>(resolve => (finishPatch = resolve)),
+    )
+    getSnippetsById.mockImplementationOnce(
+      () => new Promise(resolve => (finishStaleGet = resolve)),
+    )
+    getSnippetsById.mockResolvedValueOnce({
+      data: {
+        ...initialRecord,
+        name: 'New snippet name',
+      },
+    })
+
+    const refresh = snippets.refreshSelectedSnippet()
+    const save = snippets.updateSnippet(1, { name: 'New snippet name' })
+
+    finishPatch()
+    await save
+    expect(snippets.displayedSnippet.value?.name).toBe('New snippet name')
+
+    finishStaleGet({
+      data: {
+        ...initialRecord,
+        name: 'Old snippet name',
+      },
+    })
+    await refresh
+
+    expect(getSnippetsById).toHaveBeenCalledTimes(3)
+    expect(snippets.displayedSnippet.value?.name).toBe('New snippet name')
+    expect(snippets.selectedSnippetRecordStatus.value).toBe('ready')
+  })
+
+  it('does not reload GET for snippet 1 when snippet 2 is saved', async () => {
+    const { snippets, getSnippetsById } = await setup({ snippetId: 1 })
+    await snippets.refreshSelectedSnippet()
+    const initialRecord = snippets.displayedSnippetRecord.value!
+
+    let finishGet!: (
+      value: Awaited<ReturnType<typeof getSnippetsById>>,
+    ) => void
+    getSnippetsById.mockImplementationOnce(
+      () => new Promise(resolve => (finishGet = resolve)),
+    )
+
+    const refresh = snippets.refreshSelectedSnippet()
+    await snippets.updateSnippetContent(2, 20, { value: 'Other snippet edit' })
+    await snippets.updateSnippet(2, { name: 'Other snippet' })
+
+    finishGet({
+      data: {
+        ...initialRecord,
+        name: 'Snippet 1 fresh',
+      },
+    })
+    await refresh
+
+    expect(getSnippetsById).toHaveBeenCalledTimes(2)
+    expect(snippets.displayedSnippet.value?.name).toBe('Snippet 1 fresh')
+  })
+
+  it('aborts guarded refresh without re-fetching when canApply becomes false after save', async () => {
+    const { snippets, getSnippetsById } = await setup({ snippetId: 1 })
+    await snippets.refreshSelectedSnippet()
+    const initialRecord = snippets.displayedSnippetRecord.value!
+
+    let accept = true
+    let finishGet!: (
+      value: Awaited<ReturnType<typeof getSnippetsById>>,
+    ) => void
+    getSnippetsById.mockImplementationOnce(
+      () => new Promise(resolve => (finishGet = resolve)),
+    )
+
+    const refresh = snippets.refreshSelectedSnippet(() => accept)
+    await snippets.updateSnippetContent(1, 10, { value: 'Saved edit' })
+    accept = false
+
+    finishGet({
+      data: {
+        ...initialRecord,
+        contents: [
+          {
+            ...initialRecord.contents[0]!,
+            value: 'Stale',
+          },
+        ],
+      },
+    })
+
+    expect(await refresh).toBe(false)
+    expect(getSnippetsById).toHaveBeenCalledTimes(2)
+    expect(snippets.displayedSnippetContent.value?.value).toBe('Saved edit')
+  })
+
+  it('does not bump save revision when PATCH fails', async () => {
+    const {
+      snippets,
+      getSnippetsById,
+      patchSnippetsByIdContentsByContentId,
+    } = await setup({ snippetId: 1 })
+    await snippets.refreshSelectedSnippet()
+    const initialRecord = snippets.displayedSnippetRecord.value!
+
+    let finishGet!: (
+      value: Awaited<ReturnType<typeof getSnippetsById>>,
+    ) => void
+    getSnippetsById.mockImplementationOnce(
+      () => new Promise(resolve => (finishGet = resolve)),
+    )
+    patchSnippetsByIdContentsByContentId.mockRejectedValueOnce(new Error('503'))
+
+    const refresh = snippets.refreshSelectedSnippet()
+    await expect(
+      snippets.updateSnippetContent(1, 10, { value: 'Failed edit' }),
+    ).rejects.toThrow('503')
+
+    finishGet({
+      data: {
+        ...initialRecord,
+        contents: [
+          {
+            ...initialRecord.contents[0]!,
+            value: 'Server state',
+          },
+        ],
+      },
+    })
+    await refresh
+
+    expect(getSnippetsById).toHaveBeenCalledTimes(2)
+    expect(snippets.displayedSnippetContent.value?.value).toBe('Server state')
+  })
 })
 
 describe('snippet fragment order', () => {

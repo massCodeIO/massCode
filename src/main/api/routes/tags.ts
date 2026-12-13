@@ -2,6 +2,7 @@ import type { TagsResponse } from '../dto/tags'
 import Elysia from 'elysia'
 import { useStorage } from '../../storage'
 import { tagsDTO } from '../dto/tags'
+import { mapStorageError } from '../storageError'
 
 const app = new Elysia({ prefix: '/tags' })
 
@@ -28,9 +29,14 @@ app
     '/',
     ({ body }) => {
       const storage = useStorage()
-      const { id } = storage.tags.createTag(body.name)
+      try {
+        const { id } = storage.tags.createTag(body.name)
 
-      return { id }
+        return { id }
+      }
+      catch (error) {
+        return mapStorageError(error)
+      }
     },
     {
       body: 'tagsAdd',
@@ -45,13 +51,18 @@ app
     '/:id',
     ({ params, status }) => {
       const storage = useStorage()
-      const { deleted } = storage.tags.deleteTag(Number(params.id))
+      try {
+        const { deleted } = storage.tags.deleteTag(Number(params.id))
 
-      if (!deleted) {
-        return status(404, { message: 'Tag not found' })
+        if (!deleted) {
+          return status(404, { message: 'Tag not found' })
+        }
+
+        return { message: 'Tag deleted' }
       }
-
-      return { message: 'Tag deleted' }
+      catch (error) {
+        return mapStorageError(error)
+      }
     },
     {
       detail: {

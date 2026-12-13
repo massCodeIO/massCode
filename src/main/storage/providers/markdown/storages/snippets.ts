@@ -371,6 +371,16 @@ export function createSnippetsStorage(): SnippetsStorage {
       if (!snippet) {
         throwStorageError('SNIPPET_NOT_FOUND', 'Snippet not found')
       }
+      // Проверка и дочитка тел до валидации ID: для placeholder-записи без meta
+      // (contents: []) проверка contentIds дала бы 400 вместо 503.
+      assertEntityFileWritable(
+        path.join(paths.vaultPath, snippet.filePath),
+        snippet,
+      )
+      // Lazy loading assigns bodies by position, so hydrate before changing order.
+      if (!ensureSnippetContentLoaded(paths, snippet)) {
+        throwCloudContentUnavailable()
+      }
       const contentsById = new Map(
         snippet.contents.map(content => [content.id, content]),
       )
@@ -385,15 +395,6 @@ export function createSnippetsStorage(): SnippetsStorage {
           'INVALID_CONTENT_ORDER',
           'Expected all snippet content IDs exactly once',
         )
-      }
-
-      assertEntityFileWritable(
-        path.join(paths.vaultPath, snippet.filePath),
-        snippet,
-      )
-      // Lazy loading assigns bodies by position, so hydrate before changing order.
-      if (!ensureSnippetContentLoaded(paths, snippet)) {
-        throwCloudContentUnavailable()
       }
       const reordered = {
         ...snippet,
@@ -430,6 +431,16 @@ export function createSnippetsStorage(): SnippetsStorage {
         }
       }
 
+      // Проверка и дочитка тел до поиска contentId и мутации: для placeholder-записи
+      // без meta (contents: []) проверка contentIndex дала бы 404 вместо 503.
+      assertEntityFileWritable(
+        path.join(paths.vaultPath, snippet.filePath),
+        snippet,
+      )
+      if (!ensureSnippetContentLoaded(paths, snippet)) {
+        throwCloudContentUnavailable()
+      }
+
       const contentIndex = findContentIndexById(snippet, contentId)
       if (contentIndex === -1) {
         return {
@@ -437,16 +448,6 @@ export function createSnippetsStorage(): SnippetsStorage {
           notFound: true,
           parentNotFound: false,
         }
-      }
-
-      // Проверка и дочитка тел до мутации: иначе патч частично применился
-      // бы в памяти, а запись на диск отклонилась.
-      assertEntityFileWritable(
-        path.join(paths.vaultPath, snippet.filePath),
-        snippet,
-      )
-      if (!ensureSnippetContentLoaded(paths, snippet)) {
-        throwCloudContentUnavailable()
       }
 
       const snapshot = {
@@ -592,20 +593,20 @@ export function createSnippetsStorage(): SnippetsStorage {
         return { deleted: false }
       }
 
-      const contentIndex = findContentIndexById(snippet, contentId)
-      if (contentIndex === -1) {
-        return { deleted: false }
-      }
-
-      // Проверка и дочитка тел ДО удаления: доливка null-value в guard'e
-      // записи идёт по позициям против ещё полного файла, и после splice
-      // каждый следующий фрагмент получил бы тело соседа.
+      // Проверка и дочитка тел ДО поиска contentId и удаления: для placeholder-записи
+      // без meta (contents: []) проверка contentIndex дала бы false вместо 503,
+      // а доливка null-value идёт по позициям против ещё полного файла.
       assertEntityFileWritable(
         path.join(paths.vaultPath, snippet.filePath),
         snippet,
       )
       if (!ensureSnippetContentLoaded(paths, snippet)) {
         throwCloudContentUnavailable()
+      }
+
+      const contentIndex = findContentIndexById(snippet, contentId)
+      if (contentIndex === -1) {
+        return { deleted: false }
       }
 
       const snapshot = {

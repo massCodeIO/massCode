@@ -313,4 +313,31 @@ describe('local API security policy', () => {
     })
     expect(response.headers.get('access-control-allow-origin')).toBe('*')
   })
+
+  it('preserves capture CORS headers when mapStorageError returns 503', async () => {
+    context.snippets.createSnippet.mockImplementationOnce(() => {
+      throw Object.assign(
+        new Error('EBUSY: resource busy, open /private/vault/a.md'),
+        { code: 'EBUSY' },
+      )
+    })
+
+    const app = createApiApp({ port, sessionToken, version: 'test' })
+    const response = await app.handle(
+      request('/captures/', {
+        body: JSON.stringify({ target: 'code', text: 'console.log(1)' }),
+        headers: {
+          'authorization': 'Bearer integration-token',
+          'content-type': 'application/json',
+        },
+        method: 'POST',
+      }),
+    )
+
+    expect(response.status).toBe(503)
+    expect(await response.json()).toEqual({
+      message: 'Storage is temporarily busy',
+    })
+    expect(response.headers.get('access-control-allow-origin')).toBe('*')
+  })
 })

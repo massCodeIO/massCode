@@ -2,6 +2,7 @@ import type { NoteTagsResponse } from '../dto/note-tags'
 import Elysia from 'elysia'
 import { useNotesStorage } from '../../storage'
 import { noteTagsDTO } from '../dto/note-tags'
+import { mapStorageError } from '../storageError'
 
 const app = new Elysia({ prefix: '/note-tags' })
 
@@ -26,9 +27,14 @@ app
     '/',
     ({ body }) => {
       const storage = useNotesStorage()
-      const { id } = storage.tags.createTag(body.name)
+      try {
+        const { id } = storage.tags.createTag(body.name)
 
-      return { id }
+        return { id }
+      }
+      catch (error) {
+        return mapStorageError(error)
+      }
     },
     {
       body: 'noteTagsAdd',
@@ -42,13 +48,18 @@ app
     '/:id',
     ({ params, body, status }) => {
       const storage = useNotesStorage()
-      const { notFound } = storage.tags.updateTag(Number(params.id), body.name)
+      try {
+        const { notFound } = storage.tags.updateTag(Number(params.id), body.name)
 
-      if (notFound) {
-        return status(404, { message: 'Tag not found' })
+        if (notFound) {
+          return status(404, { message: 'Tag not found' })
+        }
+
+        return { message: 'Tag updated' }
       }
-
-      return { message: 'Tag updated' }
+      catch (error) {
+        return mapStorageError(error)
+      }
     },
     {
       body: 'noteTagsUpdate',
@@ -61,13 +72,18 @@ app
     '/:id',
     ({ params, status }) => {
       const storage = useNotesStorage()
-      const { deleted } = storage.tags.deleteTag(Number(params.id))
+      try {
+        const { deleted } = storage.tags.deleteTag(Number(params.id))
 
-      if (!deleted) {
-        return status(404, { message: 'Tag not found' })
+        if (!deleted) {
+          return status(404, { message: 'Tag not found' })
+        }
+
+        return { message: 'Tag deleted' }
       }
-
-      return { message: 'Tag deleted' }
+      catch (error) {
+        return mapStorageError(error)
+      }
     },
     {
       detail: {

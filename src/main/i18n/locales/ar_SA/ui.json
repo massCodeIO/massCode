@@ -1310,6 +1310,7 @@
     "next": "التالي"
   },
   "action": {
+    "copied": "تم النسخ",
     "rowActions": "إجراءات الصف",
     "close": "إغلاق",
     "clearSearch": "مسح البحث",
@@ -2101,6 +2102,40 @@
         "wordsReady": "البحث بالكلمات يعمل بالفعل",
         "openSettings": "انقر لفتح الإعدادات"
       }
+    }
+  },
+  "globalPicker": {
+    "searchPlaceholder": "ابحث في المقتطفات والموجّهات…",
+    "allFolders": "كل المجلدات",
+    "empty": "لم يتم العثور على مقتطفات",
+    "untitled": "بلا عنوان",
+    "fragmentsCount_zero": "{{count}} جزء",
+    "fragmentsCount_one": "{{count}} جزء",
+    "fragmentsCount_two": "{{count}} جزءان",
+    "fragmentsCount_few": "{{count}} أجزاء",
+    "fragmentsCount_many": "{{count}} جزءًا",
+    "fragmentsCount_other": "{{count}} جزء",
+    "fragmentFallback": "الجزء {{index}}",
+    "noSelection": "اختر مقتطفًا لمعاينته",
+    "emptyFragment": "جزء فارغ",
+    "copiedFeedback": "تم النسخ!",
+    "previewTruncated": "تم اقتطاع المعاينة، وسيُنسخ المحتوى كاملًا.",
+    "linesCount_zero": "{{count}} سطر",
+    "linesCount_one": "{{count}} سطر",
+    "linesCount_two": "{{count}} سطران",
+    "linesCount_few": "{{count}} أسطر",
+    "linesCount_many": "{{count}} سطرًا",
+    "linesCount_other": "{{count}} سطر",
+    "groups": {
+      "recent": "الأكثر استخدامًا",
+      "all": "كل المقتطفات"
+    },
+    "hints": {
+      "copy": "نسخ",
+      "paste": "لصق",
+      "switchTab": "الجزء",
+      "openInApp": "فتح",
+      "close": "إغلاق"
     }
   }
 }

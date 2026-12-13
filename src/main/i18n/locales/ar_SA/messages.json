@@ -142,5 +142,8 @@
     "restart": "إعادة التشغيل",
     "whatsNewToast": "اطلع على الجديد في massCode v{{version}}",
     "releaseNotes": "ملاحظات الإصدار"
+  },
+  "globalPicker": {
+    "copiedFallback": "تم النسخ إلى الحافظة، الصقه باستخدام ⌘V أو Ctrl+V."
   }
 }

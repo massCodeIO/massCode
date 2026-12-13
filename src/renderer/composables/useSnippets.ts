@@ -68,7 +68,16 @@ const pendingContentReorders = reactive(new Set<number>())
 const selectedSnippetRecordStatus = ref<SelectedSnippetRecordStatus>('idle')
 let selectedSnippetRequestToken = 0
 let contentOrderRevision = 0
+const snippetSaveRevisions = new Map<number, number>()
 let snippetsRequestToken = 0
+
+function getSnippetSaveRevision(snippetId: number): number {
+  return snippetSaveRevisions.get(snippetId) ?? 0
+}
+
+function bumpSnippetSaveRevision(snippetId: number): void {
+  snippetSaveRevisions.set(snippetId, getSnippetSaveRevision(snippetId) + 1)
+}
 
 const searchQuery = ref('')
 const isSearch = ref(false)
@@ -166,6 +175,8 @@ async function refreshSelectedSnippet(
   const snippetId = state.snippetId
   const requestToken = ++selectedSnippetRequestToken
   const requestOrderRevision = contentOrderRevision
+  const requestSaveRevision
+    = snippetId !== undefined ? getSnippetSaveRevision(snippetId) : 0
 
   if (snippetId === undefined) {
     selectedSnippetRecord.value = undefined
@@ -197,8 +208,11 @@ async function refreshSelectedSnippet(
         finishBenchmark('superseded')
         return false
       }
-      // A GET started before a successful reorder may still contain the old order.
-      if (requestOrderRevision !== contentOrderRevision) {
+      // A GET started before a successful reorder or save may still contain stale data.
+      if (
+        requestOrderRevision !== contentOrderRevision
+        || requestSaveRevision !== getSnippetSaveRevision(snippetId)
+      ) {
         finishBenchmark('superseded')
         return refreshSelectedSnippet(canApply)
       }
@@ -489,6 +503,7 @@ async function createSnippetContent(snippetId: number) {
       value: '',
       language: folder?.defaultLanguage || 'plain_text',
     })
+    bumpSnippetSaveRevision(snippetId)
 
     // Состав списка не меняется — достаточно обновить выбранную запись.
     await refreshSelectedSnippet()
@@ -577,6 +592,7 @@ function patchSnippetInCollections(snippetId: number, data: SnippetsUpdate) {
 async function updateSnippet(snippetId: number, data: SnippetsUpdate) {
   markPersistedStorageMutation()
   await api.snippets.patchSnippetsById(String(snippetId), data)
+  bumpSnippetSaveRevision(snippetId)
 
   if (isSnippetListMembershipAffecting(data)) {
     await getSnippets(queryByLibraryOrFolderOrSearch.value)
@@ -600,10 +616,12 @@ async function updateSnippets(snippetIds: number[], data: SnippetsUpdate[]) {
       api.snippets.patchSnippetsById(String(snippetId), data[index]),
     ),
   )
-  results.forEach((result) => {
-    if (result.status === 'rejected') {
-      console.error(result.reason)
+  results.forEach((result, index) => {
+    if (result.status === 'fulfilled') {
+      bumpSnippetSaveRevision(snippetIds[index])
+      return
     }
+    console.error(result.reason)
   })
   await getSnippets(queryByLibraryOrFolderOrSearch.value)
   await refreshSelectedSnippet()
@@ -720,6 +738,7 @@ async function updateSnippetContent(
     String(contentId),
     data,
   )
+  bumpSnippetSaveRevision(snippetId)
 
   // Тел фрагментов в списке нет — обновляется только выбранная запись,
   // без перезагрузки списка на каждое сохранение при наборе текста.
@@ -850,6 +869,7 @@ async function deleteSnippetContent(snippetId: number, contentId: number) {
       String(snippetId),
       String(contentId),
     )
+    bumpSnippetSaveRevision(snippetId)
 
     // Состав списка не меняется — достаточно обновить выбранную запись.
     await refreshSelectedSnippet()
@@ -865,6 +885,7 @@ async function addTagToSnippet(tagId: number, snippetId: number) {
       String(snippetId),
       String(tagId),
     )
+    bumpSnippetSaveRevision(snippetId)
     await getSnippets(queryByLibraryOrFolderOrSearch.value)
     await refreshSelectedSnippet()
   }
@@ -879,6 +900,7 @@ async function deleteTagFromSnippet(tagId: number, snippetId: number) {
       String(snippetId),
       String(tagId),
     )
+    bumpSnippetSaveRevision(snippetId)
     await getSnippets(queryByLibraryOrFolderOrSearch.value)
     await refreshSelectedSnippet()
   }

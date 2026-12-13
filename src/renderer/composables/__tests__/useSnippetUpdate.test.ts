@@ -258,6 +258,61 @@ describe('snippet metadata debounce', () => {
     })
     expect(context.updateSnippet).toHaveBeenCalledWith(2, { name: 'B' })
   })
+
+  it('marks updates busy while metadata is debounced or in flight', async () => {
+    const context = await setup()
+    let finish!: () => void
+    context.updateSnippet.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve
+        }),
+    )
+
+    expect(context.hasBusyContentUpdates()).toBe(false)
+    context.addToUpdateQueue(1, { name: 'Renamed' })
+    expect(context.hasBusyContentUpdates()).toBe(true)
+
+    await vi.advanceTimersByTimeAsync(500)
+    expect(context.updateSnippet).toHaveBeenCalledTimes(1)
+    expect(context.hasBusyContentUpdates()).toBe(true)
+
+    finish()
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(context.hasBusyContentUpdates()).toBe(false)
+  })
+
+  it('merges queued metadata edits on transient failure and stays busy until retry succeeds', async () => {
+    const context = await setup()
+    context.isRetriableSaveError.mockReturnValueOnce(true)
+    vi.spyOn(console, 'error').mockImplementationOnce(() => {})
+    let fail!: (error: Error) => void
+    context.updateSnippet
+      .mockImplementationOnce(
+        () => new Promise<void>((_resolve, reject) => (fail = reject)),
+      )
+      .mockResolvedValueOnce(undefined)
+
+    context.addToUpdateQueue(1, { name: 'Renamed' })
+    await vi.advanceTimersByTimeAsync(500)
+
+    context.addToUpdateQueue(1, { description: 'Follow-up' })
+    expect(context.updateSnippet).toHaveBeenCalledTimes(1)
+    expect(context.hasBusyContentUpdates()).toBe(true)
+
+    fail(new Error('TEMPORARY_FAILURE'))
+    await vi.advanceTimersByTimeAsync(1999)
+    expect(context.updateSnippet).toHaveBeenCalledTimes(1)
+    expect(context.hasBusyContentUpdates()).toBe(true)
+
+    await vi.advanceTimersByTimeAsync(1)
+    expect(context.updateSnippet).toHaveBeenNthCalledWith(2, 1, {
+      name: 'Renamed',
+      description: 'Follow-up',
+    })
+    expect(context.hasBusyContentUpdates()).toBe(false)
+  })
 })
 
 describe('flushPendingUpdates', () => {

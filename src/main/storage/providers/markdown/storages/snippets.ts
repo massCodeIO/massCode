@@ -371,6 +371,16 @@ export function createSnippetsStorage(): SnippetsStorage {
       if (!snippet) {
         throwStorageError('SNIPPET_NOT_FOUND', 'Snippet not found')
       }
+      // Проверка и дочитка тел до валидации ID: для placeholder-записи без meta
+      // (contents: []) проверка contentIds дала бы 400 вместо 503.
+      assertEntityFileWritable(
+        path.join(paths.vaultPath, snippet.filePath),
+        snippet,
+      )
+      // Lazy loading assigns bodies by position, so hydrate before changing order.
+      if (!ensureSnippetContentLoaded(paths, snippet)) {
+        throwCloudContentUnavailable()
+      }
       const contentsById = new Map(
         snippet.contents.map(content => [content.id, content]),
       )
@@ -385,15 +395,6 @@ export function createSnippetsStorage(): SnippetsStorage {
           'INVALID_CONTENT_ORDER',
           'Expected all snippet content IDs exactly once',
         )
-      }
-
-      assertEntityFileWritable(
-        path.join(paths.vaultPath, snippet.filePath),
-        snippet,
-      )
-      // Lazy loading assigns bodies by position, so hydrate before changing order.
-      if (!ensureSnippetContentLoaded(paths, snippet)) {
-        throwCloudContentUnavailable()
       }
       const reordered = {
         ...snippet,

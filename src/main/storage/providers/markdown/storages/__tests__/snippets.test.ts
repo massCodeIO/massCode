@@ -1103,5 +1103,8 @@ describe('code snippets storage validations', () => {
     expect(() => storage.deleteSnippetContent(id, content.id)).toThrow(
       'CLOUD_FILE_NOT_DOWNLOADED',
     )
+    expect(() => storage.reorderSnippetContents(id, [content.id])).toThrow(
+      'CLOUD_FILE_NOT_DOWNLOADED',
+    )
   })
 })

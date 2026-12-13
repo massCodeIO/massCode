@@ -319,7 +319,10 @@ function isContentUpdateBusy(snippetId: number, contentId: number) {
 
 function hasBusyContentUpdates() {
   return (
-    updateContentQueue.value.size > 0 || inFlightContentPatches.value.size > 0
+    updateContentQueue.value.size > 0
+    || inFlightContentPatches.value.size > 0
+    || updateQueue.value.size > 0
+    || inFlightMetadataUpdates.size > 0
   )
 }
 

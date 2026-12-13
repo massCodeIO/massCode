@@ -353,6 +353,21 @@ describe('mCP protocol and tools', () => {
       retryable: true,
     })
     expect(JSON.stringify(unavailable)).not.toContain('/private')
+    context.notes.createNote.mockImplementation(() => {
+      throw Object.assign(
+        new Error('EBUSY: resource busy, open /private/path'),
+        { code: 'EBUSY' },
+      )
+    })
+    const busy = await call('create_note', {
+      name: 'Note',
+      content: '',
+    })
+    expect(busy.data).toMatchObject({
+      code: 'STORAGE_BUSY',
+      retryable: true,
+    })
+    expect(JSON.stringify(busy)).not.toContain('/private')
   })
 
   it('explains invalid names with a machine-readable reason', async () => {

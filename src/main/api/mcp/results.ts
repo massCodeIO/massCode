@@ -1,6 +1,7 @@
 import type { CallToolResult } from '@modelcontextprotocol/server'
 import { Buffer } from 'node:buffer'
 import { BrowserWindow } from 'electron'
+import { isBusyStorageError } from '../storageError'
 
 export const CONTENT_LIMIT = 256 * 1024
 export const RESULT_LIMIT = 2 * 1024 * 1024
@@ -33,6 +34,14 @@ export function result(
 }
 
 export function storageFailure(error: unknown): CallToolResult {
+  if (isBusyStorageError(error)) {
+    return failure(
+      'STORAGE_BUSY',
+      'Storage is temporarily busy. Retry in a moment.',
+      true,
+    )
+  }
+
   const code = error instanceof Error ? error.message.split(':')[0] : ''
   switch (code) {
     case 'CONTENT_TOO_LARGE':

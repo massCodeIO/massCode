@@ -282,16 +282,17 @@ describe('storage error mapping across mutating routes', () => {
       const app = new Elysia().use(routeApp)
       const mockFn = getMock()
 
-      for (const error of [
-        createBusyError(),
-        createCloudPendingError(),
-        createHydratingError(),
-      ]) {
+      for (const [error, expectedMessage] of [
+        [createBusyError(), 'Storage is temporarily busy'],
+        [createCloudPendingError(), 'pending download'],
+        [createHydratingError(), 'hydrating'],
+      ] as const) {
         mockFn.mockImplementationOnce(() => {
           throw error
         })
         const response = await send(app, path, method, body)
         expect(response.status).toBe(503)
+        expect(await response.json()).toEqual({ message: expectedMessage })
       }
     },
   )

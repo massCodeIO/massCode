@@ -17,26 +17,26 @@ describe('mapStorageError', () => {
     })
 
     expect(await callMapStorageError(error)).toEqual({
-      body: { message: 'resource busy or locked' },
+      body: { message: 'Storage is temporarily busy' },
       status: 503,
     })
   })
 
-  it('maps ErrnoException with EBUSY code and prefix to 503', async () => {
+  it('maps ErrnoException with EBUSY code and prefix to 503 without leaking paths', async () => {
     const error = Object.assign(
       new Error('EBUSY: resource busy or locked, open /tmp/a.md'),
       { code: 'EBUSY' },
     )
 
     expect(await callMapStorageError(error)).toEqual({
-      body: { message: 'resource busy or locked, open /tmp/a.md' },
+      body: { message: 'Storage is temporarily busy' },
       status: 503,
     })
   })
 
   it('maps EBUSY error message without errno property to 503', async () => {
     expect(await callMapStorageError(new Error('EBUSY: file locked'))).toEqual({
-      body: { message: 'file locked' },
+      body: { message: 'Storage is temporarily busy' },
       status: 503,
     })
   })
@@ -46,10 +46,34 @@ describe('mapStorageError', () => {
 
     expect(await callMapStorageError(new PartialCreateError(1, cause))).toEqual(
       {
-        body: { message: 'resource busy' },
+        body: { message: 'Storage is temporarily busy' },
         status: 503,
       },
     )
+  })
+
+  it('maps AggregateError containing EBUSY error to 503', async () => {
+    const error = new AggregateError(
+      [Object.assign(new Error('resource busy'), { code: 'EBUSY' })],
+      'multiple errors',
+    )
+
+    expect(await callMapStorageError(error)).toEqual({
+      body: { message: 'Storage is temporarily busy' },
+      status: 503,
+    })
+  })
+
+  it('handles cyclic error causes without hanging', async () => {
+    const first = new Error('outer failure') as Error & { cause?: unknown }
+    const second = new Error('inner failure') as Error & { cause?: unknown }
+    first.cause = second
+    second.cause = first
+
+    expect(await callMapStorageError(first)).toEqual({
+      body: { message: 'Internal storage error' },
+      status: 500,
+    })
   })
 
   it.each([

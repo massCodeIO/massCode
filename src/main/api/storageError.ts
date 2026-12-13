@@ -31,18 +31,33 @@ function parseStorageError(
   }
 }
 
-function hasBusyErrnoCode(error: unknown): boolean {
+/** Check whether an error or its wrapped causes represent a transient EBUSY error. */
+export function isBusyStorageError(error: unknown): boolean {
+  const stack: unknown[] = [error]
   const visited = new Set<unknown>()
-  let current: unknown = error
 
-  while (current instanceof Error && !visited.has(current)) {
+  while (stack.length > 0) {
+    const current = stack.pop()
+    if (!(current instanceof Error) || visited.has(current)) {
+      continue
+    }
+
     visited.add(current)
 
-    if ((current as NodeJS.ErrnoException).code === 'EBUSY') {
+    if (
+      (current as NodeJS.ErrnoException).code === 'EBUSY'
+      || parseStorageError(current)?.code === 'EBUSY'
+    ) {
       return true
     }
 
-    current = current.cause
+    if (current.cause !== undefined) {
+      stack.push(current.cause)
+    }
+
+    if (current instanceof AggregateError) {
+      stack.push(...current.errors)
+    }
   }
 
   return false
@@ -54,18 +69,11 @@ function createStorageErrorResponse(code: number, message: string): never {
 
 /** Map storage domain and transient filesystem errors to HTTP responses. */
 export function mapStorageError(error: unknown): never {
-  const parsedError = parseStorageError(error)
-
-  if (hasBusyErrnoCode(error) || parsedError?.code === 'EBUSY') {
-    const message
-      = (parsedError?.code === 'EBUSY'
-        ? parsedError.message
-        : error instanceof Error
-          ? error.message
-          : '') || 'Storage is temporarily busy'
-
-    return createStorageErrorResponse(503, message)
+  if (isBusyStorageError(error)) {
+    return createStorageErrorResponse(503, 'Storage is temporarily busy')
   }
+
+  const parsedError = parseStorageError(error)
 
   if (!parsedError) {
     return createStorageErrorResponse(500, 'Internal storage error')

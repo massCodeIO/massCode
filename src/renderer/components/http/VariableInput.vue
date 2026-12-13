@@ -7,6 +7,7 @@ import {
   keymap,
   placeholder as placeholderExt,
 } from '@codemirror/view'
+import { looksLikeCurlCommand } from '~/shared/httpCurl'
 import {
   refreshVariables,
   varInterpolationExtension,
@@ -17,6 +18,10 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+
+const emit = defineEmits<{
+  pasteCurl: [command: string]
+}>()
 
 const model = defineModel<string>({ default: '' })
 
@@ -99,6 +104,16 @@ function createState(doc: string): EditorState {
       placeholderExt(props.placeholder ?? ''),
       singleLineFilter,
       varInterpolationExtension({ getVariables }),
+      EditorView.domEventHandlers({
+        paste(event) {
+          const pasted = event.clipboardData?.getData('text/plain')
+          if (!pasted || !looksLikeCurlCommand(pasted))
+            return false
+          event.preventDefault()
+          emit('pasteCurl', pasted)
+          return true
+        },
+      }),
       EditorView.updateListener.of((update) => {
         if (!update.docChanged || isApplyingExternalValue)
           return

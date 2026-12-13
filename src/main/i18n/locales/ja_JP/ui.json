@@ -67,7 +67,6 @@
       "newHttpFolder": "新規 HTTP フォルダー",
       "newHttpFolderSubtitle": "現在の HTTP コレクションまたはフォルダー内にフォルダーを作成",
       "importHttpCollection": "HTTP コレクションをインポート",
-      "importHttpCollectionSubtitle": "OpenAPI、Postman、または Bruno のコレクションファイルをインポート",
       "openPreferences": "環境設定を開く",
       "openPreferencesSubtitle": "massCode の設定を変更",
       "enableSemanticSearch": "セマンティック検索をオンにする",
@@ -522,7 +521,6 @@
       },
       "import": {
         "title": "HTTP コレクションをインポート",
-        "description": "OpenAPI JSON/YAML、Postman Collection v2.1 JSON、Postman Environment JSON、Bruno OpenCollection YAML または ZIP ファイルをインポートします。",
         "formats": "インポートするファイルを選択",
         "postman": "Postman コレクション",
         "postmanHint": "コレクション JSON を 1つ選択し、必要に応じて環境 JSON も選択してください。",

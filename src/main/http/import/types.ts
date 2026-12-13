@@ -79,12 +79,26 @@ export interface HttpImportSelection {
   selectedEnvironmentIndexes?: number[]
 }
 
+export interface HttpImportPreviewSampleRequest {
+  method: HttpMethod
+  name: string
+  url: string
+}
+
+export type HttpImportInput =
+  | HttpImportFile[]
+  | {
+    files?: HttpImportFile[]
+    curl?: string
+  }
+
 export interface HttpImportPreview {
   collections: Array<{
     index: number
     name: string
     folders: number
     requests: number
+    sampleRequests?: HttpImportPreviewSampleRequest[]
     runtime: Array<{
       name: string
       assertions: number

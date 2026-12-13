@@ -46,7 +46,6 @@
       "newNotesFolderSubtitle": "노트에 폴더 만들기",
       "newHttpFolder": "새 HTTP 폴더",
       "importHttpCollection": "HTTP 컬렉션 가져오기",
-      "importHttpCollectionSubtitle": "OpenAPI, Postman 또는 Bruno 컬렉션 파일을 가져옵니다",
       "openPreferences": "환경설정 열기",
       "openPreferencesSubtitle": "massCode 설정 변경"
     },
@@ -243,7 +242,6 @@
       },
       "import": {
         "title": "HTTP 컬렉션 가져오기",
-        "description": "OpenAPI JSON/YAML, Postman Collection v2.1 JSON, Postman Environment JSON, Bruno OpenCollection YAML 또는 ZIP 파일을 가져옵니다.",
         "formats": "가져올 파일 선택",
         "postman": "Postman 컬렉션",
         "postmanHint": "컬렉션 JSON 1개와 선택적으로 환경 JSON을 선택하세요.",

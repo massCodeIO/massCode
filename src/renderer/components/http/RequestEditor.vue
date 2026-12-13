@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { Button } from '@/components/ui/shadcn/button'
 import * as Tabs from '@/components/ui/shadcn/tabs'
 import {
   useHttpExecute,
+  useHttpImportDialog,
   useHttpRequests,
   useNavigationHistory,
+  useSonner,
 } from '@/composables'
 import { useNativeHttpPanelBridge } from '@/composables/ai/nativeBridges'
 import { useHttpRuntime } from '@/composables/spaces/http/useHttpRuntime'
@@ -11,13 +14,19 @@ import { useHttpUi } from '@/composables/spaces/http/useHttpUi'
 import { useHttpWebSocket } from '@/composables/spaces/http/useHttpWebSocket'
 import { i18n } from '@/electron'
 import { navigateBack, navigateForward } from '@/ipc/listeners/deepLinks'
+import { api } from '@/services/api'
 import {
   ChevronLeft,
   ChevronRight,
   LoaderCircle,
   Send,
   Square,
+  Terminal,
 } from 'lucide-vue-next'
+import {
+  applyParsedCurlToDraft,
+  extractHttpImportErrorMessage,
+} from './curlImport'
 
 const { currentDraft, currentRequest } = useHttpRequests()
 const { executeCurrentRequest, isExecuting, cancelRequest } = useHttpExecute()
@@ -33,6 +42,9 @@ const {
 } = useHttpRuntime()
 const { isWebSocket } = useHttpWebSocket()
 const { canGoBack, canGoForward } = useNavigationHistory()
+const { openHttpImportDialog } = useHttpImportDialog()
+const { sonner } = useSonner()
+const isImportingCurl = ref(false)
 
 const activeTab = ref<
   | 'settings'
@@ -116,6 +128,73 @@ function onForwardClick() {
 async function onSend() {
   await executeCurrentRequest()
 }
+
+function openCurlImportDialog() {
+  openHttpImportDialog(undefined, undefined, { tab: 'curl' })
+}
+
+async function onImportCurl(command: string, onSuccess?: () => void) {
+  const targetRequest = currentRequest.value
+  const targetDraft = currentDraft.value
+  if (!targetRequest || !targetDraft || isImportingCurl.value)
+    return
+
+  isImportingCurl.value = true
+  try {
+    const { data } = await api.httpImport.postHttpImportParseCurl({ command })
+    if (
+      currentRequest.value !== targetRequest
+      || currentDraft.value !== targetDraft
+    ) {
+      return
+    }
+    const parsed = data.requests[0]
+    if (!parsed)
+      return
+
+    applyParsedCurlToDraft(targetDraft, parsed)
+    onSuccess?.()
+
+    const hasWarnings = data.warnings.length > 0
+    if (data.requests.length > 1) {
+      sonner({
+        message: i18n.t('spaces.http.import.curlMultipleNotice', {
+          count: data.requests.length,
+        }),
+        type: 'warning',
+      })
+    }
+    else if (hasWarnings) {
+      sonner({
+        message: i18n.t(data.warnings[0]!.message, {
+          defaultValue: data.warnings[0]!.message,
+        }),
+        type: 'warning',
+      })
+    }
+    else {
+      sonner({
+        message: i18n.t('spaces.http.import.curlApplied'),
+        type: 'success',
+      })
+    }
+  }
+  catch (error) {
+    if (
+      currentRequest.value !== targetRequest
+      || currentDraft.value !== targetDraft
+    ) {
+      return
+    }
+    sonner({
+      message: await extractHttpImportErrorMessage(error),
+      type: 'error',
+    })
+  }
+  finally {
+    isImportingCurl.value = false
+  }
+}
 </script>
 
 <template>
@@ -128,8 +207,16 @@ async function onSend() {
     >
       <HttpPanelActions />
     </div>
-    <div class="text-muted-foreground flex flex-1 items-center justify-center">
-      {{ i18n.t("spaces.http.editor.noSelected") }}
+    <div class="text-muted-foreground flex flex-1 flex-col items-center justify-center gap-3">
+      <span>{{ i18n.t("spaces.http.editor.noSelected") }}</span>
+      <Button
+        variant="outline"
+        size="sm"
+        @click="openCurlImportDialog"
+      >
+        <Terminal class="size-4" />
+        {{ i18n.t("spaces.http.action.importCurl") }}
+      </Button>
     </div>
   </div>
   <div
@@ -174,8 +261,13 @@ async function onSend() {
         <HttpVariableInput
           v-model="currentDraft.url"
           :placeholder="i18n.t('spaces.http.editor.urlPlaceholder')"
+          @paste-curl="(command) => onImportCurl(command)"
         />
       </div>
+      <HttpCurlImportPopover
+        :disabled="isImportingCurl"
+        @import="onImportCurl"
+      />
       <HttpRequestSaveButton />
       <HttpWebsocketConnectionAction v-if="isWebSocket" />
       <UiActionButton

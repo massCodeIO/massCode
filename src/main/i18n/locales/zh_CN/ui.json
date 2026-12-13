@@ -51,7 +51,6 @@
       "newNotesFolderSubtitle": "在笔记空间中创建一个文件夹",
       "newHttpFolder": "新建 HTTP 文件夹",
       "importHttpCollection": "导入 HTTP 集合",
-      "importHttpCollectionSubtitle": "导入 OpenAPI、Postman 或 Bruno 集合文件",
       "openPreferences": "打开首选项",
       "openPreferencesSubtitle": "更改 massCode 设置"
     },
@@ -256,7 +255,6 @@
       },
       "import": {
         "title": "导入 HTTP 集合",
-        "description": "导入 OpenAPI JSON/YAML、Postman Collection v2.1 JSON、Postman Environment JSON 以及 Bruno OpenCollection YAML 或 ZIP 文件。",
         "formats": "选择导入文件",
         "postman": "Postman 集合",
         "postmanHint": "选择一个集合 JSON 文件，并可选择附加一个环境 JSON 文件。",

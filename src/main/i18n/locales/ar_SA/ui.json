@@ -71,7 +71,6 @@
       "newHttpFolder": "مجلد HTTP جديد",
       "newHttpFolderSubtitle": "إنشاء مجلد داخل مجموعة HTTP أو المجلد الحالي",
       "importHttpCollection": "استيراد مجموعة HTTP",
-      "importHttpCollectionSubtitle": "استيراد ملفات مجموعات OpenAPI أو Postman أو Bruno",
       "openPreferences": "فتح الإعدادات",
       "openPreferencesSubtitle": "تغيير إعدادات massCode",
       "enableSemanticSearch": "تشغيل البحث الدلالي",
@@ -546,7 +545,6 @@
       },
       "import": {
         "title": "استيراد مجموعة HTTP",
-        "description": "استيراد ملفات OpenAPI بصيغة JSON/YAML، وPostman Collection v2.1 بصيغة JSON، وPostman Environment بصيغة JSON، وBruno OpenCollection بصيغة YAML أو ZIP.",
         "formats": "تحديد ملفات الاستيراد",
         "postman": "مجموعة Postman",
         "postmanHint": "اختر ملف JSON واحدًا للمجموعة، وملف JSON للبيئة اختياريًا.",

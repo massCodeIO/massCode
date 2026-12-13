@@ -1,4 +1,12 @@
 import Elysia, { t } from 'elysia'
+import {
+  httpAuth,
+  httpBodyType,
+  httpFormDataEntry,
+  httpHeaderEntry,
+  httpMethod,
+  httpQueryEntry,
+} from './http-requests'
 
 const httpImportFile = t.Object({
   content: t.String(),
@@ -11,11 +19,18 @@ const httpImportWarning = t.Object({
   source: t.String(),
 })
 
+const httpImportPreviewSampleRequest = t.Object({
+  method: httpMethod,
+  name: t.String(),
+  url: t.String(),
+})
+
 const httpImportPreviewCollection = t.Object({
   folders: t.Number(),
   index: t.Number(),
   name: t.String(),
   requests: t.Number(),
+  sampleRequests: t.Optional(t.Array(httpImportPreviewSampleRequest)),
   runtime: t.Array(
     t.Object({
       name: t.String(),
@@ -36,11 +51,13 @@ const httpImportPreviewEnvironment = t.Object({
 })
 
 const httpImportPreviewInput = t.Object({
-  files: t.Array(httpImportFile),
+  curl: t.Optional(t.String()),
+  files: t.Optional(t.Array(httpImportFile)),
 })
 
 const httpImportApplyInput = t.Object({
-  files: t.Array(httpImportFile),
+  curl: t.Optional(t.String()),
+  files: t.Optional(t.Array(httpImportFile)),
   selectedCollectionIndexes: t.Optional(t.Array(t.Number())),
   selectedEnvironmentIndexes: t.Optional(t.Array(t.Number())),
 })
@@ -60,9 +77,32 @@ const httpImportApplyResponse = t.Object({
   warnings: t.Array(httpImportWarning),
 })
 
+const httpImportParseCurlInput = t.Object({
+  command: t.String(),
+})
+
+const httpImportCurlRequest = t.Object({
+  auth: httpAuth,
+  body: t.Union([t.String(), t.Null()]),
+  bodyType: httpBodyType,
+  formData: t.Array(httpFormDataEntry),
+  headers: t.Array(httpHeaderEntry),
+  method: httpMethod,
+  name: t.String(),
+  query: t.Array(httpQueryEntry),
+  url: t.String(),
+})
+
+const httpImportParseCurlResponse = t.Object({
+  requests: t.Array(httpImportCurlRequest),
+  warnings: t.Array(httpImportWarning),
+})
+
 export const httpImportDTO = new Elysia().model({
   httpImportApplyInput,
   httpImportApplyResponse,
+  httpImportParseCurlInput,
+  httpImportParseCurlResponse,
   httpImportPreviewInput,
   httpImportPreviewResponse,
 })
@@ -71,3 +111,6 @@ export type HttpImportPreviewInput = typeof httpImportPreviewInput.static
 export type HttpImportApplyInput = typeof httpImportApplyInput.static
 export type HttpImportPreviewResponse = typeof httpImportPreviewResponse.static
 export type HttpImportApplyResponse = typeof httpImportApplyResponse.static
+export type HttpImportParseCurlInput = typeof httpImportParseCurlInput.static
+export type HttpImportParseCurlResponse =
+  typeof httpImportParseCurlResponse.static

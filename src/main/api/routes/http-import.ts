@@ -1,9 +1,14 @@
 import type {
   HttpImportApplyResponse,
+  HttpImportParseCurlResponse,
   HttpImportPreviewResponse,
 } from '../dto/http-import'
 import { Elysia } from 'elysia'
-import { applyHttpImport, previewHttpImport } from '../../http/import'
+import {
+  applyHttpImport,
+  parseCurlCommandList,
+  previewHttpImport,
+} from '../../http/import'
 import { commonMessageResponse } from '../dto/common/response'
 import { httpImportDTO } from '../dto/http-import'
 
@@ -28,9 +33,10 @@ app
     '/preview',
     async ({ body, status }) => {
       try {
-        return (await previewHttpImport(
-          body.files,
-        )) as HttpImportPreviewResponse
+        return (await previewHttpImport({
+          curl: body.curl,
+          files: body.files,
+        })) as HttpImportPreviewResponse
       }
       catch (error) {
         return mapImportError(status, error)
@@ -51,10 +57,16 @@ app
     '/apply',
     async ({ body, status }) => {
       try {
-        return (await applyHttpImport(body.files, {
-          selectedCollectionIndexes: body.selectedCollectionIndexes,
-          selectedEnvironmentIndexes: body.selectedEnvironmentIndexes,
-        })) as HttpImportApplyResponse
+        return (await applyHttpImport(
+          {
+            curl: body.curl,
+            files: body.files,
+          },
+          {
+            selectedCollectionIndexes: body.selectedCollectionIndexes,
+            selectedEnvironmentIndexes: body.selectedEnvironmentIndexes,
+          },
+        )) as HttpImportApplyResponse
       }
       catch (error) {
         return mapImportError(status, error)
@@ -64,6 +76,27 @@ app
       body: 'httpImportApplyInput',
       response: {
         200: 'httpImportApplyResponse',
+        400: commonMessageResponse,
+      },
+      detail: {
+        tags: ['HTTP Import'],
+      },
+    },
+  )
+  .post(
+    '/parse-curl',
+    ({ body, status }) => {
+      try {
+        return parseCurlCommandList(body.command) as HttpImportParseCurlResponse
+      }
+      catch (error) {
+        return mapImportError(status, error)
+      }
+    },
+    {
+      body: 'httpImportParseCurlInput',
+      response: {
+        200: 'httpImportParseCurlResponse',
         400: commonMessageResponse,
       },
       detail: {

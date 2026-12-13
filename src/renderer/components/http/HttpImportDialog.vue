@@ -5,11 +5,13 @@ import type {
 } from '@/services/api/generated'
 import { Button } from '@/components/ui/shadcn/button'
 import * as Dialog from '@/components/ui/shadcn/dialog'
+import * as Tabs from '@/components/ui/shadcn/tabs'
 import { markPersistedStorageMutation, useSonner } from '@/composables'
 import { importCounts } from '@/composables/importResult'
 import { useHttpImportDialog } from '@/composables/useHttpImportDialog'
 import { i18n } from '@/electron'
 import { api } from '@/services/api'
+import { extractHttpImportErrorMessage } from './curlImport'
 
 interface ImportDialogFile {
   name: string
@@ -25,6 +27,7 @@ const {
   captureImportResult,
   beginImportApply,
   importDialogOpening,
+  importDialogTab,
   canContinueImport,
   closeImportResult,
 } = useHttpImportDialog()
@@ -35,6 +38,7 @@ watch(open, (value) => {
 
 const fileInputRef = ref<HTMLInputElement>()
 const files = ref<ImportDialogFile[]>([])
+const curlText = ref('')
 const preview = ref<HttpImportPreviewResponse | null>(null)
 const lastSummary = ref<HttpImportApplyResponse | null>(null)
 const errorMessage = ref('')
@@ -66,6 +70,7 @@ function resetDialog() {
   isApplying.value = false
   isPreviewing.value = false
   files.value = []
+  curlText.value = ''
   preview.value = null
   lastSummary.value = null
   errorMessage.value = ''
@@ -78,6 +83,18 @@ watch(open, (isOpen) => {
     resetDialog()
 })
 watch(importDialogOpening, resetDialog)
+watch(importDialogTab, () => {
+  preview.value = null
+  lastSummary.value = null
+  errorMessage.value = ''
+})
+watch(curlText, () => {
+  if (importDialogTab.value !== 'curl')
+    return
+  preview.value = null
+  lastSummary.value = null
+  errorMessage.value = ''
+})
 
 function openFilePicker() {
   fileInputRef.value?.click()
@@ -159,10 +176,40 @@ async function previewFiles(selectedFiles: File[]) {
       return
     preview.value = null
     report('failed')
-    errorMessage.value
-      = error instanceof Error
-        ? i18n.t(error.message, { defaultValue: error.message })
-        : i18n.t('spaces.http.import.error')
+    errorMessage.value = await extractHttpImportErrorMessage(error)
+  }
+  finally {
+    if (report.isCurrent())
+      isPreviewing.value = false
+  }
+}
+
+async function previewCurl() {
+  const report = captureImportResult()
+  if (!curlText.value.trim())
+    return
+
+  errorMessage.value = ''
+  lastSummary.value = null
+  isPreviewing.value = true
+  try {
+    const { data } = await api.httpImport.postHttpImportPreview({
+      curl: curlText.value,
+    })
+    if (!report.isCurrent())
+      return
+    preview.value = data
+    report('previewed', {
+      collections: data.collections.length,
+      environments: data.environments.length,
+    })
+  }
+  catch (error) {
+    if (!report.isCurrent())
+      return
+    preview.value = null
+    report('failed')
+    errorMessage.value = await extractHttpImportErrorMessage(error)
   }
   finally {
     if (report.isCurrent())
@@ -183,7 +230,11 @@ async function onDrop(event: DragEvent) {
 async function applyImport() {
   if (!canContinueImport())
     return
-  if (!files.value.length || !preview.value)
+  const isCurlMode = importDialogTab.value === 'curl'
+  const hasPayload = isCurlMode
+    ? Boolean(curlText.value.trim())
+    : files.value.length > 0
+  if (!hasPayload || !preview.value)
     return
 
   const application = beginImportApply()
@@ -193,9 +244,9 @@ async function applyImport() {
   isApplying.value = true
   try {
     markPersistedStorageMutation()
-    const { data } = await api.httpImport.postHttpImportApply({
-      files: files.value,
-    })
+    const { data } = await api.httpImport.postHttpImportApply(
+      isCurlMode ? { curl: curlText.value } : { files: files.value },
+    )
     application.report('applied', importCounts(data), {
       items: data.warnings.map(warning => ({
         source: warning.source,
@@ -221,10 +272,7 @@ async function applyImport() {
     application.report('failed')
     if (!application.isCurrent())
       return
-    errorMessage.value
-      = error instanceof Error
-        ? i18n.t(error.message, { defaultValue: error.message })
-        : i18n.t('spaces.http.import.error')
+    errorMessage.value = await extractHttpImportErrorMessage(error)
   }
   finally {
     if (application.isCurrent())
@@ -252,54 +300,90 @@ async function applyImport() {
       <div
         class="scrollbar -my-1 -mr-2 -ml-1 min-h-0 space-y-3 overflow-x-hidden overflow-y-auto py-1 pr-2 pl-1"
       >
-        <input
-          ref="fileInputRef"
-          type="file"
-          accept=".json,.yaml,.yml,.zip,application/json,application/yaml,application/x-yaml,application/zip,application/x-zip-compressed"
-          multiple
-          class="hidden"
-          @change="onFilesSelected"
+        <Tabs.Tabs
+          v-model="importDialogTab"
+          class="space-y-3"
         >
-
-        <button
-          type="button"
-          class="border-border bg-muted/20 hover:bg-muted/30 focus-visible:ring-ring w-full rounded-md border border-dashed p-3 text-left transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2"
-          :class="isDraggingOver ? 'border-primary bg-muted/40' : ''"
-          :disabled="isPreviewing || isApplying"
-          @click="openFilePicker"
-          @dragenter.prevent="isDraggingOver = true"
-          @dragover.prevent="isDraggingOver = true"
-          @dragleave.prevent="isDraggingOver = false"
-          @drop.prevent="onDrop"
-        >
-          <div class="flex items-center justify-between gap-4">
-            <div class="min-w-0 space-y-1">
-              <UiText
-                as="div"
-                variant="sm"
-                weight="medium"
-              >
-                {{ i18n.t("spaces.http.import.formats") }}
-              </UiText>
-              <UiText
-                as="p"
-                variant="xs"
-                muted
-                class="max-w-[32rem]"
-              >
-                {{ i18n.t("spaces.http.import.fileHint") }}
-              </UiText>
-            </div>
-            <Button
-              variant="outline"
-              class="shrink-0"
-              :disabled="isPreviewing || isApplying"
-              @click.stop="openFilePicker"
+          <Tabs.TabsList class="w-full">
+            <Tabs.TabsTrigger
+              value="files"
+              class="flex-1"
             >
-              {{ i18n.t("spaces.http.import.chooseFiles") }}
-            </Button>
-          </div>
-        </button>
+              {{ i18n.t("spaces.http.import.tabs.files") }}
+            </Tabs.TabsTrigger>
+            <Tabs.TabsTrigger
+              value="curl"
+              class="flex-1"
+            >
+              {{ i18n.t("spaces.http.import.tabs.curl") }}
+            </Tabs.TabsTrigger>
+          </Tabs.TabsList>
+
+          <Tabs.TabsContent
+            value="files"
+            class="mt-0"
+          >
+            <input
+              ref="fileInputRef"
+              type="file"
+              accept=".json,.yaml,.yml,.zip,.curl,.sh,application/json,application/yaml,application/x-yaml,application/zip,application/x-zip-compressed"
+              multiple
+              class="hidden"
+              @change="onFilesSelected"
+            >
+
+            <button
+              type="button"
+              class="border-border bg-muted/20 hover:bg-muted/30 focus-visible:ring-ring w-full rounded-md border border-dashed p-3 text-left transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2"
+              :class="isDraggingOver ? 'border-primary bg-muted/40' : ''"
+              :disabled="isPreviewing || isApplying"
+              @click="openFilePicker"
+              @dragenter.prevent="isDraggingOver = true"
+              @dragover.prevent="isDraggingOver = true"
+              @dragleave.prevent="isDraggingOver = false"
+              @drop.prevent="onDrop"
+            >
+              <div class="flex items-center justify-between gap-4">
+                <div class="min-w-0 space-y-1">
+                  <UiText
+                    as="div"
+                    variant="sm"
+                    weight="medium"
+                  >
+                    {{ i18n.t("spaces.http.import.formats") }}
+                  </UiText>
+                  <UiText
+                    as="p"
+                    variant="xs"
+                    muted
+                    class="max-w-[32rem]"
+                  >
+                    {{ i18n.t("spaces.http.import.fileHint") }}
+                  </UiText>
+                </div>
+                <Button
+                  variant="outline"
+                  class="shrink-0"
+                  :disabled="isPreviewing || isApplying"
+                  @click.stop="openFilePicker"
+                >
+                  {{ i18n.t("spaces.http.import.chooseFiles") }}
+                </Button>
+              </div>
+            </button>
+          </Tabs.TabsContent>
+
+          <Tabs.TabsContent
+            value="curl"
+            class="mt-0"
+          >
+            <HttpImportCurlPanel
+              v-model="curlText"
+              :disabled="isPreviewing || isApplying"
+              @preview="previewCurl"
+            />
+          </Tabs.TabsContent>
+        </Tabs.Tabs>
 
         <div
           v-if="isPreviewing"
@@ -384,29 +468,56 @@ async function applyImport() {
               <div
                 v-for="collection in preview.collections"
                 :key="collection.index"
-                class="flex min-h-6 items-center justify-between gap-3 px-3 py-0.5"
+                class="px-3 py-1"
               >
-                <UiText
-                  as="div"
-                  variant="xs"
-                  weight="medium"
-                  class="truncate"
+                <div class="flex min-h-6 items-center justify-between gap-3">
+                  <UiText
+                    as="div"
+                    variant="xs"
+                    weight="medium"
+                    class="truncate"
+                  >
+                    {{ collection.name }}
+                  </UiText>
+                  <UiText
+                    as="div"
+                    variant="xs"
+                    muted
+                    class="shrink-0"
+                  >
+                    {{
+                      i18n.t("spaces.http.import.collectionMeta", {
+                        folders: collection.folders,
+                        requests: collection.requests,
+                      })
+                    }}
+                  </UiText>
+                </div>
+                <div
+                  v-if="collection.sampleRequests?.length && importDialogTab === 'curl'"
+                  class="mt-1 space-y-1 border-t pt-1"
                 >
-                  {{ collection.name }}
-                </UiText>
-                <UiText
-                  as="div"
-                  variant="xs"
-                  muted
-                  class="shrink-0"
-                >
-                  {{
-                    i18n.t("spaces.http.import.collectionMeta", {
-                      folders: collection.folders,
-                      requests: collection.requests,
-                    })
-                  }}
-                </UiText>
+                  <div
+                    v-for="(sample, sampleIndex) in collection.sampleRequests"
+                    :key="`${collection.index}-${sampleIndex}`"
+                    class="flex items-center gap-2"
+                  >
+                    <HttpMethodBadge
+                      :method="sample.method"
+                      compact
+                      class="w-10 shrink-0 text-left"
+                    />
+                    <UiText
+                      as="span"
+                      variant="xs"
+                      mono
+                      muted
+                      class="min-w-0 flex-1 truncate"
+                    >
+                      {{ sample.url }}
+                    </UiText>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

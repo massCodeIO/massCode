@@ -3,64 +3,9 @@ import { Elysia } from 'elysia'
 import { useStorage } from '../../storage'
 import { commonAddResponse } from '../dto/common/response'
 import { foldersDTO } from '../dto/folders'
+import { mapStorageError } from '../storageError'
 
 const app = new Elysia({ prefix: '/folders' })
-
-function parseStorageError(
-  error: unknown,
-): { code: string, message: string } | null {
-  if (!(error instanceof Error)) {
-    return null
-  }
-
-  const separatorIndex = error.message.indexOf(':')
-  if (separatorIndex <= 0) {
-    return null
-  }
-
-  return {
-    code: error.message.slice(0, separatorIndex),
-    message: error.message.slice(separatorIndex + 1).trim(),
-  }
-}
-
-function mapStorageError(status: unknown, error: unknown): never {
-  const setStatus = status as (
-    code: number,
-    payload: { message: string },
-  ) => never
-  const parsedError = parseStorageError(error)
-
-  if (!parsedError) {
-    return setStatus(500, { message: 'Internal storage error' })
-  }
-
-  if (parsedError.code === 'NAME_CONFLICT') {
-    return setStatus(409, { message: parsedError.message })
-  }
-
-  if (
-    parsedError.code === 'VAULT_HYDRATING'
-    || parsedError.code === 'CLOUD_FILE_NOT_DOWNLOADED'
-  ) {
-    return setStatus(503, { message: parsedError.message })
-  }
-
-  if (parsedError.code === 'FOLDER_NOT_FOUND') {
-    return setStatus(404, { message: parsedError.message })
-  }
-
-  if (
-    parsedError.code === 'INVALID_NAME'
-    || parsedError.code === 'RESERVED_NAME'
-  ) {
-    return setStatus(400, { message: parsedError.message })
-  }
-
-  return setStatus(500, {
-    message: parsedError.message || 'Internal storage error',
-  })
-}
 
 app
   .use(foldersDTO)
@@ -98,7 +43,7 @@ app
   // Добавление папки
   .post(
     '/',
-    ({ body, status }) => {
+    ({ body }) => {
       const storage = useStorage()
       try {
         const { id } = storage.folders.createFolder(body)
@@ -106,7 +51,7 @@ app
         return { id }
       }
       catch (error) {
-        return mapStorageError(status, error)
+        return mapStorageError(error)
       }
     },
     {
@@ -139,7 +84,7 @@ app
         return { message: 'Folder updated' }
       }
       catch (error) {
-        return mapStorageError(status, error)
+        return mapStorageError(error)
       }
     },
     {
@@ -164,7 +109,7 @@ app
         return { message: 'Folder deleted' }
       }
       catch (error) {
-        return mapStorageError(status, error)
+        return mapStorageError(error)
       }
     },
     {

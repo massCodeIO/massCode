@@ -11,68 +11,9 @@ import {
 } from '../dto/common/response'
 import { snippetsDTO } from '../dto/snippets'
 import { toSnippetListItem } from '../listItems'
+import { mapStorageError } from '../storageError'
 
 const app = new Elysia({ prefix: '/snippets' })
-
-function parseStorageError(
-  error: unknown,
-): { code: string, message: string } | null {
-  if (!(error instanceof Error)) {
-    return null
-  }
-
-  const separatorIndex = error.message.indexOf(':')
-  if (separatorIndex <= 0) {
-    return null
-  }
-
-  return {
-    code: error.message.slice(0, separatorIndex),
-    message: error.message.slice(separatorIndex + 1).trim(),
-  }
-}
-
-function mapStorageError(status: unknown, error: unknown): never {
-  const setStatus = status as (
-    code: number,
-    payload: { message: string },
-  ) => never
-  const parsedError = parseStorageError(error)
-
-  if (!parsedError) {
-    return setStatus(500, { message: 'Internal storage error' })
-  }
-
-  if (parsedError.code === 'NAME_CONFLICT') {
-    return setStatus(409, { message: parsedError.message })
-  }
-
-  if (
-    parsedError.code === 'VAULT_HYDRATING'
-    || parsedError.code === 'CLOUD_FILE_NOT_DOWNLOADED'
-  ) {
-    return setStatus(503, { message: parsedError.message })
-  }
-
-  if (
-    parsedError.code === 'FOLDER_NOT_FOUND'
-    || parsedError.code === 'SNIPPET_NOT_FOUND'
-  ) {
-    return setStatus(404, { message: parsedError.message })
-  }
-
-  if (
-    parsedError.code === 'INVALID_CONTENT_ORDER'
-    || parsedError.code === 'INVALID_NAME'
-    || parsedError.code === 'RESERVED_NAME'
-  ) {
-    return setStatus(400, { message: parsedError.message })
-  }
-
-  return setStatus(500, {
-    message: parsedError.message || 'Internal storage error',
-  })
-}
 
 app
   .use(snippetsDTO)
@@ -137,7 +78,7 @@ app
   // Создание сниппета
   .post(
     '/',
-    ({ body, status }) => {
+    ({ body }) => {
       const storage = useStorage()
       try {
         const { id } = storage.snippets.createSnippet(body)
@@ -145,7 +86,7 @@ app
         return { id }
       }
       catch (error) {
-        return mapStorageError(status, error)
+        return mapStorageError(error)
       }
     },
     {
@@ -159,7 +100,7 @@ app
   // Добавление содержимого сниппета
   .post(
     '/:id/contents',
-    ({ params, body, status }) => {
+    ({ params, body }) => {
       const storage = useStorage()
       try {
         const { id } = storage.snippets.createSnippetContent(
@@ -170,7 +111,7 @@ app
         return { id }
       }
       catch (error) {
-        return mapStorageError(status, error)
+        return mapStorageError(error)
       }
     },
     {
@@ -203,7 +144,7 @@ app
         return { message: 'Snippet updated' }
       }
       catch (error) {
-        return mapStorageError(status, error)
+        return mapStorageError(error)
       }
     },
     {
@@ -215,7 +156,7 @@ app
   )
   .patch(
     '/:id/contents/order',
-    ({ params, body, status }) => {
+    ({ params, body }) => {
       try {
         useStorage().snippets.reorderSnippetContents(
           Number(params.id),
@@ -224,7 +165,7 @@ app
         return { message: 'Snippet contents reordered' }
       }
       catch (error) {
-        return mapStorageError(status, error)
+        return mapStorageError(error)
       }
     },
     {
@@ -250,26 +191,31 @@ app
     '/:id/contents/:contentId',
     ({ params, body, status }) => {
       const storage = useStorage()
-      const { invalidInput, notFound, parentNotFound }
-        = storage.snippets.updateSnippetContent(
-          Number(params.id),
-          Number(params.contentId),
-          body,
-        )
+      try {
+        const { invalidInput, notFound, parentNotFound }
+          = storage.snippets.updateSnippetContent(
+            Number(params.id),
+            Number(params.contentId),
+            body,
+          )
 
-      if (invalidInput) {
-        return status(400, { message: 'Need at least one field to update' })
+        if (invalidInput) {
+          return status(400, { message: 'Need at least one field to update' })
+        }
+
+        if (notFound) {
+          return status(404, { message: 'Snippet content not found' })
+        }
+
+        if (parentNotFound) {
+          return status(404, { message: 'Snippet not found' })
+        }
+
+        return { message: 'Snippet content updated' }
       }
-
-      if (notFound) {
-        return status(404, { message: 'Snippet content not found' })
+      catch (error) {
+        return mapStorageError(error)
       }
-
-      if (parentNotFound) {
-        return status(404, { message: 'Snippet not found' })
-      }
-
-      return { message: 'Snippet content updated' }
     },
     {
       body: 'snippetContentsUpdate',
@@ -283,20 +229,25 @@ app
     '/:id/tags/:tagId',
     ({ params, status }) => {
       const storage = useStorage()
-      const { snippetFound, tagFound } = storage.snippets.addTagToSnippet(
-        Number(params.id),
-        Number(params.tagId),
-      )
+      try {
+        const { snippetFound, tagFound } = storage.snippets.addTagToSnippet(
+          Number(params.id),
+          Number(params.tagId),
+        )
 
-      if (!snippetFound) {
-        return status(404, { message: 'Snippet not found' })
+        if (!snippetFound) {
+          return status(404, { message: 'Snippet not found' })
+        }
+
+        if (!tagFound) {
+          return status(404, { message: 'Tag not found' })
+        }
+
+        return { message: 'Tag added to snippet' }
       }
-
-      if (!tagFound) {
-        return status(404, { message: 'Tag not found' })
+      catch (error) {
+        return mapStorageError(error)
       }
-
-      return { message: 'Tag added to snippet' }
     },
     {
       detail: {
@@ -309,27 +260,32 @@ app
     '/:id/tags/:tagId',
     ({ params, status }) => {
       const storage = useStorage()
-      const { snippetFound, tagFound, relationFound }
-        = storage.snippets.deleteTagFromSnippet(
-          Number(params.id),
-          Number(params.tagId),
-        )
+      try {
+        const { snippetFound, tagFound, relationFound }
+          = storage.snippets.deleteTagFromSnippet(
+            Number(params.id),
+            Number(params.tagId),
+          )
 
-      if (!snippetFound) {
-        return status(404, { message: 'Snippet not found' })
+        if (!snippetFound) {
+          return status(404, { message: 'Snippet not found' })
+        }
+
+        if (!tagFound) {
+          return status(404, { message: 'Tag not found' })
+        }
+
+        if (!relationFound) {
+          return status(404, {
+            message: 'Tag is not associated with this snippet',
+          })
+        }
+
+        return { message: 'Tag removed from snippet' }
       }
-
-      if (!tagFound) {
-        return status(404, { message: 'Tag not found' })
+      catch (error) {
+        return mapStorageError(error)
       }
-
-      if (!relationFound) {
-        return status(404, {
-          message: 'Tag is not associated with this snippet',
-        })
-      }
-
-      return { message: 'Tag removed from snippet' }
     },
     {
       detail: {
@@ -342,13 +298,18 @@ app
     '/:id',
     ({ params, status }) => {
       const storage = useStorage()
-      const { deleted } = storage.snippets.deleteSnippet(Number(params.id))
+      try {
+        const { deleted } = storage.snippets.deleteSnippet(Number(params.id))
 
-      if (!deleted) {
-        return status(404, { message: 'Snippet not found' })
+        if (!deleted) {
+          return status(404, { message: 'Snippet not found' })
+        }
+
+        return { message: 'Snippet deleted' }
       }
-
-      return { message: 'Snippet deleted' }
+      catch (error) {
+        return mapStorageError(error)
+      }
     },
     {
       detail: {
@@ -361,14 +322,19 @@ app
     '/trash',
     ({ status }) => {
       const storage = useStorage()
-      const { deletedCount } = storage.snippets.emptyTrash()
+      try {
+        const { deletedCount } = storage.snippets.emptyTrash()
 
-      if (!deletedCount) {
-        return status(404, { message: 'No snippets in trash' })
+        if (!deletedCount) {
+          return status(404, { message: 'No snippets in trash' })
+        }
+
+        return {
+          message: `Successfully emptied trash: ${deletedCount} snippet(s) deleted`,
+        }
       }
-
-      return {
-        message: `Successfully emptied trash: ${deletedCount} snippet(s) deleted`,
+      catch (error) {
+        return mapStorageError(error)
       }
     },
     {
@@ -382,16 +348,21 @@ app
     '/:id/contents/:contentId',
     ({ params, status }) => {
       const storage = useStorage()
-      const { deleted } = storage.snippets.deleteSnippetContent(
-        Number(params.id),
-        Number(params.contentId),
-      )
+      try {
+        const { deleted } = storage.snippets.deleteSnippetContent(
+          Number(params.id),
+          Number(params.contentId),
+        )
 
-      if (!deleted) {
-        return status(404, { message: 'Snippet content not found' })
+        if (!deleted) {
+          return status(404, { message: 'Snippet content not found' })
+        }
+
+        return { message: 'Snippet content deleted' }
       }
-
-      return { message: 'Snippet content deleted' }
+      catch (error) {
+        return mapStorageError(error)
+      }
     },
     {
       detail: {

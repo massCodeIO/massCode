@@ -35,6 +35,7 @@ describe('snippet fragment order route', () => {
     ['SNIPPET_NOT_FOUND', 404],
     ['CLOUD_FILE_NOT_DOWNLOADED', 503],
     ['VAULT_HYDRATING', 503],
+    ['EBUSY', 503],
   ])('maps %s to %s', async (code, status) => {
     context.reorder.mockImplementation(() => {
       throw new Error(`${code}: unavailable`)

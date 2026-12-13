@@ -430,6 +430,16 @@ export function createSnippetsStorage(): SnippetsStorage {
         }
       }
 
+      // Проверка и дочитка тел до поиска contentId и мутации: для placeholder-записи
+      // без meta (contents: []) проверка contentIndex дала бы 404 вместо 503.
+      assertEntityFileWritable(
+        path.join(paths.vaultPath, snippet.filePath),
+        snippet,
+      )
+      if (!ensureSnippetContentLoaded(paths, snippet)) {
+        throwCloudContentUnavailable()
+      }
+
       const contentIndex = findContentIndexById(snippet, contentId)
       if (contentIndex === -1) {
         return {
@@ -437,16 +447,6 @@ export function createSnippetsStorage(): SnippetsStorage {
           notFound: true,
           parentNotFound: false,
         }
-      }
-
-      // Проверка и дочитка тел до мутации: иначе патч частично применился
-      // бы в памяти, а запись на диск отклонилась.
-      assertEntityFileWritable(
-        path.join(paths.vaultPath, snippet.filePath),
-        snippet,
-      )
-      if (!ensureSnippetContentLoaded(paths, snippet)) {
-        throwCloudContentUnavailable()
       }
 
       const snapshot = {
@@ -592,20 +592,20 @@ export function createSnippetsStorage(): SnippetsStorage {
         return { deleted: false }
       }
 
-      const contentIndex = findContentIndexById(snippet, contentId)
-      if (contentIndex === -1) {
-        return { deleted: false }
-      }
-
-      // Проверка и дочитка тел ДО удаления: доливка null-value в guard'e
-      // записи идёт по позициям против ещё полного файла, и после splice
-      // каждый следующий фрагмент получил бы тело соседа.
+      // Проверка и дочитка тел ДО поиска contentId и удаления: для placeholder-записи
+      // без meta (contents: []) проверка contentIndex дала бы false вместо 503,
+      // а доливка null-value идёт по позициям против ещё полного файла.
       assertEntityFileWritable(
         path.join(paths.vaultPath, snippet.filePath),
         snippet,
       )
       if (!ensureSnippetContentLoaded(paths, snippet)) {
         throwCloudContentUnavailable()
+      }
+
+      const contentIndex = findContentIndexById(snippet, contentId)
+      if (contentIndex === -1) {
+        return { deleted: false }
       }
 
       const snapshot = {

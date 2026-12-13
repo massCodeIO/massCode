@@ -257,3 +257,75 @@ describe('snippet metadata debounce', () => {
     expect(context.updateSnippet).toHaveBeenCalledWith(2, { name: 'B' })
   })
 })
+
+describe('flushPendingUpdates', () => {
+  it('flushes debounced metadata, debounced content, and in-flight metadata with follow-up edits', async () => {
+    const context = await setup()
+    let finishMetadata!: () => void
+    context.updateSnippet
+      .mockImplementationOnce(
+        () =>
+          new Promise<void>((resolve) => {
+            finishMetadata = resolve
+          }),
+      )
+      .mockResolvedValue(undefined)
+
+    context.addToUpdateQueue(1, { name: 'Initial' })
+    await vi.advanceTimersByTimeAsync(500)
+    expect(context.updateSnippet).toHaveBeenCalledTimes(1)
+
+    // Edit during in-flight metadata PATCH must not fire concurrently.
+    context.addToUpdateQueue(1, { description: 'Follow-up' })
+    context.addToUpdateQueue(2, { name: 'Debounced snippet' })
+    context.addToUpdateContentQueue(2, 22, { value: 'Debounced code' })
+    expect(context.updateSnippet).toHaveBeenCalledTimes(1)
+    expect(context.updateSnippetContent).not.toHaveBeenCalled()
+
+    let settled = false
+    const flushPromise = context.flushPendingUpdates().then(() => {
+      settled = true
+    })
+    await Promise.resolve()
+    expect(settled).toBe(false)
+    expect(context.updateSnippet).toHaveBeenCalledTimes(2)
+    expect(context.updateSnippetContent).toHaveBeenCalledExactlyOnceWith(2, 22, {
+      value: 'Debounced code',
+    })
+
+    finishMetadata()
+    await flushPromise
+
+    expect(settled).toBe(true)
+    expect(context.updateSnippet).toHaveBeenCalledTimes(3)
+    expect(context.updateSnippet).toHaveBeenNthCalledWith(3, 1, {
+      description: 'Follow-up',
+    })
+  })
+
+  it('does not loop on retriable metadata or content errors and still flushes other items', async () => {
+    const context = await setup()
+    context.isRetriableSaveError.mockReturnValue(true)
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    context.updateSnippet
+      .mockRejectedValueOnce(new Error('METADATA_503'))
+      .mockResolvedValueOnce(undefined)
+    context.updateSnippetContent.mockRejectedValueOnce(new Error('CONTENT_503'))
+
+    context.addToUpdateQueue(1, { name: 'Failing metadata' })
+    context.addToUpdateQueue(2, { name: 'Healthy metadata' })
+    context.addToUpdateContentQueue(1, 11, { value: 'Failing content' })
+
+    await context.flushPendingUpdates()
+
+    expect(context.updateSnippet).toHaveBeenCalledTimes(2)
+    expect(context.updateSnippet).toHaveBeenNthCalledWith(2, 2, {
+      name: 'Healthy metadata',
+    })
+    expect(context.updateSnippetContent).toHaveBeenCalledTimes(1)
+    expect(context.getPendingContentUpdate(1, 11)).toEqual({
+      value: 'Failing content',
+    })
+  })
+})

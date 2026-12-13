@@ -60,3 +60,39 @@ it('keeps a rejected draft queued so explicit retry saves it', async () => {
   expect(mock.patch).toHaveBeenCalledTimes(2)
   expect(mock.patch).toHaveBeenLastCalledWith('1', { content: 'draft' })
 })
+
+it('flushes all pending and in-flight notes and tolerates partial failures', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  let finishNote1!: () => void
+  mock.patch
+    .mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finishNote1 = resolve
+        }),
+    )
+    .mockRejectedValueOnce(new Error('NOTE_2_FAILED'))
+    .mockResolvedValueOnce(undefined)
+
+  const { updateNoteContent, flushPendingNoteContent } = (
+    await import('../useNoteContent')
+  ).useNoteContent()
+
+  updateNoteContent(1, 'in-flight')
+  await vi.advanceTimersByTimeAsync(500)
+  updateNoteContent(2, 'failing')
+  updateNoteContent(3, 'debounced')
+
+  const flush = flushPendingNoteContent()
+  await Promise.resolve()
+  expect(mock.patch).toHaveBeenCalledTimes(3)
+
+  finishNote1()
+  await flush
+
+  expect(mock.patch.mock.calls).toEqual([
+    ['1', { content: 'in-flight' }],
+    ['2', { content: 'failing' }],
+    ['3', { content: 'debounced' }],
+  ])
+})

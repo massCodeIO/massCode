@@ -116,6 +116,22 @@ async function flushNoteContent(noteId: number): Promise<void> {
     await flushContentUpdate(noteId)
 }
 
+async function flushPendingNoteContent(): Promise<void> {
+  const noteIds = new Set([
+    ...contentUpdateQueue.keys(),
+    ...contentUpdateTimers.keys(),
+    ...inFlightContentUpdates.keys(),
+  ])
+  const results = await Promise.allSettled(
+    Array.from(noteIds, noteId => flushNoteContent(noteId)),
+  )
+  results.forEach((result) => {
+    if (result.status === 'rejected') {
+      console.error(result.reason)
+    }
+  })
+}
+
 function hasBusyNoteContentUpdates() {
   return contentUpdateTimers.size > 0 || inFlightContentUpdates.size > 0
 }
@@ -137,5 +153,10 @@ function updateNoteContent(noteId: number, content: string) {
 }
 
 export function useNoteContent() {
-  return { hasBusyNoteContentUpdates, flushNoteContent, updateNoteContent }
+  return {
+    flushNoteContent,
+    flushPendingNoteContent,
+    hasBusyNoteContentUpdates,
+    updateNoteContent,
+  }
 }

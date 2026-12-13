@@ -125,6 +125,7 @@ describe('registerLifecycleListener', () => {
 
   it('unblocks leave after the 10s timeout when a flush task hangs', async () => {
     const context = await setup(async () => true)
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const hanging = vi.fn(() => new Promise<void>(() => {}))
     const fast = vi.fn(async () => {})
 
@@ -139,6 +140,7 @@ describe('registerLifecycleListener', () => {
     await vi.advanceTimersByTimeAsync(1)
     await pending
 
+    expect(warn).toHaveBeenCalledOnce()
     expect(fast).toHaveBeenCalledOnce()
     expect(context.send).toHaveBeenCalledExactlyOnceWith(
       'system:confirm-leave-result',

@@ -10,7 +10,10 @@ async function flushBestEffort(flushTasks: Array<() => Promise<void>>) {
 
   let timeoutId: ReturnType<typeof setTimeout> | undefined
   const timeout = new Promise<void>((resolve) => {
-    timeoutId = setTimeout(resolve, LEAVE_FLUSH_TIMEOUT_MS)
+    timeoutId = setTimeout(() => {
+      console.warn('Timed out waiting to flush pending writes on leave')
+      resolve()
+    }, LEAVE_FLUSH_TIMEOUT_MS)
   })
 
   const flushes = Promise.allSettled(

@@ -6,7 +6,9 @@ globalThis.ref = ref
 async function setup() {
   vi.resetModules()
   vi.useFakeTimers()
-  const updateSnippet = vi.fn(async () => undefined)
+  const updateSnippet = vi.fn(
+    async (..._args: unknown[]): Promise<void> => undefined,
+  )
   const updateSnippetContent = vi.fn(
     async (..._args: unknown[]): Promise<void> => undefined,
   )

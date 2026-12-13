@@ -4,7 +4,7 @@ async function setup() {
   vi.resetModules()
   vi.useFakeTimers()
 
-  const updateNote = vi.fn(async () => undefined)
+  const updateNote = vi.fn(async (..._args: unknown[]): Promise<void> => undefined)
   const markUserEdit = vi.fn()
   const isRetriableSaveError = vi.fn(() => false)
 

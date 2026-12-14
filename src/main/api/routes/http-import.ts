@@ -87,7 +87,33 @@ app
     '/parse-curl',
     ({ body, status }) => {
       try {
-        return parseCurlCommandList(body.command) as HttpImportParseCurlResponse
+        const parsed = parseCurlCommandList(body.command)
+        return {
+          requests: parsed.requests.map(
+            ({
+              auth,
+              body: reqBody,
+              bodyType,
+              formData,
+              headers,
+              method,
+              name,
+              query,
+              url,
+            }) => ({
+              auth,
+              body: reqBody,
+              bodyType,
+              formData,
+              headers,
+              method,
+              name,
+              query,
+              url,
+            }),
+          ),
+          warnings: parsed.warnings,
+        } satisfies HttpImportParseCurlResponse
       }
       catch (error) {
         return mapImportError(status, error)

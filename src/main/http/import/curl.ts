@@ -106,14 +106,32 @@ const WARNED_VALUED_FLAGS = new Set([
   '-m',
   '--max-time',
   '--connect-timeout',
+  '--connect-to',
   '--resolve',
   '--interface',
   '--retry',
+  '--retry-delay',
+  '--retry-max-time',
   '--max-redirs',
   '-w',
   '--write-out',
   '-D',
   '--dump-header',
+  '--unix-socket',
+  '--abstract-unix-socket',
+  '--proxy-header',
+  '--noproxy',
+  '--doh-url',
+  '--limit-rate',
+  '--keepalive-time',
+  '--pinnedpubkey',
+  '--proto',
+  '--tls-max',
+  '--dns-servers',
+  '-r',
+  '--range',
+  '-z',
+  '--time-cond',
 ])
 
 const SHORT_VALUED_FLAGS = new Set([
@@ -132,7 +150,9 @@ const SHORT_VALUED_FLAGS = new Set([
   'o',
   'c',
   'm',
+  'r',
   'w',
+  'z',
   'D',
 ])
 
@@ -144,7 +164,7 @@ function isCurlFile(file: HttpImportFile): boolean {
 function isCmdCurl(input: string): boolean {
   return (
     /\^\r?\n/.test(input)
-    || /^\s*(?:\$\s*)?curl(?:\.exe)?\s+\^"/im.test(input)
+    || /^\s*(?:\$\s*)?curl(?:\.exe)?\b[^\n]*\^"/im.test(input)
   )
 }
 
@@ -277,6 +297,29 @@ function tokenizeCurlInput(rawInput: string): TokenizedCommand[] {
       continue
     }
 
+    if (ch === '|') {
+      flushCommand()
+      pendingTitle = undefined
+      i += input[i + 1] === '|' ? 2 : 1
+      continue
+    }
+
+    if (ch === '>') {
+      flushCommand()
+      pendingTitle = undefined
+      i += input[i + 1] === '>' ? 2 : 1
+      continue
+    }
+
+    if (ch >= '0' && ch <= '9' && input[i + 1] === '>') {
+      flushCommand()
+      pendingTitle = undefined
+      i += input[i + 2] === '>' ? 3 : 2
+      if (input[i] === '&' && input[i + 1] !== undefined && input[i + 1]! >= '0' && input[i + 1]! <= '9')
+        i += 2
+      continue
+    }
+
     if (ch === '\\' && input[i + 1] === '\n') {
       i += 2
       continue
@@ -303,6 +346,10 @@ function tokenizeCurlInput(rawInput: string): TokenizedCommand[] {
       if (c === ' ' || c === '\t' || c === '\n' || c === ';')
         break
       if (c === '&' && input[i + 1] === '&')
+        break
+      if (c === '|')
+        break
+      if (c === '>' && token.lastIndexOf('<') <= token.lastIndexOf('>'))
         break
 
       if (c === '\\') {
@@ -646,6 +693,22 @@ function resolveBodyFromData(
     }
   }
 
+  if (
+    dataArgs.length > 1
+    && dataArgs.some(
+      item =>
+        item.isFileCandidate
+        && item.value.startsWith('@')
+        && item.value.length > 1,
+    )
+  ) {
+    addWarning(
+      warnings,
+      source,
+      'Local file body path in multi-part data was kept as literal text',
+    )
+  }
+
   const contentTypeHeader = headers
     .find(h => h.enabled !== false && h.key.toLowerCase() === 'content-type')
     ?.value
@@ -658,11 +721,20 @@ function resolveBodyFromData(
     for (const item of dataArgs) {
       if (item.kind === 'urlencode') {
         const parsed = parseUrlencodeEntry(item.value, source, warnings)
-        if (parsed)
-          entries.push({ key: parsed.key, type: 'text', value: parsed.value })
+        if (!parsed)
+          continue
+        if (!parsed.key.trim()) {
+          addWarning(warnings, source, 'Skipped entry with empty key')
+          continue
+        }
+        entries.push({ key: parsed.key, type: 'text', value: parsed.value })
       }
       else {
         for (const pair of parseFormKeyValue(item.value, true)) {
+          if (!pair.key.trim()) {
+            addWarning(warnings, source, 'Skipped entry with empty key')
+            continue
+          }
           entries.push({ key: pair.key, type: 'text', value: pair.value })
         }
       }
@@ -794,10 +866,23 @@ function parseSingleCurlCommand(
   let useHead = false
   let rawUrl: string | undefined
   let auth: HttpAuth = { type: 'none' }
-  const headers: HttpHeaderEntry[] = []
+  const headers: Array<HttpHeaderEntry & { isDefault?: boolean }> = []
   const dataArgs: DataArgument[] = []
   const formArgs: FormArgument[] = []
   let positionalOnly = false
+
+  const setDefaultHeader = (key: string, value: string, replace = true) => {
+    const lowerKey = key.toLowerCase()
+    const existingIndex = headers.findIndex(
+      header => header.isDefault && header.key.toLowerCase() === lowerKey,
+    )
+    if (existingIndex !== -1) {
+      if (replace)
+        headers[existingIndex] = { isDefault: true, key, value }
+      return
+    }
+    headers.push({ isDefault: true, key, value })
+  }
 
   const consumeArg = (
     inlineValue: string | undefined,
@@ -837,12 +922,10 @@ function parseSingleCurlCommand(
         headers.push(parsed)
     }
     else if (flag === '-A' || flag === '--user-agent') {
-      if (!headers.some(h => h.key.toLowerCase() === 'user-agent'))
-        headers.push({ key: 'User-Agent', value })
+      setDefaultHeader('User-Agent', value)
     }
     else if (flag === '-e' || flag === '--referer') {
-      if (!headers.some(h => h.key.toLowerCase() === 'referer'))
-        headers.push({ key: 'Referer', value })
+      setDefaultHeader('Referer', value)
     }
     else if (flag === '-b' || flag === '--cookie') {
       if (value.includes('=')) {
@@ -882,9 +965,8 @@ function parseSingleCurlCommand(
       dataArgs.push({ isFileCandidate: false, kind: 'urlencode', value })
     }
     else if (flag === '--json') {
-      dataArgs.push({ isFileCandidate: false, isJson: true, kind: 'raw', value })
-      if (!headers.some(h => h.key.toLowerCase() === 'accept'))
-        headers.push({ key: 'Accept', value: 'application/json' })
+      dataArgs.push({ isFileCandidate: true, isJson: true, kind: 'raw', value })
+      setDefaultHeader('Accept', 'application/json', false)
     }
     else if (flag === '-F' || flag === '--form') {
       formArgs.push({ allowFilePrefix: true, value })
@@ -1021,10 +1103,24 @@ function parseSingleCurlCommand(
 
   const method = normalizeHttpMethod(resolvedMethodRaw, source, warnings)
   if (!method) {
-    return { request: null }
+    return {
+      errorKey: 'spaces.http.import.curlErrors.unsupportedMethod',
+      request: null,
+    }
   }
 
-  const normalizedHeaders = normalizeEntries(headers, source, warnings)
+  const explicitHeaderKeys = new Set(
+    headers
+      .filter(header => !header.isDefault)
+      .map(header => header.key.toLowerCase()),
+  )
+  const resolvedHeaders: HttpHeaderEntry[] = headers
+    .filter(
+      header =>
+        !header.isDefault || !explicitHeaderKeys.has(header.key.toLowerCase()),
+    )
+    .map(({ isDefault: _isDefault, ...header }) => header)
+  const normalizedHeaders = normalizeEntries(resolvedHeaders, source, warnings)
   const resolvedAuth = resolveAuthConflict(
     normalizedHeaders,
     auth,
@@ -1136,7 +1232,10 @@ export function parseCurlCommandList(
     }
     else if (parsed.errorKey) {
       firstErrorKey ??= parsed.errorKey
-      if (curlCommands.length > 1) {
+      if (
+        curlCommands.length > 1
+        && parsed.errorKey !== 'spaces.http.import.curlErrors.unsupportedMethod'
+      ) {
         addWarning(warnings, source, parsed.errorKey)
       }
     }

@@ -25,7 +25,12 @@ import {
 } from 'lucide-vue-next'
 import {
   applyParsedCurlToDraft,
+  canApplyCurlToRequest,
+  captureCurlDraftSnapshot,
   extractHttpImportErrorMessage,
+  formatCurlImportToast,
+  hasMeaningfulCurlDraftContent,
+  restoreCurlDraftSnapshot,
 } from './curlImport'
 
 const { currentDraft, currentRequest } = useHttpRequests()
@@ -40,7 +45,7 @@ const {
   saveError,
   conflict,
 } = useHttpRuntime()
-const { isWebSocket } = useHttpWebSocket()
+const { active: isWebSocketActive, isWebSocket } = useHttpWebSocket()
 const { canGoBack, canGoForward } = useNavigationHistory()
 const { openHttpImportDialog } = useHttpImportDialog()
 const { sonner } = useSonner()
@@ -114,6 +119,27 @@ const authIndicator = computed(() => {
     return null
   return type
 })
+const bodyIndicator = computed(() => {
+  const draft = currentDraft.value
+  if (!draft)
+    return null
+  if (draft.bodyType === 'multipart' || draft.bodyType === 'form-urlencoded')
+    return null
+  if (!draft.body?.trim())
+    return null
+  return draft.bodyType
+})
+const canImportCurl = computed(() =>
+  canApplyCurlToRequest({
+    hasDraft: Boolean(currentDraft.value),
+    hasRequest: Boolean(currentRequest.value),
+    isExecuting: isExecuting.value,
+    isImporting: isImportingCurl.value,
+    isWebSocketActive: isWebSocketActive.value,
+    pendingCloudDownload: currentRequest.value?.pendingCloudDownload,
+    runtimeState: currentRequest.value?.runtimeState,
+  }),
+)
 
 const isHistoryVisible = computed(() => canGoBack.value || canGoForward.value)
 
@@ -133,10 +159,13 @@ function openCurlImportDialog() {
   openHttpImportDialog(undefined, undefined, { tab: 'curl' })
 }
 
-async function onImportCurl(command: string, onSuccess?: () => void) {
+async function onImportCurl(
+  command: string,
+  callbacks?: { onError?: (message: string) => void, onSuccess?: () => void },
+) {
   const targetRequest = currentRequest.value
   const targetDraft = currentDraft.value
-  if (!targetRequest || !targetDraft || isImportingCurl.value)
+  if (!canImportCurl.value || !targetRequest || !targetDraft)
     return
 
   isImportingCurl.value = true
@@ -145,6 +174,8 @@ async function onImportCurl(command: string, onSuccess?: () => void) {
     if (
       currentRequest.value !== targetRequest
       || currentDraft.value !== targetDraft
+      || currentRequest.value.runtimeState !== 'ready'
+      || currentRequest.value.pendingCloudDownload
     ) {
       return
     }
@@ -152,32 +183,32 @@ async function onImportCurl(command: string, onSuccess?: () => void) {
     if (!parsed)
       return
 
+    const previousSnapshot = captureCurlDraftSnapshot(targetDraft)
+    const hadExistingContent = hasMeaningfulCurlDraftContent(previousSnapshot)
     applyParsedCurlToDraft(targetDraft, parsed)
-    onSuccess?.()
+    callbacks?.onSuccess?.()
 
-    const hasWarnings = data.warnings.length > 0
-    if (data.requests.length > 1) {
-      sonner({
-        message: i18n.t('spaces.http.import.curlMultipleNotice', {
-          count: data.requests.length,
-        }),
-        type: 'warning',
-      })
-    }
-    else if (hasWarnings) {
-      sonner({
-        message: i18n.t(data.warnings[0]!.message, {
-          defaultValue: data.warnings[0]!.message,
-        }),
-        type: 'warning',
-      })
-    }
-    else {
-      sonner({
-        message: i18n.t('spaces.http.import.curlApplied'),
-        type: 'success',
-      })
-    }
+    const toast = formatCurlImportToast(data)
+    sonner({
+      message: toast.message,
+      type: toast.type,
+      ...(hadExistingContent
+        ? {
+            action: {
+              label: i18n.t('action.restore'),
+              onClick: () => {
+                if (
+                  currentRequest.value === targetRequest
+                  && currentDraft.value === targetDraft
+                ) {
+                  restoreCurlDraftSnapshot(targetDraft, previousSnapshot)
+                }
+              },
+            },
+            duration: 6000,
+          }
+        : {}),
+    })
   }
   catch (error) {
     if (
@@ -186,10 +217,16 @@ async function onImportCurl(command: string, onSuccess?: () => void) {
     ) {
       return
     }
-    sonner({
-      message: await extractHttpImportErrorMessage(error),
-      type: 'error',
-    })
+    const message = await extractHttpImportErrorMessage(error)
+    if (callbacks?.onError) {
+      callbacks.onError(message)
+    }
+    else {
+      sonner({
+        message,
+        type: 'error',
+      })
+    }
   }
   finally {
     isImportingCurl.value = false
@@ -260,12 +297,13 @@ async function onImportCurl(command: string, onSuccess?: () => void) {
       <div class="min-w-0 flex-1">
         <HttpVariableInput
           v-model="currentDraft.url"
+          :curl-import-disabled="!canImportCurl"
           :placeholder="i18n.t('spaces.http.editor.urlPlaceholder')"
           @paste-curl="(command) => onImportCurl(command)"
         />
       </div>
       <HttpCurlImportPopover
-        :disabled="isImportingCurl"
+        :disabled="!canImportCurl"
         @import="onImportCurl"
       />
       <HttpRequestSaveButton />
@@ -347,12 +385,18 @@ async function onImportCurl(command: string, onSuccess?: () => void) {
             >
               {{ i18n.t("spaces.http.editor.tabs.body") }}
               <HttpTabCount
-                :count="
+                v-if="
                   currentDraft.bodyType === 'multipart'
-                    ? (currentDraft.formData?.length ?? 0)
-                    : 0
+                    || currentDraft.bodyType === 'form-urlencoded'
                 "
+                :count="currentDraft.formData?.length ?? 0"
               />
+              <span
+                v-else-if="bodyIndicator"
+                class="bg-muted text-muted-foreground ml-1 inline-flex h-4 items-center justify-center rounded px-1.5 text-[10px] font-medium"
+              >
+                {{ bodyIndicator }}
+              </span>
             </Tabs.TabsTrigger>
             <Tabs.TabsTrigger value="auth">
               {{ i18n.t("spaces.http.editor.tabs.auth") }}

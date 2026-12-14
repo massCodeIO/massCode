@@ -109,6 +109,8 @@ describe('http-import routes with cURL', () => {
       query: [{ key: 'page', value: '2' }],
       url: 'https://api.example.com/items',
     })
+    expect(parsed.requests[0]).not.toHaveProperty('folderId')
+    expect(parsed.requests[0]).not.toHaveProperty('description')
 
     const badRes = await app.handle(
       new Request('http://localhost/http-import/parse-curl', {

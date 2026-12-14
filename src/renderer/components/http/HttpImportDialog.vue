@@ -37,6 +37,7 @@ watch(open, (value) => {
 })
 
 const fileInputRef = ref<HTMLInputElement>()
+const curlPanelRef = ref<{ focus?: () => void }>()
 const files = ref<ImportDialogFile[]>([])
 const curlText = ref('')
 const preview = ref<HttpImportPreviewResponse | null>(null)
@@ -45,8 +46,13 @@ const errorMessage = ref('')
 const isPreviewing = ref(false)
 const isApplying = ref(false)
 const isDraggingOver = ref(false)
+let previewToken = 0
 
 const { sonner } = useSonner()
+
+const hasCurlFileSelected = computed(() =>
+  files.value.some(file => /\.(?:curl|sh|txt)$/i.test(file.name)),
+)
 
 const hasImportableItems = computed(() => {
   if (!preview.value)
@@ -67,6 +73,7 @@ const totalRequests = computed(
 )
 
 function resetDialog() {
+  previewToken += 1
   isApplying.value = false
   isPreviewing.value = false
   files.value = []
@@ -84,13 +91,23 @@ watch(open, (isOpen) => {
 })
 watch(importDialogOpening, resetDialog)
 watch(importDialogTab, () => {
+  previewToken += 1
+  isPreviewing.value = false
   preview.value = null
   lastSummary.value = null
   errorMessage.value = ''
 })
+watch([open, importDialogTab], async ([isOpen, tab]) => {
+  if (!isOpen || tab !== 'curl')
+    return
+  await nextTick()
+  curlPanelRef.value?.focus?.()
+})
 watch(curlText, () => {
   if (importDialogTab.value !== 'curl')
     return
+  previewToken += 1
+  isPreviewing.value = false
   preview.value = null
   lastSummary.value = null
   errorMessage.value = ''
@@ -145,6 +162,7 @@ async function previewFiles(selectedFiles: File[]) {
   if (!selectedFiles.length)
     return
 
+  const ownToken = ++previewToken
   errorMessage.value = ''
   lastSummary.value = null
   isPreviewing.value = true
@@ -157,13 +175,13 @@ async function previewFiles(selectedFiles: File[]) {
       throw new Error(i18n.t('spaces.http.import.runtimeWarnings.fileLimit'))
     }
     const selected = await Promise.all(selectedFiles.map(readFile))
-    if (!report.isCurrent())
+    if (!report.isCurrent() || ownToken !== previewToken)
       return
     files.value = selected
     const { data } = await api.httpImport.postHttpImportPreview({
       files: files.value,
     })
-    if (!report.isCurrent())
+    if (!report.isCurrent() || ownToken !== previewToken)
       return
     preview.value = data
     report('previewed', {
@@ -172,14 +190,14 @@ async function previewFiles(selectedFiles: File[]) {
     })
   }
   catch (error) {
-    if (!report.isCurrent())
+    if (!report.isCurrent() || ownToken !== previewToken)
       return
     preview.value = null
     report('failed')
     errorMessage.value = await extractHttpImportErrorMessage(error)
   }
   finally {
-    if (report.isCurrent())
+    if (report.isCurrent() && ownToken === previewToken)
       isPreviewing.value = false
   }
 }
@@ -189,6 +207,7 @@ async function previewCurl() {
   if (!curlText.value.trim())
     return
 
+  const ownToken = ++previewToken
   errorMessage.value = ''
   lastSummary.value = null
   isPreviewing.value = true
@@ -196,7 +215,7 @@ async function previewCurl() {
     const { data } = await api.httpImport.postHttpImportPreview({
       curl: curlText.value,
     })
-    if (!report.isCurrent())
+    if (!report.isCurrent() || ownToken !== previewToken)
       return
     preview.value = data
     report('previewed', {
@@ -205,14 +224,14 @@ async function previewCurl() {
     })
   }
   catch (error) {
-    if (!report.isCurrent())
+    if (!report.isCurrent() || ownToken !== previewToken)
       return
     preview.value = null
     report('failed')
     errorMessage.value = await extractHttpImportErrorMessage(error)
   }
   finally {
-    if (report.isCurrent())
+    if (report.isCurrent() && ownToken === previewToken)
       isPreviewing.value = false
   }
 }
@@ -307,12 +326,14 @@ async function applyImport() {
           <Tabs.TabsList class="w-full">
             <Tabs.TabsTrigger
               value="files"
+              :disabled="isPreviewing || isApplying"
               class="flex-1"
             >
               {{ i18n.t("spaces.http.import.tabs.files") }}
             </Tabs.TabsTrigger>
             <Tabs.TabsTrigger
               value="curl"
+              :disabled="isPreviewing || isApplying"
               class="flex-1"
             >
               {{ i18n.t("spaces.http.import.tabs.curl") }}
@@ -326,7 +347,7 @@ async function applyImport() {
             <input
               ref="fileInputRef"
               type="file"
-              accept=".json,.yaml,.yml,.zip,.curl,.sh,application/json,application/yaml,application/x-yaml,application/zip,application/x-zip-compressed"
+              accept=".json,.yaml,.yml,.zip,.curl,.sh,.txt,application/json,application/yaml,application/x-yaml,application/zip,application/x-zip-compressed,text/plain"
               multiple
               class="hidden"
               @change="onFilesSelected"
@@ -378,6 +399,7 @@ async function applyImport() {
             class="mt-0"
           >
             <HttpImportCurlPanel
+              ref="curlPanelRef"
               v-model="curlText"
               :disabled="isPreviewing || isApplying"
               @preview="previewCurl"
@@ -494,7 +516,7 @@ async function applyImport() {
                   </UiText>
                 </div>
                 <div
-                  v-if="collection.sampleRequests?.length && importDialogTab === 'curl'"
+                  v-if="collection.sampleRequests?.length && (importDialogTab === 'curl' || hasCurlFileSelected)"
                   class="mt-1 space-y-1 border-t pt-1"
                 >
                   <div
@@ -517,6 +539,19 @@ async function applyImport() {
                       {{ sample.url }}
                     </UiText>
                   </div>
+                  <UiText
+                    v-if="collection.requests > collection.sampleRequests.length"
+                    as="div"
+                    variant="xs"
+                    muted
+                    class="pt-0.5"
+                  >
+                    {{
+                      i18n.t("spaces.http.import.moreRequests", {
+                        count: collection.requests - collection.sampleRequests.length,
+                      })
+                    }}
+                  </UiText>
                 </div>
               </div>
             </div>

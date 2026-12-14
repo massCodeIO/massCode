@@ -537,10 +537,14 @@
         "curlApply": "Apply",
         "curlApplied": "Request updated from cURL.",
         "curlMultipleNotice": "Imported the first of {{count}} cURL commands into this request.",
+        "moreWarnings": "(+{{count}} more)",
+        "moreRequests_one": "+{{count}} more request",
+        "moreRequests_other": "+{{count}} more requests",
         "curlErrors": {
           "empty": "Paste a cURL command to continue.",
           "notCurl": "Input does not start with a curl command.",
           "missingUrl": "Could not find a request URL in the cURL command.",
+          "unsupportedMethod": "Unsupported HTTP method in cURL command.",
           "unterminatedQuote": "Unterminated quote in cURL command."
         },
         "formats": "Select import files",

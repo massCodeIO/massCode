@@ -14,6 +14,7 @@ import {
 } from './cm-extensions/varInterpolation'
 
 interface Props {
+  curlImportDisabled?: boolean
   placeholder?: string
 }
 
@@ -107,7 +108,7 @@ function createState(doc: string): EditorState {
       EditorView.domEventHandlers({
         paste(event) {
           const pasted = event.clipboardData?.getData('text/plain')
-          if (!pasted || !looksLikeCurlCommand(pasted))
+          if (props.curlImportDisabled || !pasted || !looksLikeCurlCommand(pasted))
             return false
           event.preventDefault()
           emit('pasteCurl', pasted)

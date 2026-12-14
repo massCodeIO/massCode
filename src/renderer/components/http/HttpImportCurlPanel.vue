@@ -12,6 +12,13 @@ const emit = defineEmits<{
 }>()
 
 const curlText = defineModel<string>({ default: '' })
+const panelRoot = ref<HTMLElement>()
+
+defineExpose({
+  focus: () => {
+    panelRoot.value?.querySelector('textarea')?.focus()
+  },
+})
 
 function onKeyDown(event: KeyboardEvent) {
   if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
@@ -23,7 +30,10 @@ function onKeyDown(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="space-y-2">
+  <div
+    ref="panelRoot"
+    class="space-y-2"
+  >
     <div class="flex items-center justify-between gap-2">
       <UiText
         as="div"

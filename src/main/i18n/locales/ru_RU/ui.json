@@ -546,10 +546,16 @@
         "curlApply": "Применить",
         "curlApplied": "Запрос обновлён из cURL.",
         "curlMultipleNotice": "В текущий запрос импортирована первая из {{count}} команд cURL.",
+        "moreWarnings": "(и ещё {{count}})",
+        "moreRequests_one": "Ещё {{count}} запрос",
+        "moreRequests_few": "Ещё {{count}} запроса",
+        "moreRequests_many": "Ещё {{count}} запросов",
+        "moreRequests_other": "Ещё {{count}} запроса",
         "curlErrors": {
           "empty": "Вставьте команду cURL для продолжения.",
           "notCurl": "Введённый текст не начинается с команды curl.",
           "missingUrl": "Не удалось найти URL запроса в команде cURL.",
+          "unsupportedMethod": "Неподдерживаемый HTTP-метод в команде cURL.",
           "unterminatedQuote": "Незакрытая кавычка в команде cURL."
         },
         "formats": "Выбрать файлы импорта",

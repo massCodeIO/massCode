@@ -37,7 +37,7 @@ If you are looking for a Postman alternative for local API testing, massCode can
 | AI & MCP | Optional BYOK / local [AI Assistant](/documentation/ai) + built-in local [MCP server](/documentation/mcp/) across Code, Notes, and HTTP | Postman AI features in cloud plans |
 | Other workspaces | Snippets, notes, tasks, math, drawings, tools | API-focused |
 
-Postman's [local-use documentation](https://learning.postman.com/help/faqs/postman-configuration/can-i-use-postman-locally) distinguishes its offline lightweight client from [Native Git](https://learning.postman.com/v11/docs/use/native-git/overview), which works with local collection files but requires sign-in. See [Postman pricing](https://www.postman.com/pricing/) for current plan availability and limits. massCode capabilities updated December 12, 2026.
+Postman's [local-use documentation](https://learning.postman.com/help/faqs/postman-configuration/can-i-use-postman-locally) distinguishes its offline lightweight client from [Native Git](https://learning.postman.com/v11/docs/use/native-git/overview), which works with local collection files but requires sign-in. See [Postman pricing](https://www.postman.com/pricing/) for current plan availability and limits. massCode capabilities updated December 14, 2026.
 
 ## Where massCode fits better
 
@@ -74,7 +74,7 @@ Postman is the stronger choice when your team depends on cloud governance, CLI/C
 
 ## Migrating from Postman to massCode
 
-Export a **Postman Collection v2.1 JSON** file and, optionally, a **Postman Environment JSON** file. Open import in massCode's HTTP space, select the files together, and review the preview before importing.
+Export a **Postman Collection v2.1 JSON** file and, optionally, a **Postman Environment JSON** file. Open import in massCode's HTTP space, select the files together, and review the preview before importing. For individual requests, you can also paste cURL commands directly into the request URL bar or into the Import dialog (**cURL** tab).
 
 Collection and folder settings remain in their original scopes, including supported auth, variables, and scripts. Request headers are preserved. GraphQL query bodies, variables, and operation selection are preserved, as are supported form and binary file references. Reselect files whose paths are unavailable on this device.
 

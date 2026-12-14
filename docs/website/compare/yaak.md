@@ -13,7 +13,7 @@ description: "Compare massCode and Yaak for local API testing: licensing, HTTP/G
 - **Yaak** is a fast native desktop API client created by Gregory Schier. Its source code on GitHub (`mountain-loop/yaak`) is MIT-licensed, while official prebuilt binaries are free for personal use and require a paid commercial license after a 30-day trial (Individual $79/year, Lifetime $349, or Business $149/user/year). It covers HTTP, GraphQL (with schema introspection), gRPC, WebSocket, and SSE, alongside optional plain-YAML Git directory sync with encrypted secrets, a plugin system, `@yaakapp/cli`, and built-in MCP support.
 - **massCode** is free and open source under [AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE) for both personal and commercial use. Its [HTTP space](/documentation/http/) handles HTTP, GraphQL, and WebSocket workflows with collection inheritance, OS-keychain secrets, assertions, JavaScript tests, a desktop Folder Runner, and 29 code generators—inside the same workspace as [Code snippets](/documentation/code/library), [Notes](/documentation/notes/), [Tasks](/documentation/notes/tasks), [Math](/documentation/math/), [Excalidraw Drawings](/documentation/drawings/), 19 [dev tools](/documentation/tools/), a BYOK [AI Assistant](/documentation/ai), and a local [MCP server](/documentation/mcp/).
 
-[Try massCode](/download/): import an OpenAPI, Postman, or Bruno collection and keep requests next to your snippets and notes.
+[Try massCode](/download/): import an OpenAPI, Postman, or Bruno collection—or paste cURL commands—and keep requests next to your snippets and notes.
 
 ## At a glance
 
@@ -67,10 +67,10 @@ Regular environment variables, collection defaults, headers, and scripts in mass
 
 ## Migrating from Yaak to massCode
 
-massCode imports **OpenAPI JSON/YAML**, **Postman Collection v2.1 JSON** (plus Environment JSON), and **Bruno OpenCollection YAML/ZIP**, and has **no direct importer for Yaak's YAML directory format or raw cURL commands**.
+massCode imports **OpenAPI JSON/YAML**, **Postman Collection v2.1 JSON** (plus Environment JSON), **Bruno OpenCollection YAML/ZIP**, and **cURL commands** (pasted directly or from `.curl`/`.sh`/`.txt` files), and has **no direct importer for Yaak's native YAML directory format**.
 
-1. Export your collection from Yaak to a supported interchange format (such as **OpenAPI** or **Postman Collection** format).
-2. Open **Import** in massCode's HTTP space, select the exported file, and review the preview warnings.
+1. Export your collection from Yaak to a supported interchange format (such as **OpenAPI** or **Postman Collection** format), or copy individual requests using **Copy as cURL**.
+2. Open **Import** in massCode's HTTP space to import the exported file or cURL batch—or paste a `curl` command directly into a request URL field—and review any preview warnings.
 3. Re-create credentials as OS-keychain [Secret variables](/documentation/http/environments#secret-variables) for any <code v-pre>{{variable}}</code> placeholders, verify inherited auth scopes, and adapt any Yaak template syntax or dynamic scripts to massCode assertions and its `mc` API.
 4. Run through a request flow manually or with [Folder Runner](/documentation/http/runner) before retiring your Yaak workspace. See [Importing HTTP Collections](/documentation/http/importing).
 
@@ -92,7 +92,7 @@ No. massCode supports HTTP/1.1 & HTTP/2, GraphQL POST queries and mutations (wit
 
 ### Can massCode import Yaak YAML directories or cURL commands directly?
 
-No. massCode supports importing OpenAPI JSON/YAML, Postman Collection v2.1 JSON (and Environment JSON), and Bruno OpenCollection YAML/ZIP, with no direct Yaak YAML or cURL importer. Export to OpenAPI or Postman JSON first, then import into massCode. See [Importing HTTP Collections](/documentation/http/importing).
+massCode imports **cURL commands directly**—through **Import → cURL**, `.curl`/`.sh`/`.txt` files, the **Import cURL** button next to the URL field, or by pasting a `curl` command into the request URL field. It supports OpenAPI JSON/YAML, Postman Collection v2.1 JSON (plus Environment JSON), and Bruno OpenCollection YAML/ZIP, with **no direct importer for Yaak's native YAML directory format**. Export Yaak collections to OpenAPI/Postman JSON first, or copy requests as cURL, then import into massCode. See [Importing HTTP Collections](/documentation/http/importing).
 
 ### How do MCP and CLI workflows compare between massCode and Yaak?
 
@@ -104,7 +104,7 @@ Yaak can encrypt secret variables directly inside its Git-synced YAML directory 
 
 ## Try massCode
 
-[Download massCode](/download/) and import an OpenAPI, Postman, or Bruno collection to try local HTTP testing beside your code snippets, notes, and MCP workflows.
+[Download massCode](/download/) and import an OpenAPI, Postman, or Bruno collection—or paste cURL commands—to try local HTTP testing beside your code snippets, notes, and MCP workflows.
 
 ## Related comparisons
 

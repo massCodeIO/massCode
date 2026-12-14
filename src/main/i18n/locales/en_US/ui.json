@@ -67,7 +67,9 @@
       "newHttpFolder": "New HTTP folder",
       "newHttpFolderSubtitle": "Create a folder inside the current HTTP collection or folder",
       "importHttpCollection": "Import HTTP collection",
-      "importHttpCollectionSubtitle": "Import OpenAPI, Postman, or Bruno collection files",
+      "importHttpCollectionSubtitle": "Import OpenAPI, Postman, Bruno files, or cURL commands",
+      "importHttpCurl": "Import cURL",
+      "importHttpCurlSubtitle": "Paste a cURL command from DevTools or API docs to preview and import",
       "openPreferences": "Open preferences",
       "openPreferencesSubtitle": "Change massCode settings",
       "enableSemanticSearch": "Turn on semantic search",
@@ -491,6 +493,7 @@
       "noUrl": "No URL",
       "action": {
         "import": "Import",
+        "importCurl": "Import cURL",
         "newRequest": "New request",
         "newEnvironment": "New environment",
         "manageEnvironments": "Manage environments",
@@ -522,7 +525,28 @@
       },
       "import": {
         "title": "Import HTTP collection",
-        "description": "Import OpenAPI JSON/YAML, Postman Collection v2.1 JSON, Postman Environment JSON, and Bruno OpenCollection YAML or ZIP files.",
+        "description": "Import OpenAPI JSON/YAML, Postman Collection v2.1 JSON, Postman Environment JSON, Bruno OpenCollection YAML/ZIP files, or cURL commands.",
+        "tabs": {
+          "files": "Files",
+          "curl": "cURL"
+        },
+        "curlLabel": "Paste cURL command",
+        "curlHint": "Paste one or more curl '...' commands from Chrome DevTools or API docs. Press ⌘/Ctrl+Enter to continue.",
+        "curlPlaceholder": "curl 'https://api.example.com/users' -H 'Accept: application/json'",
+        "curlPreview": "Preview",
+        "curlApply": "Apply",
+        "curlApplied": "Request updated from cURL.",
+        "curlMultipleNotice": "Imported the first of {{count}} cURL commands into this request.",
+        "moreWarnings": "(+{{count}} more)",
+        "moreRequests_one": "+{{count}} more request",
+        "moreRequests_other": "+{{count}} more requests",
+        "curlErrors": {
+          "empty": "Paste a cURL command to continue.",
+          "notCurl": "Input does not start with a curl command.",
+          "missingUrl": "Could not find a request URL in the cURL command.",
+          "unsupportedMethod": "Unsupported HTTP method in cURL command.",
+          "unterminatedQuote": "Unterminated quote in cURL command."
+        },
         "formats": "Select import files",
         "postman": "Postman Collection",
         "postmanHint": "Choose one collection JSON and, optionally, an environment JSON.",

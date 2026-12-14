@@ -1,6 +1,6 @@
 ---
 title: Importing HTTP Collections
-description: "Import OpenAPI, Postman, and Bruno collections into the massCode HTTP space."
+description: "Import OpenAPI, Postman, Bruno collections, and cURL commands into the massCode HTTP space."
 ---
 
 # Importing Collections
@@ -16,6 +16,7 @@ HTTP import supports:
 - **Postman Environment JSON** - optional environment file imported together with a Postman collection.
 - **Bruno OpenCollection YAML** - imports single-file Bruno OpenCollection exports.
 - **Bruno OpenCollection ZIP** - imports zipped Bruno OpenCollection exports.
+- **cURL commands** - imports pasted `curl` commands (or `.curl`, `.sh`, `.txt` files) from DevTools or API docs.
 
 ## Moving from Postman or Bruno
 
@@ -26,6 +27,7 @@ Start with one collection and verify a complete request flow before importing th
 | Postman | Collection v2.1 JSON and, optionally, an environment JSON | Collection/folder variables, auth, and scripts remain in their original scopes. None, inherited, Basic, Bearer, and API Key auth are supported. GraphQL and binary bodies are supported; review warnings for unsupported features. |
 | Bruno | OpenCollection YAML or an OpenCollection ZIP export | Native `.bru` files are not an import format. Review inherited auth: configure it on each request after import. API key auth is converted to a header or query entry. |
 | OpenAPI | A JSON or YAML specification | Generated requests are a starting point. Review the server URL, authentication, and example values before sending. |
+| cURL | Pasted `curl` commands or `.curl` / `.sh` / `.txt` files | Supports Chrome DevTools Bash/CMD escaping, methods, headers, cookies, query params, bodies, forms, and Basic/Bearer helpers. Unsupported flags and `@file` paths produce warnings. |
 
 massCode uses one active environment at a time. For Postman, collection/folder variables remain defaults beneath the selected environment and Session. Bruno bundled collection variables may instead become a separate `<Collection> Variables` environment; combine any values you need with the environment you plan to select. Check the Variables inspector after import.
 
@@ -38,7 +40,7 @@ Supported scripts and Bruno assertions are converted into massCode rules and the
 
 ## Opening Import
 
-Open **HTTP**, click **+** at the top of the sidebar, and choose **Import**. You can also use the HTTP import action in the command palette.
+Open **HTTP**, click **+** at the top of the sidebar, and choose **Import** (or **Import cURL** to jump straight to the cURL tab). You can also click **Import cURL** in the empty editor state, or use **Import HTTP collection** / **Import cURL** in the command palette.
 
 ## Selecting Files
 
@@ -64,6 +66,32 @@ The preview includes:
 - warnings for skipped or unsupported features
 
 Click **Import** to create the previewed items in the HTTP space.
+
+## Importing cURL Commands
+
+### Import into a collection
+
+1. Open the import dialog on the **cURL** tab (or select `.curl`, `.sh`, or `.txt` files on the **Files** tab).
+2. Paste one or more `curl` commands from Chrome DevTools (**Copy as cURL (bash)** or **Copy as cURL (cmd)**) or API documentation.
+3. Click **Preview** (or press <kbd>⌘+Enter</kbd> on macOS / <kbd>Ctrl+Enter</kbd> on Windows and Linux). The preview lists up to 20 parsed requests (and shows how many more are included) and any compatibility warnings before writing to your vault.
+4. Click **Import** to create the collection and requests.
+
+### Quick import into the open request
+
+When editing an HTTP request:
+
+- **Paste directly into the URL field:** pasting text that starts with `curl` automatically parses the command and populates method, URL, params, headers, body, and auth.
+- **Import cURL button:** click the **Import cURL** button next to the URL field, paste a command, and click **Apply** (or press <kbd>⌘+Enter</kbd> / <kbd>Ctrl+Enter</kbd>). Closing the panel without clicking **Cancel** keeps your pasted command if you reopen it.
+
+Quick import updates the active draft without autosaving. If the request already had content, the notification offers **Restore** to revert to the previous draft. If multiple commands are pasted into a single request, massCode imports the first command and shows a notice.
+
+### Supported syntax and compatibility
+
+- **Methods & URL flags:** `-X`/`--request`, `-I`/`--head`, `-G`/`--get`, and `--url`, including query parameter extraction from URLs and `--get` data flags.
+- **Headers & cookies:** `-H`/`--header`, `-A`/`--user-agent`, `-e`/`--referer`, and inline `-b`/`--cookie` `key=value` strings (explicit `-H` headers override defaults regardless of flag order).
+- **Auth helpers:** `-u`/`--user` (Basic Auth) and `--oauth2-bearer` (Bearer Token); when an explicit `Authorization` header is also present, the header is kept and a warning is reported.
+- **Bodies & forms:** `-d`/`--data`/`--data-ascii`/`--data-raw`/`--data-binary`/`--data-urlencode`/`--json` (including `@file` path references as binary with a warning) and `-F`/`--form`/`--form-string`.
+- **Escaping & shell cleanup:** Chrome DevTools Bash ANSI-C `$'...'` strings, Windows CMD `^"` caret escaping, `--compressed`, trailing pipes/redirects (`|`, `>`), and `##` comment headings used as request names. Unsupported flags (such as proxies or timeouts) and `@file` warnings are reported in the preview or import notification.
 
 
 ## Where Imported Data Goes
@@ -137,7 +165,7 @@ Scripts, request definitions and environment values may contain credentials. Ori
 
 ## Import Limits
 
-Import up to 1,000 requests from up to 1,000 files, with up to 2 MiB per JSON/YAML file and a 16 MiB total input budget. Archives also have a 16 MiB expanded budget. Excessive nesting, recursive YAML aliases and damaged input are rejected. Each request supports at most 100 imported assertions, 100 inherited script blocks and a 64,000-character source budget, within the local limit of 64 KiB per phase; unsupported or excess rules are reported in preview.
+Import up to 1,000 requests from up to 1,000 files, with up to 2 MiB per file or cURL input and a 16 MiB total input budget. Archives also have a 16 MiB expanded budget. Excessive nesting, recursive YAML aliases and damaged input are rejected. Each request supports at most 100 imported assertions, 100 inherited script blocks and a 64,000-character source budget, within the local limit of 64 KiB per phase; unsupported or excess rules are reported in preview.
 
 HTTP currently provides collection import, not a collection export workflow. Importing again creates another collection; it does not synchronize with or update the source tool.
 

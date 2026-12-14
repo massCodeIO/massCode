@@ -10,7 +10,7 @@ import {
   useHttpSearch,
 } from '@/composables'
 import { i18n } from '@/electron'
-import { Layers, Plus, Search, Send, Star, Upload, X } from 'lucide-vue-next'
+import { Layers, Plus, Search, Send, Star, Terminal, Upload, X } from 'lucide-vue-next'
 
 const favorites = defineModel<boolean>('favorites', { default: false })
 const { httpState, isFocusedSearch } = useHttpApp()
@@ -20,9 +20,9 @@ const { createHttpFolderAndSelect } = useHttpFolders()
 const isCreateMenuOpen = ref(false)
 const { openHttpImportDialog } = useHttpImportDialog()
 
-function openImport() {
+function openImport(tab: 'files' | 'curl' = 'files') {
   isCreateMenuOpen.value = false
-  openHttpImportDialog()
+  openHttpImportDialog(undefined, undefined, { tab })
 }
 
 async function create(kind: 'collection' | 'request') {
@@ -112,7 +112,7 @@ async function create(kind: 'collection' | 'request') {
           variant="ghost"
           size="sm"
           class="justify-start"
-          @click="openImport"
+          @click="openImport('files')"
         >
           <Upload class="size-4" />
           <UiText
@@ -121,6 +121,21 @@ async function create(kind: 'collection' | 'request') {
             class="leading-5 text-inherit"
           >
             {{ i18n.t("spaces.http.action.import") }}
+          </UiText>
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          class="justify-start"
+          @click="openImport('curl')"
+        >
+          <Terminal class="size-4" />
+          <UiText
+            variant="base"
+            weight="medium"
+            class="leading-5 text-inherit"
+          >
+            {{ i18n.t("spaces.http.action.importCurl") }}
           </UiText>
         </Button>
       </Popover.PopoverContent>

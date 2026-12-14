@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { Button } from '@/components/ui/shadcn/button'
 import * as Tabs from '@/components/ui/shadcn/tabs'
 import {
   useHttpExecute,
+  useHttpImportDialog,
   useHttpRequests,
   useNavigationHistory,
+  useSonner,
 } from '@/composables'
 import { useNativeHttpPanelBridge } from '@/composables/ai/nativeBridges'
 import { useHttpRuntime } from '@/composables/spaces/http/useHttpRuntime'
@@ -11,13 +14,24 @@ import { useHttpUi } from '@/composables/spaces/http/useHttpUi'
 import { useHttpWebSocket } from '@/composables/spaces/http/useHttpWebSocket'
 import { i18n } from '@/electron'
 import { navigateBack, navigateForward } from '@/ipc/listeners/deepLinks'
+import { api } from '@/services/api'
 import {
   ChevronLeft,
   ChevronRight,
   LoaderCircle,
   Send,
   Square,
+  Terminal,
 } from 'lucide-vue-next'
+import {
+  applyParsedCurlToDraft,
+  canApplyCurlToRequest,
+  captureCurlDraftSnapshot,
+  extractHttpImportErrorMessage,
+  formatCurlImportToast,
+  hasMeaningfulCurlDraftContent,
+  restoreCurlDraftSnapshot,
+} from './curlImport'
 
 const { currentDraft, currentRequest } = useHttpRequests()
 const { executeCurrentRequest, isExecuting, cancelRequest } = useHttpExecute()
@@ -31,8 +45,11 @@ const {
   saveError,
   conflict,
 } = useHttpRuntime()
-const { isWebSocket } = useHttpWebSocket()
+const { active: isWebSocketActive, isWebSocket } = useHttpWebSocket()
 const { canGoBack, canGoForward } = useNavigationHistory()
+const { openHttpImportDialog } = useHttpImportDialog()
+const { sonner } = useSonner()
+const isImportingCurl = ref(false)
 
 const activeTab = ref<
   | 'settings'
@@ -102,6 +119,27 @@ const authIndicator = computed(() => {
     return null
   return type
 })
+const bodyIndicator = computed(() => {
+  const draft = currentDraft.value
+  if (!draft)
+    return null
+  if (draft.bodyType === 'multipart' || draft.bodyType === 'form-urlencoded')
+    return null
+  if (!draft.body?.trim())
+    return null
+  return draft.bodyType
+})
+const canImportCurl = computed(() =>
+  canApplyCurlToRequest({
+    hasDraft: Boolean(currentDraft.value),
+    hasRequest: Boolean(currentRequest.value),
+    isExecuting: isExecuting.value,
+    isImporting: isImportingCurl.value,
+    isWebSocketActive: isWebSocketActive.value,
+    pendingCloudDownload: currentRequest.value?.pendingCloudDownload,
+    runtimeState: currentRequest.value?.runtimeState,
+  }),
+)
 
 const isHistoryVisible = computed(() => canGoBack.value || canGoForward.value)
 
@@ -116,6 +154,84 @@ function onForwardClick() {
 async function onSend() {
   await executeCurrentRequest()
 }
+
+function openCurlImportDialog() {
+  openHttpImportDialog(undefined, undefined, { tab: 'curl' })
+}
+
+async function onImportCurl(
+  command: string,
+  callbacks?: { onError?: (message: string) => void, onSuccess?: () => void },
+) {
+  const targetRequest = currentRequest.value
+  const targetDraft = currentDraft.value
+  if (!canImportCurl.value || !targetRequest || !targetDraft)
+    return
+
+  isImportingCurl.value = true
+  try {
+    const { data } = await api.httpImport.postHttpImportParseCurl({ command })
+    if (
+      currentRequest.value !== targetRequest
+      || currentDraft.value !== targetDraft
+      || currentRequest.value.runtimeState !== 'ready'
+      || currentRequest.value.pendingCloudDownload
+    ) {
+      return
+    }
+    const parsed = data.requests[0]
+    if (!parsed)
+      return
+
+    const previousSnapshot = captureCurlDraftSnapshot(targetDraft)
+    const hadExistingContent = hasMeaningfulCurlDraftContent(previousSnapshot)
+    applyParsedCurlToDraft(targetDraft, parsed)
+    callbacks?.onSuccess?.()
+
+    const toast = formatCurlImportToast(data)
+    sonner({
+      message: toast.message,
+      type: toast.type,
+      ...(hadExistingContent
+        ? {
+            action: {
+              label: i18n.t('action.restore'),
+              onClick: () => {
+                if (
+                  currentRequest.value === targetRequest
+                  && currentDraft.value === targetDraft
+                ) {
+                  restoreCurlDraftSnapshot(targetDraft, previousSnapshot)
+                }
+              },
+            },
+            duration: 6000,
+          }
+        : {}),
+    })
+  }
+  catch (error) {
+    if (
+      currentRequest.value !== targetRequest
+      || currentDraft.value !== targetDraft
+    ) {
+      return
+    }
+    const message = await extractHttpImportErrorMessage(error)
+    if (callbacks?.onError) {
+      callbacks.onError(message)
+    }
+    else {
+      sonner({
+        message,
+        type: 'error',
+      })
+    }
+  }
+  finally {
+    isImportingCurl.value = false
+  }
+}
 </script>
 
 <template>
@@ -128,8 +244,16 @@ async function onSend() {
     >
       <HttpPanelActions />
     </div>
-    <div class="text-muted-foreground flex flex-1 items-center justify-center">
-      {{ i18n.t("spaces.http.editor.noSelected") }}
+    <div class="text-muted-foreground flex flex-1 flex-col items-center justify-center gap-3">
+      <span>{{ i18n.t("spaces.http.editor.noSelected") }}</span>
+      <Button
+        variant="outline"
+        size="sm"
+        @click="openCurlImportDialog"
+      >
+        <Terminal class="size-4" />
+        {{ i18n.t("spaces.http.action.importCurl") }}
+      </Button>
     </div>
   </div>
   <div
@@ -173,9 +297,15 @@ async function onSend() {
       <div class="min-w-0 flex-1">
         <HttpVariableInput
           v-model="currentDraft.url"
+          :curl-import-disabled="!canImportCurl"
           :placeholder="i18n.t('spaces.http.editor.urlPlaceholder')"
+          @paste-curl="(command) => onImportCurl(command)"
         />
       </div>
+      <HttpCurlImportPopover
+        :disabled="!canImportCurl"
+        @import="onImportCurl"
+      />
       <HttpRequestSaveButton />
       <HttpWebsocketConnectionAction v-if="isWebSocket" />
       <UiActionButton
@@ -255,12 +385,18 @@ async function onSend() {
             >
               {{ i18n.t("spaces.http.editor.tabs.body") }}
               <HttpTabCount
-                :count="
+                v-if="
                   currentDraft.bodyType === 'multipart'
-                    ? (currentDraft.formData?.length ?? 0)
-                    : 0
+                    || currentDraft.bodyType === 'form-urlencoded'
                 "
+                :count="currentDraft.formData?.length ?? 0"
               />
+              <span
+                v-else-if="bodyIndicator"
+                class="bg-muted text-muted-foreground ml-1 inline-flex h-4 items-center justify-center rounded px-1.5 text-[10px] font-medium"
+              >
+                {{ bodyIndicator }}
+              </span>
             </Tabs.TabsTrigger>
             <Tabs.TabsTrigger value="auth">
               {{ i18n.t("spaces.http.editor.tabs.auth") }}

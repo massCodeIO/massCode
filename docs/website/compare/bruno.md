@@ -34,7 +34,7 @@ Bruno focuses on API collections, testing, and command-line automation. massCode
 | AI & MCP | Optional BYOK / local [AI Assistant](/documentation/ai) + built-in local [MCP server](/documentation/mcp/) across Code, Notes, and HTTP | Separate AI integrations; check current paid edition features |
 | Other workspaces | Snippets, notes, tasks, math, drawings, tools | API-focused |
 
-Bruno documents its [local collection model](https://docs.usebruno.com/get-started/bruno-basics/create-a-collection) and [MIT core license](https://github.com/usebruno/bruno/blob/main/license.md). HTTP, GraphQL, gRPC, scripting, and testing are included in its free offering; see [Bruno pricing](https://www.usebruno.com/pricing) for current paid enhancements. massCode capabilities updated December 12, 2026.
+Bruno documents its [local collection model](https://docs.usebruno.com/get-started/bruno-basics/create-a-collection) and [MIT core license](https://github.com/usebruno/bruno/blob/main/license.md). HTTP, GraphQL, gRPC, scripting, and testing are included in its free offering; see [Bruno pricing](https://www.usebruno.com/pricing) for current paid enhancements. massCode capabilities updated December 14, 2026.
 
 ## Where massCode fits better
 
@@ -63,7 +63,7 @@ Bruno is the stronger choice when you need a dedicated API client with CLI/CI au
 
 ## Migrating from Bruno to massCode
 
-Export a Bruno collection as **OpenCollection YAML** or an **OpenCollection ZIP** archive, then select it in massCode's HTTP import dialog. Native `.bru` files and ZIP archives containing `.bru` files are not supported import formats.
+Export a Bruno collection as **OpenCollection YAML** or an **OpenCollection ZIP** archive, then select it in massCode's HTTP import dialog. Native `.bru` files and ZIP archives containing `.bru` files are not supported import formats. Individual requests can also be imported directly from cURL commands; see [Importing cURL Commands](/documentation/http/importing#importing-curl-commands).
 
 Preview shows imported items and compatibility warnings. Supported declarative assertions and a limited subset of scripts are converted to massCode rules and its `mc` API. Unsupported active scripts block the affected request until you adapt the code and remove the blocker. Imported code requires explicit local trust before execution; trust alone does not fix incompatible scripts.
 

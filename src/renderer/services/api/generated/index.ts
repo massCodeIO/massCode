@@ -602,6 +602,33 @@ export type HttpFoldersResponse = {
       password?: string;
     };
     runtime: {
+      transport?: {
+        /**
+         * @min 0
+         * @multipleOf 1
+         * @max 2147483647
+         */
+        timeoutMs?: number;
+        /**
+         * @min 0
+         * @multipleOf 1
+         * @max 9007199254740991
+         */
+        maxResponseBytes?: number;
+        protocolVersion?: "http1" | "auto" | "http2";
+        encodeUrl?: boolean;
+        followOriginalHttpMethod?: boolean;
+        followAuthorizationHeader?: boolean;
+        removeRefererHeaderOnRedirect?: boolean;
+        followRedirects?: boolean;
+        /**
+         * @min 0
+         * @multipleOf 1
+         * @max 100
+         */
+        maxRedirects?: number;
+        skipCertificateVerification?: boolean;
+      };
       scripts?: {
         /** @maxLength 65536 */
         preRequest: string;
@@ -651,33 +678,6 @@ export type HttpFoldersResponse = {
           | null
           | (string | number | boolean | null)[];
       }[];
-      transport?: {
-        /**
-         * @min 0
-         * @multipleOf 1
-         * @max 2147483647
-         */
-        timeoutMs?: number;
-        /**
-         * @min 0
-         * @multipleOf 1
-         * @max 9007199254740991
-         */
-        maxResponseBytes?: number;
-        protocolVersion?: "http1" | "auto" | "http2";
-        encodeUrl?: boolean;
-        followOriginalHttpMethod?: boolean;
-        followAuthorizationHeader?: boolean;
-        removeRefererHeaderOnRedirect?: boolean;
-        followRedirects?: boolean;
-        /**
-         * @min 0
-         * @multipleOf 1
-         * @max 100
-         */
-        maxRedirects?: number;
-        skipCertificateVerification?: boolean;
-      };
     };
   } | null;
   collectionConfigState?: "ready" | "invalid";
@@ -722,6 +722,33 @@ export type HttpFoldersTreeResponse = {
       password?: string;
     };
     runtime: {
+      transport?: {
+        /**
+         * @min 0
+         * @multipleOf 1
+         * @max 2147483647
+         */
+        timeoutMs?: number;
+        /**
+         * @min 0
+         * @multipleOf 1
+         * @max 9007199254740991
+         */
+        maxResponseBytes?: number;
+        protocolVersion?: "http1" | "auto" | "http2";
+        encodeUrl?: boolean;
+        followOriginalHttpMethod?: boolean;
+        followAuthorizationHeader?: boolean;
+        removeRefererHeaderOnRedirect?: boolean;
+        followRedirects?: boolean;
+        /**
+         * @min 0
+         * @multipleOf 1
+         * @max 100
+         */
+        maxRedirects?: number;
+        skipCertificateVerification?: boolean;
+      };
       scripts?: {
         /** @maxLength 65536 */
         preRequest: string;
@@ -771,33 +798,6 @@ export type HttpFoldersTreeResponse = {
           | null
           | (string | number | boolean | null)[];
       }[];
-      transport?: {
-        /**
-         * @min 0
-         * @multipleOf 1
-         * @max 2147483647
-         */
-        timeoutMs?: number;
-        /**
-         * @min 0
-         * @multipleOf 1
-         * @max 9007199254740991
-         */
-        maxResponseBytes?: number;
-        protocolVersion?: "http1" | "auto" | "http2";
-        encodeUrl?: boolean;
-        followOriginalHttpMethod?: boolean;
-        followAuthorizationHeader?: boolean;
-        removeRefererHeaderOnRedirect?: boolean;
-        followRedirects?: boolean;
-        /**
-         * @min 0
-         * @multipleOf 1
-         * @max 100
-         */
-        maxRedirects?: number;
-        skipCertificateVerification?: boolean;
-      };
     };
   } | null;
   collectionConfigState?: "ready" | "invalid";
@@ -843,6 +843,33 @@ export interface HttpFoldersUpdate {
       password?: string;
     };
     runtime: {
+      transport?: {
+        /**
+         * @min 0
+         * @multipleOf 1
+         * @max 2147483647
+         */
+        timeoutMs?: number;
+        /**
+         * @min 0
+         * @multipleOf 1
+         * @max 9007199254740991
+         */
+        maxResponseBytes?: number;
+        protocolVersion?: "http1" | "auto" | "http2";
+        encodeUrl?: boolean;
+        followOriginalHttpMethod?: boolean;
+        followAuthorizationHeader?: boolean;
+        removeRefererHeaderOnRedirect?: boolean;
+        followRedirects?: boolean;
+        /**
+         * @min 0
+         * @multipleOf 1
+         * @max 100
+         */
+        maxRedirects?: number;
+        skipCertificateVerification?: boolean;
+      };
       scripts?: {
         /** @maxLength 65536 */
         preRequest: string;
@@ -892,33 +919,6 @@ export interface HttpFoldersUpdate {
           | null
           | (string | number | boolean | null)[];
       }[];
-      transport?: {
-        /**
-         * @min 0
-         * @multipleOf 1
-         * @max 2147483647
-         */
-        timeoutMs?: number;
-        /**
-         * @min 0
-         * @multipleOf 1
-         * @max 9007199254740991
-         */
-        maxResponseBytes?: number;
-        protocolVersion?: "http1" | "auto" | "http2";
-        encodeUrl?: boolean;
-        followOriginalHttpMethod?: boolean;
-        followAuthorizationHeader?: boolean;
-        removeRefererHeaderOnRedirect?: boolean;
-        followRedirects?: boolean;
-        /**
-         * @min 0
-         * @multipleOf 1
-         * @max 100
-         */
-        maxRedirects?: number;
-        skipCertificateVerification?: boolean;
-      };
     };
   };
   name?: string;
@@ -933,6 +933,33 @@ export interface HttpFoldersUpdate {
 }
 
 export interface HttpRuntime {
+  transport?: {
+    /**
+     * @min 0
+     * @multipleOf 1
+     * @max 2147483647
+     */
+    timeoutMs?: number;
+    /**
+     * @min 0
+     * @multipleOf 1
+     * @max 9007199254740991
+     */
+    maxResponseBytes?: number;
+    protocolVersion?: "http1" | "auto" | "http2";
+    encodeUrl?: boolean;
+    followOriginalHttpMethod?: boolean;
+    followAuthorizationHeader?: boolean;
+    removeRefererHeaderOnRedirect?: boolean;
+    followRedirects?: boolean;
+    /**
+     * @min 0
+     * @multipleOf 1
+     * @max 100
+     */
+    maxRedirects?: number;
+    skipCertificateVerification?: boolean;
+  };
   scripts?: {
     /** @maxLength 65536 */
     preRequest: string;
@@ -982,37 +1009,37 @@ export interface HttpRuntime {
       | null
       | (string | number | boolean | null)[];
   }[];
-  transport?: {
-    /**
-     * @min 0
-     * @multipleOf 1
-     * @max 2147483647
-     */
-    timeoutMs?: number;
-    /**
-     * @min 0
-     * @multipleOf 1
-     * @max 9007199254740991
-     */
-    maxResponseBytes?: number;
-    protocolVersion?: "http1" | "auto" | "http2";
-    encodeUrl?: boolean;
-    followOriginalHttpMethod?: boolean;
-    followAuthorizationHeader?: boolean;
-    removeRefererHeaderOnRedirect?: boolean;
-    followRedirects?: boolean;
-    /**
-     * @min 0
-     * @multipleOf 1
-     * @max 100
-     */
-    maxRedirects?: number;
-    skipCertificateVerification?: boolean;
-  };
 }
 
 export interface HttpRuntimeSave {
   runtime: {
+    transport?: {
+      /**
+       * @min 0
+       * @multipleOf 1
+       * @max 2147483647
+       */
+      timeoutMs?: number;
+      /**
+       * @min 0
+       * @multipleOf 1
+       * @max 9007199254740991
+       */
+      maxResponseBytes?: number;
+      protocolVersion?: "http1" | "auto" | "http2";
+      encodeUrl?: boolean;
+      followOriginalHttpMethod?: boolean;
+      followAuthorizationHeader?: boolean;
+      removeRefererHeaderOnRedirect?: boolean;
+      followRedirects?: boolean;
+      /**
+       * @min 0
+       * @multipleOf 1
+       * @max 100
+       */
+      maxRedirects?: number;
+      skipCertificateVerification?: boolean;
+    };
     scripts?: {
       /** @maxLength 65536 */
       preRequest: string;
@@ -1062,33 +1089,6 @@ export interface HttpRuntimeSave {
         | null
         | (string | number | boolean | null)[];
     }[];
-    transport?: {
-      /**
-       * @min 0
-       * @multipleOf 1
-       * @max 2147483647
-       */
-      timeoutMs?: number;
-      /**
-       * @min 0
-       * @multipleOf 1
-       * @max 9007199254740991
-       */
-      maxResponseBytes?: number;
-      protocolVersion?: "http1" | "auto" | "http2";
-      encodeUrl?: boolean;
-      followOriginalHttpMethod?: boolean;
-      followAuthorizationHeader?: boolean;
-      removeRefererHeaderOnRedirect?: boolean;
-      followRedirects?: boolean;
-      /**
-       * @min 0
-       * @multipleOf 1
-       * @max 100
-       */
-      maxRedirects?: number;
-      skipCertificateVerification?: boolean;
-    };
   };
   expectedRevision: string;
 }
@@ -1101,6 +1101,33 @@ export interface HttpRequestItemResponse {
   contentRevision: string | null;
   runtimeRevision: string | null;
   runtime: {
+    transport?: {
+      /**
+       * @min 0
+       * @multipleOf 1
+       * @max 2147483647
+       */
+      timeoutMs?: number;
+      /**
+       * @min 0
+       * @multipleOf 1
+       * @max 9007199254740991
+       */
+      maxResponseBytes?: number;
+      protocolVersion?: "http1" | "auto" | "http2";
+      encodeUrl?: boolean;
+      followOriginalHttpMethod?: boolean;
+      followAuthorizationHeader?: boolean;
+      removeRefererHeaderOnRedirect?: boolean;
+      followRedirects?: boolean;
+      /**
+       * @min 0
+       * @multipleOf 1
+       * @max 100
+       */
+      maxRedirects?: number;
+      skipCertificateVerification?: boolean;
+    };
     scripts?: {
       /** @maxLength 65536 */
       preRequest: string;
@@ -1150,33 +1177,6 @@ export interface HttpRequestItemResponse {
         | null
         | (string | number | boolean | null)[];
     }[];
-    transport?: {
-      /**
-       * @min 0
-       * @multipleOf 1
-       * @max 2147483647
-       */
-      timeoutMs?: number;
-      /**
-       * @min 0
-       * @multipleOf 1
-       * @max 9007199254740991
-       */
-      maxResponseBytes?: number;
-      protocolVersion?: "http1" | "auto" | "http2";
-      encodeUrl?: boolean;
-      followOriginalHttpMethod?: boolean;
-      followAuthorizationHeader?: boolean;
-      removeRefererHeaderOnRedirect?: boolean;
-      followRedirects?: boolean;
-      /**
-       * @min 0
-       * @multipleOf 1
-       * @max 100
-       */
-      maxRedirects?: number;
-      skipCertificateVerification?: boolean;
-    };
   } | null;
   runtimeState: "ready" | "pending" | "invalid" | "unsupported";
   id: number;
@@ -1444,7 +1444,8 @@ export type HttpHistoryResponse = {
 }[];
 
 export interface HttpImportApplyInput {
-  files: {
+  curl?: string;
+  files?: {
     content: string;
     encoding?: "text" | "base64";
     name: string;
@@ -1465,8 +1466,62 @@ export interface HttpImportApplyResponse {
   }[];
 }
 
+export interface HttpImportParseCurlInput {
+  command: string;
+}
+
+export interface HttpImportParseCurlResponse {
+  requests: {
+    auth: {
+      type: "inherit" | "none" | "bearer" | "apikey" | "basic";
+      key?: string;
+      value?: string;
+      in?: "header" | "query";
+      token?: string;
+      username?: string;
+      password?: string;
+    };
+    body: string | null;
+    bodyType:
+      | "none"
+      | "json"
+      | "graphql"
+      | "text"
+      | "form-urlencoded"
+      | "multipart"
+      | "binary";
+    formData: {
+      enabled?: boolean;
+      description?: string;
+      key: string;
+      type: "text" | "file";
+      value: string;
+    }[];
+    headers: {
+      key: string;
+      value: string;
+      description?: string;
+      enabled?: boolean;
+    }[];
+    method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
+    name: string;
+    query: {
+      key: string;
+      value: string;
+      description?: string;
+      enabled?: boolean;
+    }[];
+    url: string;
+  }[];
+  warnings: {
+    message: string;
+    source: string;
+  }[];
+}
+
 export interface HttpImportPreviewInput {
-  files: {
+  curl?: string;
+  files?: {
     content: string;
     encoding?: "text" | "base64";
     name: string;
@@ -1479,6 +1534,11 @@ export interface HttpImportPreviewResponse {
     index: number;
     name: string;
     requests: number;
+    sampleRequests?: {
+      method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
+      name: string;
+      url: string;
+    }[];
     runtime: {
       name: string;
       assertions: number;
@@ -3212,6 +3272,31 @@ export class Api<
         }
       >({
         path: `/http-import/apply`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags HTTP Import
+     * @name PostHttpImportParseCurl
+     * @request POST:/http-import/parse-curl
+     */
+    postHttpImportParseCurl: (
+      data: HttpImportParseCurlInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        HttpImportParseCurlResponse,
+        {
+          message: string;
+        }
+      >({
+        path: `/http-import/parse-curl`,
         method: "POST",
         body: data,
         type: ContentType.Json,

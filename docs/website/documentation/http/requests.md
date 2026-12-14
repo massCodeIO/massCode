@@ -13,7 +13,7 @@ HTTP requests are stored in your Markdown Vault as plain text. Do not save real 
 
 ## Creating Requests
 
-Choose **New request** in the sidebar **+** menu or a collection/folder context menu. New requests are created in the selected folder, or without a folder when none applies. Give the request a descriptive name such as `List products`; naming it saves the name independently of its content. For shared API setup, start with a [collection](./collections).
+Choose **New request** in the sidebar **+** menu or a collection/folder context menu. New requests are created in the selected folder, or without a folder when none applies. Give the request a descriptive name such as `List products`; naming it saves the name independently of its content. To populate an open request quickly from a snippet, paste a `curl` command directly into the URL field or click the **Import cURL** button next to it—see [Importing cURL Commands](./importing#importing-curl-commands). For shared API setup, start with a [collection](./collections).
 
 Request context menus include actions for:
 

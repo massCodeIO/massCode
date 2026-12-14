@@ -1,7 +1,7 @@
 import Elysia, { t } from 'elysia'
 import { commonQuery } from './common/query'
 
-const httpMethod = t.Union([
+export const httpMethod = t.Union([
   t.Literal('GET'),
   t.Literal('POST'),
   t.Literal('PUT'),
@@ -11,7 +11,7 @@ const httpMethod = t.Union([
   t.Literal('OPTIONS'),
 ])
 
-const httpBodyType = t.Union([
+export const httpBodyType = t.Union([
   t.Literal('none'),
   t.Literal('json'),
   t.Literal('graphql'),
@@ -29,21 +29,21 @@ const httpAuthType = t.Union([
   t.Literal('basic'),
 ])
 
-const httpHeaderEntry = t.Object({
+export const httpHeaderEntry = t.Object({
   key: t.String(),
   value: t.String(),
   description: t.Optional(t.String()),
   enabled: t.Optional(t.Boolean()),
 })
 
-const httpQueryEntry = t.Object({
+export const httpQueryEntry = t.Object({
   key: t.String(),
   value: t.String(),
   description: t.Optional(t.String()),
   enabled: t.Optional(t.Boolean()),
 })
 
-const httpFormDataEntry = t.Object({
+export const httpFormDataEntry = t.Object({
   enabled: t.Optional(t.Boolean()),
   description: t.Optional(t.String()),
   key: t.String(),
@@ -51,7 +51,7 @@ const httpFormDataEntry = t.Object({
   value: t.String(),
 })
 
-const httpAuth = t.Object({
+export const httpAuth = t.Object({
   type: httpAuthType,
   key: t.Optional(t.String()),
   value: t.Optional(t.String()),

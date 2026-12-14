@@ -123,6 +123,10 @@ it('opens settings, import, and existing HTTP panels', async () => {
   expect(state.route).toBe('preferences/http')
   await find('import-http-collection')!.run()
   expect(state.import).toHaveBeenCalledOnce()
+  await find('import-http-curl')!.run()
+  expect(state.import).toHaveBeenLastCalledWith(undefined, undefined, {
+    tab: 'curl',
+  })
   await find('open-http-console')!.run()
   expect(state.ui.dockOpen.value).toBe(true)
   expect(state.ui.dockTab.value).toBe('console')

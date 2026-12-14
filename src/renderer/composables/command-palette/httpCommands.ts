@@ -146,11 +146,25 @@ export function getHttpCommands(): CommandPaletteCommand[] {
       'import-http-collection',
       'importHttpCollection',
       Upload,
-      ['import', 'postman', 'bruno', 'openapi', 'collection', 'environment'],
+      ['import', 'postman', 'bruno', 'openapi', 'curl', 'collection', 'environment'],
       async () => {
         await router.push({ name: RouterName.httpSpace })
         if (router.currentRoute.value.name === RouterName.httpSpace)
           useHttpImportDialog().openHttpImportDialog()
+      },
+    ),
+    command(
+      'import-http-curl',
+      'importHttpCurl',
+      Terminal,
+      ['import', 'curl', 'paste', 'command', 'request'],
+      async () => {
+        await router.push({ name: RouterName.httpSpace })
+        if (router.currentRoute.value.name === RouterName.httpSpace) {
+          useHttpImportDialog().openHttpImportDialog(undefined, undefined, {
+            tab: 'curl',
+          })
+        }
       },
     ),
     command(

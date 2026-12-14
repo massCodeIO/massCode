@@ -3,6 +3,11 @@ import type { Dispatcher } from 'undici'
 import type { HttpHistorySnapshot } from '../../../shared/httpHistory'
 import type { HttpScriptResult } from '../../../shared/httpScripts'
 import type {
+  HttpSseEvent,
+  HttpSseResult,
+  HttpSseStreamUpdate,
+} from '../../../shared/httpSse'
+import type {
   HttpAuth,
   HttpBodyType,
   HttpExecutePayload,
@@ -36,6 +41,12 @@ import {
   httpRuntimeSchema,
 } from '../../../shared/httpRuntime'
 import { hasHttpScripts } from '../../../shared/httpScripts'
+import {
+  appendBoundedSseEvents,
+  HTTP_SSE_MAX_EVENTS,
+  isSseContentType,
+  SseStreamParser,
+} from '../../../shared/httpSse'
 import { resolveHttpTransport } from '../../../shared/httpTransport'
 import {
   HTTP_SECRET_MASK,
@@ -270,6 +281,8 @@ export function buildBody(
 }
 
 function detectBodyKind(contentType: string | undefined): HttpResponseBodyKind {
+  if (isSseContentType(contentType))
+    return 'sse'
   const ct = (contentType ?? '').toLowerCase()
   if (ct.includes('json'))
     return 'json'
@@ -452,6 +465,140 @@ async function readBodyCapped(
     buffer: Buffer.concat(chunks),
     sizeBytes: received,
     truncated,
+  }
+}
+
+async function readSseBody(
+  body: NodeJS.ReadableStream,
+  cap: number,
+  options: {
+    streamId: string
+    startedAtPerf: number
+    onSse?: (update: HttpSseStreamUpdate) => void
+    onStreamReady?: (stop: () => void) => void
+    isCurrent: () => boolean
+    maskError: (error: unknown) => string
+  },
+): Promise<{
+    buffer: Buffer
+    sizeBytes: number
+    truncated: boolean
+    sse: HttpSseResult
+    streamError?: string
+  }> {
+  const chunks: Buffer[] = []
+  const parser = new SseStreamParser()
+  let received = 0
+  let truncated = false
+  let stopped = false
+  let streamError: string | undefined
+  let events: HttpSseEvent[] = []
+  let totalEvents = 0
+  let droppedEvents = 0
+  let pendingEvents: HttpSseEvent[] = []
+  let flushTimer: ReturnType<typeof setTimeout> | undefined
+  let firstBatchSent = false
+
+  const destroyBody = () => {
+    const maybeDestroyable = body as unknown as { destroy?: () => void }
+    if (typeof maybeDestroyable.destroy === 'function')
+      maybeDestroyable.destroy()
+  }
+
+  options.onStreamReady?.(() => {
+    if (stopped)
+      return
+    stopped = true
+    destroyBody()
+  })
+
+  const flushPending = () => {
+    if (flushTimer !== undefined) {
+      clearTimeout(flushTimer)
+      flushTimer = undefined
+    }
+    if (!pendingEvents.length || !options.onSse)
+      return
+    const batch = pendingEvents
+    pendingEvents = []
+    options.onSse({
+      type: 'events',
+      streamId: options.streamId,
+      events: batch,
+      sizeBytes: received,
+      durationMs: Math.round(performance.now() - options.startedAtPerf),
+      totalEvents,
+      droppedEvents,
+    })
+  }
+
+  const pushEvents = (parsed: HttpSseEvent[]) => {
+    if (!parsed.length)
+      return
+    totalEvents += parsed.length
+    const bounded = appendBoundedSseEvents(events, parsed, HTTP_SSE_MAX_EVENTS)
+    events = bounded.events
+    droppedEvents += bounded.dropped
+    if (!options.onSse)
+      return
+    pendingEvents.push(...parsed)
+    if (!firstBatchSent) {
+      firstBatchSent = true
+      flushPending()
+    }
+    else if (flushTimer === undefined) {
+      flushTimer = setTimeout(flushPending, 50)
+    }
+  }
+
+  try {
+    for await (const chunk of body as AsyncIterable<Buffer>) {
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
+      if (cap > 0 && received + buf.length > cap) {
+        const remaining = cap - received
+        if (remaining > 0) {
+          const slice = buf.subarray(0, remaining)
+          chunks.push(slice)
+          received += remaining
+          pushEvents(parser.push(slice))
+        }
+        truncated = true
+        destroyBody()
+        break
+      }
+      chunks.push(buf)
+      received += buf.length
+      pushEvents(parser.push(buf))
+    }
+    if (!stopped && !truncated)
+      pushEvents(parser.finish())
+  }
+  catch (error) {
+    if (!stopped && !truncated) {
+      if (!options.isCurrent())
+        throw error
+      streamError = options.maskError(error)
+    }
+  }
+  finally {
+    if (flushTimer !== undefined) {
+      clearTimeout(flushTimer)
+      flushTimer = undefined
+    }
+    flushPending()
+  }
+
+  return {
+    buffer: Buffer.concat(chunks),
+    sizeBytes: received,
+    truncated,
+    sse: {
+      events,
+      totalEvents,
+      droppedEvents,
+      ...(stopped ? { stopped: true } : {}),
+    },
+    ...(streamError ? { streamError } : {}),
   }
 }
 
@@ -643,11 +790,17 @@ export interface HttpRunContext {
   isCurrent: () => boolean
 }
 
+export interface HttpExecutionStreamCallbacks {
+  onSse?: (update: HttpSseStreamUpdate) => void
+  onStreamReady?: (stop: () => void) => void
+}
+
 export async function executeHttpRequest(
   payload: HttpExecutePayload,
   run?: HttpRunContext,
   signal?: AbortSignal,
   onSnapshot?: (snapshot: HttpHistorySnapshot) => void,
+  stream?: HttpExecutionStreamCallbacks,
 ): Promise<HttpExecuteResult> {
   const executionId = randomUUID()
   const networkIds: string[] = []
@@ -1077,6 +1230,15 @@ export async function executeHttpRequest(
             : '',
     }
     const cookieJar = getHttpCookieJar()
+    const interactiveStream = Boolean(stream?.onSse && !run)
+    const acceptHeader = Object.entries(headersObj).find(
+      ([key]) => key.toLowerCase() === 'accept',
+    )?.[1]
+    const sseBodyTimeout
+      = interactiveStream
+        && acceptHeader?.toLowerCase().includes('text/event-stream')
+        ? 0
+        : timeoutMs
     const response = await withHttpCookies(
       cookieJar.enabled(payload.requestId) ? cookieJar : undefined,
       () =>
@@ -1091,7 +1253,7 @@ export async function executeHttpRequest(
                 body: built.body as Dispatcher.DispatchOptions['body'],
                 signal: controller.signal,
                 headersTimeout: timeoutMs,
-                bodyTimeout: timeoutMs,
+                bodyTimeout: sseBodyTimeout,
                 maxRedirections: transport.followRedirects
                   ? transport.maxRedirects
                   : 0,
@@ -1102,21 +1264,70 @@ export async function executeHttpRequest(
         ),
     )
 
-    const { buffer, sizeBytes, truncated } = await readBodyCapped(
-      response.body as unknown as NodeJS.ReadableStream,
-      transport.maxResponseBytes,
-    )
-
-    const durationMs = Math.round(performance.now() - startedAtPerf)
     const headerEntries = toHeaderEntries(response.headers)
     const contentType = getContentType(response.headers)
     const bodyKind = detectBodyKind(contentType)
+
+    let buffer: Buffer
+    let sizeBytes: number
+    let truncated: boolean
+    let sseResult: HttpSseResult | undefined
+    let streamError: string | undefined
+
+    if (bodyKind === 'sse') {
+      const streamId = payload.streamId ?? executionId
+      if (interactiveStream) {
+        if (timer)
+          clearTimeout(timer)
+        stream?.onSse?.({
+          type: 'start',
+          streamId,
+          status: response.statusCode,
+          headers: headerEntries,
+        })
+      }
+      const sseRead = await readSseBody(
+        response.body as unknown as NodeJS.ReadableStream,
+        transport.maxResponseBytes,
+        {
+          streamId,
+          startedAtPerf,
+          onSse: interactiveStream ? stream?.onSse : undefined,
+          onStreamReady: interactiveStream ? stream?.onStreamReady : undefined,
+          isCurrent: current,
+          maskError: (error) => {
+            const message = formatHttpRequestError(error)
+            const isAbort = error instanceof Error && error.name === 'AbortError'
+            if (isAbort)
+              return `Timeout after ${timeoutMs}ms`
+            return secretValues.length ? HTTP_SECRET_MASK : message
+          },
+        },
+      )
+      buffer = sseRead.buffer
+      sizeBytes = sseRead.sizeBytes
+      truncated = sseRead.truncated
+      sseResult = sseRead.sse
+      streamError = sseRead.streamError
+    }
+    else {
+      const capped = await readBodyCapped(
+        response.body as unknown as NodeJS.ReadableStream,
+        transport.maxResponseBytes,
+      )
+      buffer = capped.buffer
+      sizeBytes = capped.sizeBytes
+      truncated = capped.truncated
+    }
+
+    const durationMs = Math.round(performance.now() - startedAtPerf)
     const text = bodyKind === 'binary' ? '' : buffer.toString('utf-8')
 
     const result: HttpExecuteResult = {
       ...(interpolated.bodyType === 'graphql'
         ? { graphql: graphqlResponseState(text, truncated) }
         : {}),
+      ...(sseResult ? { sse: sseResult } : {}),
       status: response.statusCode,
       statusText: '',
       headers: headerEntries,
@@ -1125,6 +1336,7 @@ export async function executeHttpRequest(
       durationMs,
       sizeBytes,
       truncated,
+      ...(streamError ? { error: streamError } : {}),
     }
 
     finishHttpNetwork(
@@ -1133,6 +1345,8 @@ export async function executeHttpRequest(
         bodyKind,
         sizeBytes,
         responseTruncated: truncated,
+        ...(sseResult?.stopped ? { sseStopped: true } : {}),
+        ...(streamError ? { error: streamError } : {}),
       },
       durationMs,
     )

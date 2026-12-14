@@ -10,12 +10,24 @@ import { useNativeHttpPanelBridge } from '@/composables/ai/nativeBridges'
 import { i18n } from '@/electron'
 import { Copy, LoaderCircle } from 'lucide-vue-next'
 
-const { lastResponse, lastError, isExecuting } = useHttpExecute()
+const { lastResponse, lastError, isExecuting, isStreaming } = useHttpExecute()
 const { settings } = useHttpSettings()
 const copy = useCopyToClipboard()
 const { incrementCopy } = useDonations()
 
-const activeTab = ref<'body' | 'headers' | 'tests'>('body')
+const activeTab = ref<'events' | 'body' | 'headers' | 'tests'>('body')
+const isSse = computed(() => lastResponse.value?.bodyKind === 'sse')
+
+watch(
+  isSse,
+  (sse) => {
+    if (sse)
+      activeTab.value = 'events'
+    else if (activeTab.value === 'events')
+      activeTab.value = 'body'
+  },
+  { immediate: true },
+)
 const runtimeResults = computed(() => [
   ...(lastResponse.value?.scriptResults ?? []).map(phase => ({
     ok: !phase.error && phase.tests.every(test => test.ok),
@@ -67,6 +79,16 @@ const formattedHeaders = computed(() => {
 const copyValue = computed(() => {
   if (activeTab.value === 'tests')
     return ''
+  if (activeTab.value === 'events') {
+    const response = lastResponse.value
+    if (!response)
+      return ''
+    return (
+      response.body
+      || response.sse?.events.map(item => item.data).join('\n')
+      || ''
+    )
+  }
   return activeTab.value === 'headers'
     ? formattedHeaders.value
     : formattedBody.value
@@ -131,7 +153,7 @@ useNativeHttpPanelBridge('httpResponse', async (action, current) => {
 <template>
   <div class="flex h-full flex-col">
     <div
-      v-if="isExecuting"
+      v-if="isExecuting && !isStreaming"
       class="text-muted-foreground flex flex-1 items-center justify-center gap-2 text-sm"
     >
       <LoaderCircle class="size-4 animate-spin" />
@@ -202,6 +224,18 @@ useNativeHttpPanelBridge('httpResponse', async (action, current) => {
               }}
               <span v-if="assertionResults.length">({{ passedAssertions }}/{{ assertionResults.length }})</span>
             </Tabs.TabsTrigger>
+            <Tabs.TabsTrigger
+              v-if="isSse"
+              value="events"
+            >
+              {{ i18n.t("spaces.http.editor.response.tabs.events") }}
+              <span
+                v-if="lastResponse.sse?.totalEvents"
+                class="bg-muted text-muted-foreground ml-1 inline-flex h-4 min-w-4 items-center justify-center rounded px-1 text-[10px] font-medium tabular-nums"
+              >
+                {{ lastResponse.sse.totalEvents }}
+              </span>
+            </Tabs.TabsTrigger>
             <Tabs.TabsTrigger value="body">
               {{ i18n.t("spaces.http.editor.response.tabs.body") }}
             </Tabs.TabsTrigger>
@@ -230,6 +264,13 @@ useNativeHttpPanelBridge('httpResponse', async (action, current) => {
             class="scrollbar m-0 h-full overflow-auto"
           >
             <HttpResponseTests />
+          </Tabs.TabsContent>
+          <Tabs.TabsContent
+            v-if="isSse"
+            value="events"
+            class="m-0 h-full"
+          >
+            <HttpResponseSsePanel />
           </Tabs.TabsContent>
           <Tabs.TabsContent
             value="body"

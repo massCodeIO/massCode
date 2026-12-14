@@ -69,6 +69,7 @@ export interface HttpExecutePayload {
   runtime?: HttpRuntime
   requestId: number | null
   environmentId: number | null
+  streamId?: string
   skipCertificateVerification?: boolean
   timeoutMs?: number
   transport?: import('../../shared/httpTransport').HttpTransport
@@ -94,7 +95,7 @@ export interface HttpSecretMutationResult {
   error?: HttpSecretMutationError
 }
 
-export type HttpResponseBodyKind = 'text' | 'json' | 'binary'
+export type HttpResponseBodyKind = 'text' | 'json' | 'binary' | 'sse'
 
 export interface HttpExecuteResult {
   historyId?: number | null
@@ -107,6 +108,7 @@ export interface HttpExecuteResult {
     location?: string
   }[]
   graphql?: import('../../shared/httpGraphql').GraphqlResponseState
+  sse?: import('../../shared/httpSse').HttpSseResult
   scriptResults?: HttpScriptResult[]
   runtimeResults?: {
     extractions: HttpRuntimeResult[]

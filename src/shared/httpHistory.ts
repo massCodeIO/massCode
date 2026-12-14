@@ -25,7 +25,7 @@ export const httpHistorySnapshotSchema = z.object({
     status: z.number().nullable(),
     headers,
     body: z.string(),
-    bodyKind: z.enum(['text', 'json', 'binary']),
+    bodyKind: z.enum(['text', 'json', 'binary', 'sse']),
     truncated: z.boolean(),
     error: z.string().optional(),
   }),

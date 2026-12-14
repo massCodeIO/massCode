@@ -735,6 +735,7 @@
           "time": "Time",
           "size": "Size",
           "tabs": {
+            "events": "Events",
             "body": "Body",
             "headers": "Headers"
           },
@@ -745,6 +746,20 @@
           "copy": "Copy",
           "copied": "Copied"
         }
+      },
+      "sse": {
+        "streaming": "Streaming",
+        "ended": "Stream ended",
+        "stopped": "Stream stopped",
+        "stop": "Stop stream",
+        "waiting": "Waiting for events...",
+        "empty": "No events received",
+        "noMatches": "No matching events",
+        "filterPlaceholder": "Filter events...",
+        "formatJson": "Format JSON",
+        "autoScroll": "Auto-scroll",
+        "copyEvent": "Copy event data",
+        "dropped": "Older events were trimmed ({{count}} dropped)"
       },
       "scripts": {
         "title": "Scripts",

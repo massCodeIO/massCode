@@ -34,7 +34,13 @@ import {
 } from './curlImport'
 
 const { currentDraft, currentRequest } = useHttpRequests()
-const { executeCurrentRequest, isExecuting, cancelRequest } = useHttpExecute()
+const {
+  executeCurrentRequest,
+  isExecuting,
+  isStreaming,
+  cancelRequest,
+  stopStream,
+} = useHttpExecute()
 const {
   draft: runtimeDraft,
   saving: runtimeSaving,
@@ -310,9 +316,17 @@ async function onImportCurl(
       <HttpWebsocketConnectionAction v-if="isWebSocket" />
       <UiActionButton
         v-else-if="isExecuting"
-        :aria-label="i18n.t('spaces.http.scripts.cancel')"
-        :tooltip="i18n.t('spaces.http.scripts.cancel')"
-        @click="cancelRequest"
+        :aria-label="
+          isStreaming
+            ? i18n.t('spaces.http.sse.stop')
+            : i18n.t('spaces.http.scripts.cancel')
+        "
+        :tooltip="
+          isStreaming
+            ? i18n.t('spaces.http.sse.stop')
+            : i18n.t('spaces.http.scripts.cancel')
+        "
+        @click="isStreaming ? stopStream() : cancelRequest()"
       >
         <Square />
       </UiActionButton>

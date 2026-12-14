@@ -159,15 +159,17 @@ export function finishHttpNetwork(
   if (!id)
     return
   const previous = httpConsole.get(id)
+  const sseStopped = details.sseStopped === true
   httpConsole.update(id, {
     pending: false,
     durationMs,
-    ...(details.error ? { level: 'error' as const } : {}),
+    ...(sseStopped ? { level: 'log' as const } : {}),
+    ...(details.error && !sseStopped ? { level: 'error' as const } : {}),
     ...(details.responseTruncated ? { level: 'warn' as const } : {}),
     details: {
       ...previous?.details,
       ...details,
-      ...(details.responseTruncated ? { error: undefined } : {}),
+      ...(details.responseTruncated || sseStopped ? { error: undefined } : {}),
     },
   })
 }

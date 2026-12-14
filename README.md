@@ -61,7 +61,7 @@
 | --- | --- | --- |
 | Standalone snippet apps & Gists | **Code** | Multi-fragment snippets, Global Picker, 160+ languages, Prettier, JSON Visualizer, image export |
 | Lightweight dev docs & wikis | **Notes & Tasks** | Live Preview, `[[wiki-links]]`, Today/Upcoming tasks, graph, Mermaid |
-| Everyday API collections | **HTTP Client** | REST, GraphQL & WebSocket, envs, OS-keychain secrets, assertions, JS tests, Folder Runner |
+| Everyday API collections | **HTTP Client** | REST, GraphQL, SSE & WebSocket, envs, OS-keychain secrets, assertions, JS tests, Folder Runner |
 | Ad-hoc architecture sketches | **Drawings** | Built-in Excalidraw canvas embedded directly in notes |
 | Scratchpad math & converters | **Math & Dev Tools** | Natural-language calculations, live currencies/units, plus 19 offline encoders, generators & JSON Diff |
 | Copy-pasting context to AI | **MCP + BYOK AI** | Built-in local MCP server for coding agents + optional BYOK / local-model AI assistant |
@@ -111,7 +111,7 @@ Write longer markdown documents right next to your snippets: project docs, draft
 
 Build and test API workflows alongside your code snippets and project notes without creating an account.
 
-- Send HTTP and GraphQL requests and exchange WebSocket messages
+- Send HTTP and GraphQL requests, stream Server-Sent Events (SSE), and exchange WebSocket messages
 - Organize collections and nested folders with inherited auth, headers, variables, checks, and scripts
 - Switch environments, protect tokens with OS-keychain secret variables outside the vault, and pass response values via Session variables
 - Check responses with assertions and JavaScript tests, then run collections or folders in sequence

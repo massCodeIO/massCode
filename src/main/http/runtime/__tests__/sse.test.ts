@@ -159,7 +159,7 @@ it('stops an active SSE stream gracefully while preserving received events', asy
   expect(networkEntry?.level).toBe('log')
 })
 
-it('keeps interactive SSE streams alive past timeoutMs while enforcing timeoutMs when non-streaming', async () => {
+it('keeps interactive SSE streams alive past timeoutMs even without Accept header while enforcing timeoutMs when non-streaming', async () => {
   const origin = await server((_req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/event-stream' })
     res.write('data: ping\n\n')
@@ -169,8 +169,16 @@ it('keeps interactive SSE streams alive past timeoutMs while enforcing timeoutMs
     }, 180)
   })
 
+  const postWithoutAccept = makePayload(origin, {
+    transport: { timeoutMs: 80 },
+  })
+  postWithoutAccept.request.method = 'POST'
+  postWithoutAccept.request.headers = []
+  postWithoutAccept.request.bodyType = 'json'
+  postWithoutAccept.request.body = '{"stream":true}'
+
   const interactive = await executeHttpRequest(
-    makePayload(origin, { transport: { timeoutMs: 80 } }),
+    postWithoutAccept,
     undefined,
     undefined,
     undefined,
@@ -185,7 +193,7 @@ it('keeps interactive SSE streams alive past timeoutMs while enforcing timeoutMs
   expect(headless.error).toContain('Timeout')
 })
 
-it('enforces maxResponseBytes on SSE streams and preserves partial events on abrupt disconnect', async () => {
+it('enforces maxResponseBytes on SSE streams and preserves partial events and history error on abrupt disconnect', async () => {
   const origin = await server((req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/event-stream' })
     if (req.url === '/cap') {
@@ -220,4 +228,5 @@ it('enforces maxResponseBytes on SSE streams and preserves partial events on abr
   expect(dropped.bodyKind).toBe('sse')
   expect(dropped.sse?.events.map(e => e.data)).toEqual(['before-drop'])
   expect(dropped.error).toBeTruthy()
+  expect(state.historyEntries.at(-1)?.error).toBeTruthy()
 })

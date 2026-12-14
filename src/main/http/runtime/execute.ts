@@ -474,6 +474,7 @@ async function readSseBody(
   options: {
     streamId: string
     startedAtPerf: number
+    onStart?: () => void
     onSse?: (update: HttpSseStreamUpdate) => void
     onStreamReady?: (stop: () => void) => void
     isCurrent: () => boolean
@@ -511,6 +512,7 @@ async function readSseBody(
     stopped = true
     destroyBody()
   })
+  options.onStart?.()
 
   const flushPending = () => {
     if (flushTimer !== undefined) {
@@ -585,7 +587,8 @@ async function readSseBody(
       clearTimeout(flushTimer)
       flushTimer = undefined
     }
-    flushPending()
+    if (options.isCurrent())
+      flushPending()
   }
 
   return {
@@ -1231,14 +1234,7 @@ export async function executeHttpRequest(
     }
     const cookieJar = getHttpCookieJar()
     const interactiveStream = Boolean(stream?.onSse && !run)
-    const acceptHeader = Object.entries(headersObj).find(
-      ([key]) => key.toLowerCase() === 'accept',
-    )?.[1]
-    const sseBodyTimeout
-      = interactiveStream
-        && acceptHeader?.toLowerCase().includes('text/event-stream')
-        ? 0
-        : timeoutMs
+    const sseBodyTimeout = interactiveStream ? 0 : timeoutMs
     const response = await withHttpCookies(
       cookieJar.enabled(payload.requestId) ? cookieJar : undefined,
       () =>
@@ -1276,22 +1272,23 @@ export async function executeHttpRequest(
 
     if (bodyKind === 'sse') {
       const streamId = payload.streamId ?? executionId
-      if (interactiveStream) {
-        if (timer)
-          clearTimeout(timer)
-        stream?.onSse?.({
-          type: 'start',
-          streamId,
-          status: response.statusCode,
-          headers: headerEntries,
-        })
-      }
+      if (interactiveStream && timer)
+        clearTimeout(timer)
       const sseRead = await readSseBody(
         response.body as unknown as NodeJS.ReadableStream,
         transport.maxResponseBytes,
         {
           streamId,
           startedAtPerf,
+          onStart: interactiveStream
+            ? () =>
+                stream?.onSse?.({
+                  type: 'start',
+                  streamId,
+                  status: response.statusCode,
+                  headers: headerEntries,
+                })
+            : undefined,
           onSse: interactiveStream ? stream?.onSse : undefined,
           onStreamReady: interactiveStream ? stream?.onStreamReady : undefined,
           isCurrent: current,
@@ -1363,6 +1360,9 @@ export async function executeHttpRequest(
       result.scriptResults = scripted ? scriptResults : undefined
       result.sessionNames = session.names
     }
+    else if (scripted && streamError) {
+      result.scriptResults = scriptResults
+    }
     else if (scripted) {
       applyValues(Object.fromEntries(evaluated.values))
       const scriptResponse = {
@@ -1421,7 +1421,7 @@ export async function executeHttpRequest(
         durationMs,
         sizeBytes,
         startedAt,
-        undefined,
+        streamError ? (snapshot?.response.error ?? streamError) : undefined,
         snapshot,
       )
       result.historyId = historyId ?? null

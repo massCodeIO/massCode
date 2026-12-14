@@ -9,17 +9,17 @@ import {
   ref,
   shallowRef,
   ssrContextKey,
-  useTemplateRef,
   watch,
 } from 'vue'
 
+const listElRef = shallowRef<any>(null)
 Object.assign(globalThis, {
   computed,
   ref,
   shallowRef,
   watch,
   nextTick,
-  useTemplateRef,
+  useTemplateRef: () => listElRef,
 })
 
 const cleanup: Array<() => void> = []
@@ -27,6 +27,7 @@ afterEach(() => cleanup.splice(0).forEach(dispose => dispose()))
 
 async function setup() {
   vi.resetModules()
+  listElRef.value = null
   const isStreaming = ref(true)
   const stopStream = vi.fn()
   const copy = vi.fn(async () => true)
@@ -73,9 +74,6 @@ async function setup() {
   }))
   vi.doMock('@/electron', () => ({
     i18n: { t: (key: string) => key },
-  }))
-  vi.doMock('@/utils', () => ({
-    cn: (...args: unknown[]) => args.filter(Boolean).join(' '),
   }))
   vi.doMock('@/components/ui/shadcn/button', () => ({ Button: {} }))
   vi.doMock('@/components/ui/shadcn/input', () => ({ Input: {} }))
@@ -136,15 +134,36 @@ describe('responseSsePanel', () => {
     expect(state.filteredEvents.value[0]?.event).toBe('done')
   })
 
-  it('pretty-prints JSON event data when formatJson is enabled and keeps non-JSON intact', async () => {
-    const { state } = await setup()
-    expect(state.formatEventData('{"delta":"hello"}')).toBe('{"delta":"hello"}')
+  it('pretty-prints JSON event data with memoization when formatJson is enabled and keeps non-JSON intact', async () => {
+    const { state, lastResponse } = await setup()
+    const event = lastResponse.value!.sse!.events[0]!
+    expect(state.displayEventData(event)).toBe('{"delta":"hello"}')
 
     state.formatJson.value = true
-    expect(state.formatEventData('{"delta":"hello"}')).toBe(
-      '{\n  "delta": "hello"\n}',
-    )
+    const first = state.displayEventData(event)
+    expect(first).toBe('{\n  "delta": "hello"\n}')
+    expect(state.displayEventData(event)).toBe(first)
     expect(state.formatEventData('[DONE]')).toBe('[DONE]')
+  })
+
+  it('auto-scrolls when trailing event index advances even at constant capped length', async () => {
+    const { lastResponse } = await setup()
+    const scrollTarget = { scrollTop: 0, scrollHeight: 400, clientHeight: 100 }
+    listElRef.value = scrollTarget
+    lastResponse.value = {
+      ...lastResponse.value!,
+      sse: {
+        events: [
+          { index: 2, time: 1001, event: 'done', data: '[DONE]', sizeBytes: 6 },
+          { index: 3, time: 1002, event: 'token', data: 'next', sizeBytes: 4 },
+        ],
+        totalEvents: 3,
+        droppedEvents: 1,
+      },
+    }
+    await nextTick()
+    await nextTick()
+    expect(scrollTarget.scrollTop).toBe(400)
   })
 
   it('copies event data and forwards stopStream', async () => {

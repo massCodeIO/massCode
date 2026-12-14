@@ -759,7 +759,8 @@
         "formatJson": "Format JSON",
         "autoScroll": "Auto-scroll",
         "copyEvent": "Copy event data",
-        "dropped": "Older events were trimmed ({{count}} dropped)"
+        "dropped": "Older events were trimmed ({{count}} dropped)",
+        "rawPending": "Raw response body will be available when the stream ends"
       },
       "scripts": {
         "title": "Scripts",

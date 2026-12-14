@@ -46,7 +46,7 @@ const passedAssertions = computed(
 )
 watch(runtimeResults, (results) => {
   if (!results.length && activeTab.value === 'tests')
-    activeTab.value = 'body'
+    activeTab.value = isSse.value ? 'events' : 'body'
 })
 
 const formattedBody = computed(() => {
@@ -80,13 +80,8 @@ const copyValue = computed(() => {
   if (activeTab.value === 'tests')
     return ''
   if (activeTab.value === 'events') {
-    const response = lastResponse.value
-    if (!response)
-      return ''
     return (
-      response.body
-      || response.sse?.events.map(item => item.data).join('\n')
-      || ''
+      lastResponse.value?.sse?.events.map(item => item.data).join('\n') ?? ''
     )
   }
   return activeTab.value === 'headers'
@@ -160,7 +155,11 @@ useNativeHttpPanelBridge('httpResponse', async (action, current) => {
       {{ i18n.t("spaces.http.editor.response.executing") }}
     </div>
     <div
-      v-else-if="responseError && !runtimeResults.length"
+      v-else-if="
+        responseError
+          && !runtimeResults.length
+          && !(lastResponse?.bodyKind === 'sse' && lastResponse.status !== null)
+      "
       class="flex flex-1 items-center justify-center px-4"
     >
       <UiAlert
@@ -281,6 +280,12 @@ useNativeHttpPanelBridge('httpResponse', async (action, current) => {
               class="text-muted-foreground p-3 text-xs"
             >
               {{ i18n.t("spaces.http.editor.response.binaryNotice") }}
+            </div>
+            <div
+              v-else-if="isStreaming && isSse && !formattedBody"
+              class="text-muted-foreground p-3 text-xs"
+            >
+              {{ i18n.t("spaces.http.sse.rawPending") }}
             </div>
             <HttpCodeViewer
               v-else

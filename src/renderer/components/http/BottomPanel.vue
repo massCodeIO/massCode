@@ -362,6 +362,12 @@ useNativeHttpPanelBridge('httpBottom', async (action, current) => {
         >
           {{ i18n.t("spaces.http.sse.stopped") }}
         </span>
+        <span
+          v-else-if="lastResponse.bodyKind === 'sse'"
+          class="bg-muted text-muted-foreground rounded px-1.5 py-0.5 text-[10px]"
+        >
+          {{ i18n.t("spaces.http.sse.ended") }}
+        </span>
         <div class="flex min-w-0 items-center gap-1">
           <span class="text-muted-foreground">
             {{ i18n.t("spaces.http.editor.response.status") }}:

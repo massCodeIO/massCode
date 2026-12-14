@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { HttpSseEvent } from '~/shared/httpSse'
 import { Button } from '@/components/ui/shadcn/button'
 import { Input } from '@/components/ui/shadcn/input'
 import {
@@ -8,7 +9,6 @@ import {
 } from '@/composables'
 import { useDateFormat } from '@/composables/useDateFormat'
 import { i18n } from '@/electron'
-import { cn } from '@/utils'
 import {
   ArrowDownToLine,
   Braces,
@@ -33,7 +33,7 @@ const events = computed(() => lastResponse.value?.sse?.events ?? [])
 const droppedEvents = computed(
   () => lastResponse.value?.sse?.droppedEvents ?? 0,
 )
-const stopped = computed(() => lastResponse.value?.sse?.stopped === true)
+const formattedJsonCache = new WeakMap<HttpSseEvent, string>()
 
 const filteredEvents = computed(() => {
   const query = filterQuery.value.trim().toLowerCase()
@@ -59,6 +59,17 @@ function formatEventData(raw: string): string {
   catch {
     return raw
   }
+}
+
+function displayEventData(item: HttpSseEvent): string {
+  if (!formatJson.value)
+    return item.data
+  const cached = formattedJsonCache.get(item)
+  if (cached !== undefined)
+    return cached
+  const formatted = formatEventData(item.data)
+  formattedJsonCache.set(item, formatted)
+  return formatted
 }
 
 function formatBytes(bytes: number): string {
@@ -91,7 +102,7 @@ async function scrollToBottom() {
 }
 
 watch(
-  () => filteredEvents.value.length,
+  () => filteredEvents.value.at(-1)?.index,
   () => {
     if (autoScroll.value)
       void scrollToBottom()
@@ -109,39 +120,11 @@ watch(autoScroll, (enabled) => {
     <div
       class="border-border flex flex-wrap items-center gap-2 border-b px-3 py-1.5"
     >
-      <div class="flex items-center gap-1.5">
-        <span
-          :class="
-            cn(
-              'size-2 rounded-full',
-              isStreaming
-                ? 'bg-success animate-pulse'
-                : 'bg-muted-foreground/50',
-            )
-          "
-        />
-        <UiText
-          variant="xs"
-          weight="medium"
-          :class="isStreaming ? 'text-success' : 'text-muted-foreground'"
-        >
-          {{
-            i18n.t(
-              isStreaming
-                ? "spaces.http.sse.streaming"
-                : stopped
-                  ? "spaces.http.sse.stopped"
-                  : "spaces.http.sse.ended",
-            )
-          }}
-        </UiText>
-      </div>
-
       <Button
         v-if="isStreaming"
         variant="outline"
         size="sm"
-        class="h-6 gap-1 px-2 text-xs"
+        class="h-7 gap-1 px-2 text-xs"
         @click="stopStream"
       >
         <Square class="size-3" />
@@ -161,6 +144,7 @@ watch(autoScroll, (enabled) => {
         <button
           v-if="filterQuery"
           type="button"
+          :aria-label="i18n.t('action.clearSearch')"
           class="text-muted-foreground hover:text-foreground absolute top-1/2 right-2 -translate-y-1/2"
           @click="filterQuery = ''"
         >
@@ -268,6 +252,7 @@ watch(autoScroll, (enabled) => {
             {{ formatTime(item.time) }} · {{ formatBytes(item.sizeBytes) }}
           </UiText>
           <UiActionButton
+            v-if="item.data"
             :tooltip="i18n.t('spaces.http.sse.copyEvent')"
             class="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
             @click="copyEventData(item.data)"
@@ -280,7 +265,7 @@ watch(autoScroll, (enabled) => {
           variant="xs"
           class="font-mono break-words whitespace-pre-wrap select-text"
         >
-          {{ formatEventData(item.data) }}
+          {{ displayEventData(item) }}
         </UiText>
       </div>
     </div>

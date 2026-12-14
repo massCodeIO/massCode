@@ -1,6 +1,6 @@
 ---
 title: Responses & History
-description: "Read HTTP and GraphQL results, inspect response data and tests, and compare retained request snapshots."
+description: "Read HTTP, GraphQL, and streaming Server-Sent Events (SSE) results, inspect response data and tests, and compare retained request snapshots."
 ---
 
 # Responses & History
@@ -32,6 +32,26 @@ The current response may contain credentials or personal data exactly as the ser
 A network, TLS, DNS, timeout, or cancellation error is shown as an execution error. HTTP `4xx` and `5xx` responses still have a body and headers worth reading. A failed assertion leaves the response visible. Script failures may prevent sending or roll back temporary variables; see [Execution and failure](./scripts#execution-and-failure).
 
 GraphQL can return partial `data` together with `errors` under HTTP `200`. Check its error indicator and full envelope; see [GraphQL](./graphql#read-the-response).
+
+## Server-Sent Events (SSE)
+
+Any HTTP request (`GET`, `POST`, and other methods) whose response uses `Content-Type: text/event-stream`—such as streaming AI/LLM APIs or live backend feeds—streams incrementally into the response panel without switching to a separate request type or adding special headers.
+
+1. Send the request as usual. Once the server responds with `text/event-stream` headers, the response panel switches to the **Events** tab and displays **Streaming** in the status bar.
+2. Inspect each incoming event's sequence number, event type (defaulting to `message`), optional `id` and `retry` values, timestamp, byte size, and `data` payload.
+3. Use the **Events** toolbar to work with the live stream:
+   - Click **Stop stream** (or the stop button beside the URL field) to close the connection cleanly while keeping all events received so far (**Stream stopped**).
+   - Filter events by event type, payload text, or event ID.
+   - Toggle **Format JSON** to pretty-print JSON `data` payloads.
+   - Toggle **Auto-scroll** to follow new events; scrolling up pauses it automatically.
+   - Copy an individual event's payload from its row action, or use the panel copy button to copy all received event payloads.
+4. Open **Body** after the stream ends or stops to inspect or copy the raw `text/event-stream` payload, and **Headers** for the server response headers.
+
+### Stream limits and behavior
+
+- **Timeouts:** After an interactive SSE response begins streaming, the connection stays open past the normal [request timeout](./settings#transport-settings) until the server closes it or you click **Stop stream**. Non-interactive runs (such as Folder Runner or MCP) still enforce the request timeout.
+- **Event and byte caps:** The live **Events** view retains up to **5,000** recent events and shows a notice if older events are trimmed. [Maximum response size](./settings#transport-settings) still caps total bytes read.
+- **Disconnects and history:** If the connection drops mid-stream, already-received events remain visible beneath the error banner. Completed and stopped streams are saved to **History** with credential redaction applied to JSON event payloads.
 
 ## Request history
 

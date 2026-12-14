@@ -48,7 +48,7 @@ const historyCount = computed(
 onMounted(getHttpHistory)
 const { folders } = useHttpFolders()
 const { activeEnvironmentVariables } = useHttpEnvironments()
-const { isExecuting, lastError, lastResponse } = useHttpExecute()
+const { isExecuting, isStreaming, lastError, lastResponse } = useHttpExecute()
 const { settings } = useHttpSettings()
 const { draft: runtimeDraft } = useHttpRuntime()
 const copy = useCopyToClipboard()
@@ -349,6 +349,25 @@ useNativeHttpPanelBridge('httpBottom', async (action, current) => {
         v-else-if="activeTab === 'response' && lastResponse"
         class="flex min-w-0 items-center gap-4 text-xs"
       >
+        <div
+          v-if="isStreaming"
+          class="text-success flex items-center gap-1.5 font-medium"
+        >
+          <span class="bg-success size-2 animate-pulse rounded-full" />
+          <span>{{ i18n.t("spaces.http.sse.streaming") }}</span>
+        </div>
+        <span
+          v-else-if="lastResponse.sse?.stopped"
+          class="bg-muted text-muted-foreground rounded px-1.5 py-0.5 text-[10px]"
+        >
+          {{ i18n.t("spaces.http.sse.stopped") }}
+        </span>
+        <span
+          v-else-if="lastResponse.bodyKind === 'sse'"
+          class="bg-muted text-muted-foreground rounded px-1.5 py-0.5 text-[10px]"
+        >
+          {{ i18n.t("spaces.http.sse.ended") }}
+        </span>
         <div class="flex min-w-0 items-center gap-1">
           <span class="text-muted-foreground">
             {{ i18n.t("spaces.http.editor.response.status") }}:

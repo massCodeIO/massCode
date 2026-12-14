@@ -1,6 +1,9 @@
 import { EventEmitter } from 'node:events'
 import { expect, it, vi } from 'vitest'
-import { executeOwnedHttpRequest } from '../ownedExecution'
+import {
+  cancelOwnedHttpExecution,
+  executeOwnedHttpRequest,
+} from '../ownedExecution'
 
 const execute = vi.hoisted(() => vi.fn())
 vi.mock('../execute', () => ({ executeHttpRequest: execute }))
@@ -27,5 +30,37 @@ it('shares the manual lock and releases listeners/lock on owner navigation and f
   execute.mockResolvedValueOnce({ status: 200 })
   await expect(executeOwnedHttpRequest(owner, {} as any)).resolves.toEqual({
     status: 200,
+  })
+})
+
+it('stops active stream gracefully when cancelOwnedHttpExecution is called with stop mode', async () => {
+  const owner = Object.assign(new EventEmitter(), { id: 2 }) as any
+  const onSse = vi.fn()
+  execute.mockImplementation(
+    (_payload, _unused, signal, _snapshot, stream) =>
+      new Promise((resolve) => {
+        let stopped = false
+        stream?.onStreamReady?.(() => {
+          stopped = true
+          resolve({ status: 200, bodyKind: 'sse', sse: { stopped: true } })
+        })
+        signal.addEventListener('abort', () => {
+          if (!stopped)
+            resolve({ discarded: true })
+        })
+      }),
+  )
+  const pending = executeOwnedHttpRequest(
+    owner,
+    {} as any,
+    undefined,
+    undefined,
+    onSse,
+  )
+  cancelOwnedHttpExecution(2, 'stop')
+  await expect(pending).resolves.toEqual({
+    status: 200,
+    bodyKind: 'sse',
+    sse: { stopped: true },
   })
 })

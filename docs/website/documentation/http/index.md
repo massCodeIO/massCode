@@ -43,7 +43,7 @@ Already using another client? Start with [Moving from Postman or Bruno](./import
 | [Request](./requests) | Edit a method, URL, parameters, payload, and request-specific behavior; send the draft or save it for reuse. |
 | [Authorization](./authorization) | Choose inherited auth, Bearer, Basic, or an API key. |
 | [Environment and Session](./environments) | Select server-specific values, keep secrets locally, and pass temporary values between requests. |
-| [Response and history](./responses) | Read current results and inspect saved snapshots of earlier sends. |
+| [Response and history](./responses) | Read current results, stream Server-Sent Events (SSE), and inspect saved snapshots of earlier sends. |
 | [Tests and extraction](./tests) | Check response values and capture data for the next request without code. |
 | [Scripts](./scripts) | Compute variables and write synchronous JavaScript tests with the `mc` API. |
 | [Folder Runner](./runner) | Execute a saved collection or folder sequentially with isolated temporary variables. |

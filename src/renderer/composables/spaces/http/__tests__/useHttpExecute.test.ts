@@ -22,9 +22,16 @@ async function setup(vaultPath: string | null = '/vault') {
     formData: [],
     auth: { type: 'none' },
   })
+  const listeners = new Map<string, (...args: unknown[]) => void>()
   const invoke = vi.fn<(channel: string, payload: unknown) => Promise<object>>(
     async () => ({ status: 200, sessionNames: [] }),
   )
+  const on = vi.fn((channel: string, cb: (...args: unknown[]) => void) => {
+    listeners.set(channel, cb)
+  })
+  const removeListeners = vi.fn((channel: string) => {
+    listeners.delete(channel)
+  })
   const saveCurrentRequest = vi.fn()
   const putRuntime = vi.fn()
   const httpState: { requestId: number, activePanel?: 'request' | 'folder' } = {
@@ -65,7 +72,7 @@ async function setup(vaultPath: string | null = '/vault') {
     markPersistedStorageMutation: vi.fn(),
   }))
   vi.doMock('@/electron', () => ({
-    ipc: { invoke },
+    ipc: { invoke, on, removeListeners },
     store: { preferences: { get: () => vaultPath } },
     i18n: { t: (key: string) => key },
   }))
@@ -78,6 +85,7 @@ async function setup(vaultPath: string | null = '/vault') {
     runtime,
     execute,
     invoke,
+    emitSse: (update: unknown) => listeners.get('spaces:http:sse-event')?.({}, update),
     saveCurrentRequest,
     putRuntime,
     currentRequest,
@@ -264,4 +272,71 @@ it('does not attach a late saved response to another or reselected request', asy
   currentRequest.value = { ...currentRequest.value, id: 1 }
   httpState.requestId = 1
   expect(consume(receipt, { body: 'late' } as any)).toBe(false)
+})
+
+it('streams live SSE events by streamId and sends stop mode on stopStream', async () => {
+  const { execute, invoke, emitSse } = await setup()
+  let finish!: (response: object) => void
+  invoke.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve
+      }),
+  )
+  const pending = execute.executeCurrentRequest()
+  const streamId = (invoke.mock.calls[0]?.[1] as { streamId: string }).streamId
+  expect(streamId).toBeTruthy()
+
+  emitSse({
+    type: 'start',
+    streamId: 'other-stream',
+    status: 200,
+    headers: [],
+  })
+  expect(execute.isStreaming.value).toBe(false)
+
+  emitSse({
+    type: 'start',
+    streamId,
+    status: 200,
+    headers: [{ key: 'content-type', value: 'text/event-stream' }],
+  })
+  expect(execute.isStreaming.value).toBe(true)
+  expect(execute.lastResponse.value?.bodyKind).toBe('sse')
+
+  emitSse({
+    type: 'events',
+    streamId,
+    events: [{ index: 1, time: 100, event: 'message', data: 'chunk', sizeBytes: 5 }],
+    sizeBytes: 17,
+    durationMs: 25,
+    totalEvents: 1,
+    droppedEvents: 0,
+  })
+  expect(execute.lastResponse.value?.sse?.events).toHaveLength(1)
+  expect(execute.lastResponse.value?.sse?.events[0]?.data).toBe('chunk')
+
+  await execute.stopStream()
+  expect(invoke).toHaveBeenCalledWith('spaces:http:cancel', { mode: 'stop' })
+
+  finish({
+    status: 200,
+    statusText: '',
+    headers: [{ key: 'content-type', value: 'text/event-stream' }],
+    body: 'data: chunk\n\n',
+    bodyKind: 'sse',
+    durationMs: 30,
+    sizeBytes: 17,
+    truncated: false,
+    sse: {
+      events: [{ index: 1, time: 100, event: 'message', data: 'chunk', sizeBytes: 5 }],
+      totalEvents: 1,
+      droppedEvents: 0,
+      stopped: true,
+    },
+    sessionNames: [],
+  })
+  await pending
+  expect(execute.isStreaming.value).toBe(false)
+  expect(execute.lastResponse.value?.sse?.stopped).toBe(true)
 })

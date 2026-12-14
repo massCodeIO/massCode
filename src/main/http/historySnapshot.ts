@@ -3,6 +3,7 @@ import type {
   HttpExecuteResult,
   HttpHeaderEntry,
   HttpMethod,
+  HttpResponseBodyKind,
 } from '../types/http'
 import { Buffer } from 'node:buffer'
 import { StringDecoder } from 'node:string_decoder'
@@ -41,10 +42,53 @@ export function createHistorySnapshot(
       else collect(item)
     }
   }
+  function prepareSseBody(value: string) {
+    const parts = value.split(/(\r\n|\r|\n)/)
+    const lineCount = Math.ceil(parts.length / 2)
+    let dataLineIndices: number[] = []
+    let dataParts: string[] = []
+
+    const flushBlock = () => {
+      if (!dataParts.length)
+        return
+      const joined = dataParts.join('\n')
+      try {
+        collect(JSON.parse(joined))
+      }
+      catch {
+        if (/^\s*[[{]/.test(joined)) {
+          for (const lineIdx of dataLineIndices) {
+            parts[lineIdx * 2] = `data: ${mask}`
+          }
+        }
+      }
+      dataLineIndices = []
+      dataParts = []
+    }
+
+    for (let i = 0; i < lineCount; i++) {
+      const line = parts[i * 2] ?? ''
+      if (line === '') {
+        flushBlock()
+        continue
+      }
+      if (line.startsWith('data:')) {
+        const raw = line.slice(5)
+        dataLineIndices.push(i)
+        dataParts.push(raw.startsWith(' ') ? raw.slice(1) : raw)
+      }
+      else if (line === 'data') {
+        dataLineIndices.push(i)
+        dataParts.push('')
+      }
+    }
+    flushBlock()
+    return parts.join('')
+  }
   function prepareBody(
     value: string,
     headers: HttpHeaderEntry[],
-    isJson = false,
+    kind: HttpResponseBodyKind = 'text',
   ) {
     const contentType
       = headers.find(h => /^content-type$/i.test(h.key))?.value ?? ''
@@ -61,6 +105,9 @@ export function createHistorySnapshot(
         )
         .join('&')
     }
+    if (kind === 'sse' || /text\/event-stream/i.test(contentType)) {
+      return prepareSseBody(value)
+    }
     try {
       collect(JSON.parse(value))
     }
@@ -69,7 +116,7 @@ export function createHistorySnapshot(
       // are absent from the request/environment. Never persist it verbatim.
       if (
         value
-        && (isJson
+        && (kind === 'json'
           || /application\/json|\+json/i.test(contentType)
           || /^\s*[[{]/.test(value))
       ) {
@@ -82,7 +129,7 @@ export function createHistorySnapshot(
   const preparedResponseBody = prepareBody(
     response.body,
     response.headers,
-    response.bodyKind === 'json',
+    response.bodyKind,
   )
   for (const header of [...request.headers, ...response.headers]) {
     if (sensitive.test(header.key) && header.value) {

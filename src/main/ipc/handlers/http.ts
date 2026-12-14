@@ -37,14 +37,29 @@ export function registerHttpHandlers(): void {
       return null
     return useHttpStorage().history.getSnapshot(id)
   })
-  ipcMain.handle('spaces:http:cancel', event =>
-    cancelOwnedHttpExecution(event.sender.id))
+  ipcMain.handle(
+    'spaces:http:cancel',
+    (event, options?: { mode?: 'cancel' | 'stop' }) =>
+      cancelOwnedHttpExecution(
+        event.sender.id,
+        options?.mode === 'stop' ? 'stop' : 'cancel',
+      ),
+  )
   registerHttpRunnerHandlers()
   registerHttpWebSocketHandlers()
   ipcMain.handle(
     'spaces:http:execute',
     async (event, payload: HttpExecutePayload) => {
-      return executeOwnedHttpRequest(event.sender, payload)
+      return executeOwnedHttpRequest(
+        event.sender,
+        payload,
+        undefined,
+        undefined,
+        (update) => {
+          if (!event.sender.isDestroyed())
+            event.sender.send('spaces:http:sse-event', update)
+        },
+      )
     },
   )
 

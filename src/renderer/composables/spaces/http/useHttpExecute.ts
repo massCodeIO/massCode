@@ -4,10 +4,15 @@ import type {
   HttpExecuteResult,
 } from '~/main/types/http'
 import type { AiHttpResultConsumer } from '~/shared/aiHttpActions'
+import type { HttpSseStreamUpdate } from '~/shared/httpSse'
 import { useDonations } from '@/composables/useDonations'
 import { useSonner } from '@/composables/useSonner'
 import { markPersistedStorageMutation } from '@/composables/useStorageMutation'
 import { i18n, ipc, store } from '@/electron'
+import {
+  appendBoundedSseEvents,
+  HTTP_SSE_MAX_EVENTS,
+} from '~/shared/httpSse'
 import { useHttpApp } from './useHttpApp'
 import { useHttpEnvironments } from './useHttpEnvironments'
 import { useHttpRequests } from './useHttpRequests'
@@ -18,9 +23,11 @@ import { useHttpSettings } from './useHttpSettings'
 export type HttpResponse = HttpExecuteResult
 
 const isExecuting = ref(false)
+const isStreaming = ref(false)
 const lastResponse = shallowRef<HttpResponse | null>(null)
 const lastExecutionRequest = shallowRef<HttpExecuteRequest | null>(null)
 const lastError = ref<string | null>(null)
+let activeStreamId: string | null = null
 
 const { currentDraft, currentRequest, isCurrentRequestLoading }
   = useHttpRequests()
@@ -31,6 +38,58 @@ const { settings } = useHttpSettings()
 const { draft: runtimeDraft, validateRuntime } = useHttpRuntime()
 const { sessionNames, resetHttpSessionNames } = useHttpSession()
 let executionToken = 0
+
+function handleSseUpdate(update: HttpSseStreamUpdate) {
+  if (!isExecuting.value || !activeStreamId || update.streamId !== activeStreamId)
+    return
+
+  if (update.type === 'start') {
+    isStreaming.value = true
+    lastResponse.value = {
+      status: update.status,
+      statusText: '',
+      headers: update.headers,
+      body: '',
+      bodyKind: 'sse',
+      durationMs: 0,
+      sizeBytes: 0,
+      truncated: false,
+      sse: {
+        events: [],
+        totalEvents: 0,
+        droppedEvents: 0,
+      },
+    }
+    return
+  }
+
+  const current = lastResponse.value
+  if (!current || current.bodyKind !== 'sse')
+    return
+
+  const bounded = appendBoundedSseEvents(
+    current.sse?.events ?? [],
+    update.events,
+    HTTP_SSE_MAX_EVENTS,
+  )
+  lastResponse.value = {
+    ...current,
+    durationMs: update.durationMs,
+    sizeBytes: update.sizeBytes,
+    sse: {
+      events: bounded.events,
+      totalEvents: update.totalEvents,
+      droppedEvents: update.droppedEvents,
+    },
+  }
+}
+
+if (typeof ipc.on === 'function') {
+  if (typeof ipc.removeListeners === 'function')
+    ipc.removeListeners('spaces:http:sse-event')
+  ipc.on('spaces:http:sse-event', (_event, update) =>
+    handleSseUpdate(update as HttpSseStreamUpdate))
+}
 
 watch(activeEnvironmentId, () => {
   resetHttpExecuteState()
@@ -95,17 +154,21 @@ async function executeCurrentRequest(
   if (!request || !validateRuntime())
     return null
 
+  const token = ++executionToken
+  const streamId = `sse-${token}-${Date.now()}`
   const payload: HttpExecutePayload = {
     request,
     runtime: JSON.parse(JSON.stringify(runtimeDraft.value)),
     requestId: currentRequest.value?.id ?? null,
     environmentId: activeEnvironmentId.value,
+    streamId,
     skipCertificateVerification: settings.skipCertificateVerification,
     transport: JSON.parse(JSON.stringify(settings.transport ?? {})),
   }
 
   isExecuting.value = true
-  const token = ++executionToken
+  isStreaming.value = false
+  activeStreamId = streamId
   const requestId = currentRequest.value?.id
   lastError.value = null
   lastResponse.value = null
@@ -137,6 +200,8 @@ async function executeCurrentRequest(
   finally {
     // Selection invalidates the displayed response, not the pending IPC call.
     // Main releases its execution lock before this invocation settles.
+    isStreaming.value = false
+    activeStreamId = null
     isExecuting.value = false
   }
 }
@@ -196,6 +261,8 @@ function captureSavedExecutionResult(): AiHttpResultConsumer {
 
 function resetHttpExecuteState(resetSession = true) {
   executionToken += 1
+  isStreaming.value = false
+  activeStreamId = null
   if (resetSession)
     resetHttpSessionNames()
   if (isExecuting.value)
@@ -208,9 +275,11 @@ function resetHttpExecuteState(resetSession = true) {
 export function useHttpExecute() {
   return {
     cancelRequest: () => ipc.invoke('spaces:http:cancel', undefined),
+    stopStream: () => ipc.invoke('spaces:http:cancel', { mode: 'stop' }),
     executeCurrentRequest,
     captureSavedExecutionResult,
     isExecuting,
+    isStreaming,
     lastError,
     lastResponse,
     lastExecutionRequest,

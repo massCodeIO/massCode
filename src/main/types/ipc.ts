@@ -120,6 +120,7 @@ type SpacesAction =
   | 'math:read'
   | 'math:write'
   | 'http:execute'
+  | 'http:sse-event'
   | 'http:generate-code'
   | 'http:cancel'
   | 'http:script-trust-status'

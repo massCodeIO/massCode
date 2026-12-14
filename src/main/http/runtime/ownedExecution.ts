@@ -1,18 +1,35 @@
 import type { WebContents } from 'electron'
 import type { HttpHistorySnapshot } from '../../../shared/httpHistory'
+import type { HttpSseStreamUpdate } from '../../../shared/httpSse'
 import type { HttpExecutePayload } from '../../types/http'
 import { executeHttpRequest } from './execute'
 import { beginHttpExecution, finishHttpExecution } from './session'
 
-const executions = new Map<number, AbortController>()
-export function cancelOwnedHttpExecution(ownerId: number) {
-  executions.get(ownerId)?.abort()
+interface OwnedExecutionEntry {
+  controller: AbortController
+  stopStream?: () => void
+}
+
+const executions = new Map<number, OwnedExecutionEntry>()
+export function cancelOwnedHttpExecution(
+  ownerId: number,
+  mode: 'cancel' | 'stop' = 'cancel',
+) {
+  const entry = executions.get(ownerId)
+  if (!entry)
+    return
+  if (mode === 'stop' && entry.stopStream) {
+    entry.stopStream()
+    return
+  }
+  entry.controller.abort()
 }
 export async function executeOwnedHttpRequest(
   owner: WebContents,
   payload: HttpExecutePayload,
   signal?: AbortSignal,
   onSnapshot?: (snapshot: HttpHistorySnapshot) => void,
+  onSse?: (update: HttpSseStreamUpdate) => void,
 ) {
   if (!beginHttpExecution())
     throw new Error('HTTP_REQUEST_RUNNING')
@@ -27,7 +44,7 @@ export async function executeOwnedHttpRequest(
     if (mainFrame && !inPlace)
       abort()
   }
-  executions.set(owner.id, controller)
+  executions.set(owner.id, { controller })
   owner.once('destroyed', abort)
   owner.on('did-start-navigation', navigation)
   try {
@@ -36,6 +53,16 @@ export async function executeOwnedHttpRequest(
       undefined,
       signal ? AbortSignal.any([signal, controller.signal]) : controller.signal,
       onSnapshot,
+      onSse
+        ? {
+            onSse,
+            onStreamReady: (stop) => {
+              const entry = executions.get(owner.id)
+              if (entry)
+                entry.stopStream = stop
+            },
+          }
+        : undefined,
     )
   }
   finally {

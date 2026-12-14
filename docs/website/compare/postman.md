@@ -25,7 +25,7 @@ If you are looking for a Postman alternative for local API testing, massCode can
 | Account | Not required | Lightweight client needs no sign-in; Native Git and cloud workspaces require an account |
 | Offline use | Local collections, environments, tests, and runner | Lightweight client works offline, without collections or environments |
 | Platforms | macOS, Windows, Linux | macOS, Windows, Linux, web, CLI |
-| Protocols | HTTP, GraphQL POST queries/mutations, WebSocket text/JSON | Broader support, including HTTP, GraphQL, WebSocket, and gRPC |
+| Protocols | HTTP, Server-Sent Events (SSE), GraphQL POST queries/mutations, WebSocket text/JSON | Broader support, including HTTP, GraphQL, WebSocket, and gRPC |
 | Tests and scripts | Declarative assertions and trusted pre-request/post-response JavaScript | JavaScript tests and scripts |
 | Sequential runs | Folder Runner with isolated temporary variables | Collection Runner, Postman CLI, and Newman |
 | Environments | Collection/folder, environment, and Session variables; extraction and inspector | Environments and broader variable scoping |

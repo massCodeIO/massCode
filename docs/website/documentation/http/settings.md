@@ -19,7 +19,7 @@ Request transport settings take precedence over global defaults. Collection/fold
 
 | Setting | Default and effect |
 | --- | --- |
-| Timeout | **30,000 ms**. `0` disables the request timeout. |
+| Timeout | **30,000 ms**. `0` disables the request timeout. Interactive `text/event-stream` (SSE) streams stay open after response headers arrive until the server closes or you click **Stop stream**. |
 | Maximum response size | **10 MB** by default. `0` removes this size cap. Larger responses are truncated when a cap applies. |
 | HTTP version | **HTTP/1.1** by default. **Auto** negotiates HTTP/2 when supported; **HTTP/2** requires HTTPS and successful HTTP/2 negotiation. |
 | Encode URL | **On**. Encodes the URL for transport; turn it off only if your endpoint requires a deliberately pre-encoded URL. |

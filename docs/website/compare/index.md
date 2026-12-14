@@ -27,7 +27,7 @@ Build HTTP and GraphQL workflows, exchange WebSocket messages, and share authent
 
 - [massCode vs Postman](/compare/postman) — local API testing inside a developer workspace vs a cloud-first API platform
 - [massCode vs Bruno](/compare/bruno) — integrated snippets, notes, and API testing vs a dedicated local-first client with CLI automation
-- [massCode vs Yaak](/compare/yaak) — free AGPL workspace with HTTP, GraphQL, and WebSocket vs commercial-licensed dedicated client with gRPC, SSE, and plugins
+- [massCode vs Yaak](/compare/yaak) — free AGPL workspace with HTTP, SSE, GraphQL, and WebSocket vs commercial-licensed dedicated client with gRPC, plugins, and encrypted Git YAML mirror
 
 ## Developer tools and math notebooks
 
@@ -65,7 +65,7 @@ Build HTTP and GraphQL workflows, exchange WebSocket messages, and share authent
 - If you want a **general-purpose Markdown knowledge base** with mobile apps, official encrypted sync, and a massive plugin ecosystem, look at [Obsidian](/compare/obsidian).
 - If you want an **all-in-one document and infinite canvas workspace** with relational databases and real-time multiplayer, look at [AFFiNE](/compare/affine).
 - If your notes already live in **Obsidian** and you want tasks scattered through that vault, look at the [Obsidian Tasks plugin](/compare/obsidian-tasks).
-- If you need a **dedicated lightweight API client** with gRPC, SSE, plugins, and encrypted Git YAML mirror, look at [Yaak](/compare/yaak).
+- If you need a **dedicated lightweight API client** with gRPC, plugins, and encrypted Git YAML mirror, look at [Yaak](/compare/yaak).
 - If you need a **specialized offline developer utility box** with 30+ converters, testers, clipboard detection, and a CLI, look at [DevToys](/compare/devtoys).
 - If you live on **Apple devices** and want a native prose calculator with Apple Shortcuts, Quick Look, and live stocks/weather, look at [Soulver](/compare/soulver).
 - If you need a **free, open-source, cross-platform, local-first workspace** that goes beyond snippets — snippets, notes, tasks, HTTP requests, math, drawings, and dev tools in one app — that is where massCode fits.

@@ -25,7 +25,7 @@ Bruno focuses on API collections, testing, and command-line automation. massCode
 | Account for local API work | Not required | Not required |
 | Collection files | Markdown with YAML frontmatter in a vault | Local collections, including native `.bru` files |
 | Platforms | macOS, Windows, Linux | macOS, Windows, Linux, CLI |
-| Protocols | HTTP, GraphQL POST queries/mutations, WebSocket text/JSON | HTTP, GraphQL, gRPC, [WebSocket](https://docs.usebruno.com/send-requests/websocket/overview) |
+| Protocols | HTTP, Server-Sent Events (SSE), GraphQL POST queries/mutations, WebSocket text/JSON | HTTP, GraphQL, gRPC, [WebSocket](https://docs.usebruno.com/send-requests/websocket/overview) |
 | Tests and scripts | Assertions, extraction, trusted pre-request/post-response JavaScript | Assertions, JavaScript tests and scripts |
 | Sequential runs | Desktop Folder Runner with isolated variables | Collection Runner and CLI |
 | CLI / CI automation | No standalone runner | Yes |

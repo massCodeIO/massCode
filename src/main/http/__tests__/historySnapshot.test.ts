@@ -154,4 +154,34 @@ describe('history snapshots', () => {
     )
     expect(saved.response.body).toBe('Ordinary response')
   })
+  it('masks newly issued JSON credentials and truncated JSON inside SSE events while preserving ordinary events', () => {
+    const saved = createHistorySnapshot(
+      request,
+      {
+        ...response,
+        bodyKind: 'sse',
+        headers: [{ key: 'Content-Type', value: 'text/event-stream; charset=utf-8' }],
+        body: [
+          'event: auth',
+          'data: {"access_token":"fresh-sse-secret","user":"alice"}',
+          '',
+          'event: partial',
+          'data: {"refresh_token":"cut-secret',
+          '',
+          'event: message',
+          'data: hello world',
+          '',
+          '',
+        ].join('\n'),
+      },
+      [],
+    )
+    expect(saved.response.bodyKind).toBe('sse')
+    expect(saved.response.body).not.toContain('fresh-sse-secret')
+    expect(saved.response.body).not.toContain('cut-secret')
+    expect(saved.response.body).toContain('"access_token":"[REDACTED]"')
+    expect(saved.response.body).toContain('"user":"alice"')
+    expect(saved.response.body).toContain('data: [REDACTED]')
+    expect(saved.response.body).toContain('data: hello world')
+  })
 })

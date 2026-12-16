@@ -15,7 +15,9 @@ async function readExistingStats() {
     return {
       repository,
       stars: 0,
+      forks: 0,
       releaseDownloads: 0,
+      releasesCount: 0,
       activeDevelopmentStartYear: startYear,
       activeDevelopmentYears: new Date().getUTCFullYear() - startYear,
       updatedAt: null,
@@ -90,7 +92,9 @@ async function updateStats() {
     const stats = {
       repository,
       stars: repo.stargazers_count,
+      forks: repo.forks_count,
       releaseDownloads: getReleaseDownloads(releases),
+      releasesCount: releases.filter(release => !release.draft).length,
       activeDevelopmentStartYear: startYear,
       activeDevelopmentYears: new Date().getUTCFullYear() - startYear,
       updatedAt: new Date().toISOString(),
@@ -99,7 +103,9 @@ async function updateStats() {
     await mkdir(dirname(outputPath), { recursive: true })
     await writeFile(outputPath, `${JSON.stringify(stats, null, 2)}\n`)
 
-    console.log(`Updated GitHub stats: ${stats.stars} stars, ${stats.releaseDownloads} release downloads`)
+    console.log(
+      `Updated GitHub stats: ${stats.stars} stars, ${stats.forks} forks, ${stats.releaseDownloads} release downloads, ${stats.releasesCount} releases`,
+    )
   }
   catch (error) {
     const message = error instanceof Error ? error.message : String(error)

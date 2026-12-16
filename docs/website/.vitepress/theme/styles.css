@@ -97,6 +97,13 @@ svg {
   text-decoration: none !important;
 }
 
+.sponsor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+
 .VPNav a[href$="/donate/"]::before {
   content: '';
   display: inline-block;

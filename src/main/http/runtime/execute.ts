@@ -101,7 +101,7 @@ function interpolateAuth(
   }
 }
 
-function interpolateRequest(
+export function interpolateRequest(
   request: HttpExecuteRequest,
   variables: Record<string, string>,
 ): HttpExecuteRequest {
@@ -169,7 +169,7 @@ export function applyAuth(
   return headers
 }
 
-function buildUrl(
+export function buildUrl(
   rawUrl: string,
   query: HttpQueryEntry[],
   encode = true,
@@ -211,7 +211,7 @@ function buildUrl(
   return url.toString()
 }
 
-function toHeadersObject(entries: HttpHeaderEntry[]): Record<string, string> {
+export function toHeadersObject(entries: HttpHeaderEntry[]): Record<string, string> {
   const obj: Record<string, string> = {}
   for (const entry of entries) {
     if (entry.enabled === false)
@@ -431,7 +431,7 @@ export function formatHttpRequestError(error: unknown): string {
   return String(error)
 }
 
-async function readBodyCapped(
+export async function readBodyCapped(
   body: NodeJS.ReadableStream,
   cap: number,
 ): Promise<{ buffer: Buffer, sizeBytes: number, truncated: boolean }> {
@@ -733,7 +733,7 @@ export function captureExecutionTrace(
  * Значения сортируются по убыванию длины, чтобы более короткий секрет,
  * являющийся подстрокой более длинного, не ломал замену.
  */
-function maskSecretValues(text: string, secretValues: string[]): string {
+export function maskSecretValues(text: string, secretValues: string[]): string {
   let result = text
   for (const value of [...secretValues]
     .filter(Boolean)

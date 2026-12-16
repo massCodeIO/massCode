@@ -1,6 +1,7 @@
 import type {
   CompletionContext,
   CompletionResult,
+  CompletionSource,
 } from '@codemirror/autocomplete'
 import type { Extension } from '@codemirror/state'
 import type { DecorationSet, ViewUpdate } from '@codemirror/view'
@@ -22,6 +23,7 @@ const unknownVarMark = Decoration.mark({ class: 'cm-var cm-var-unknown' })
 
 export interface VarInterpolationOptions {
   getVariables: () => Record<string, string>
+  extraSources?: CompletionSource[]
 }
 
 function buildDecorations(
@@ -181,6 +183,18 @@ const varInterpolationTheme = EditorView.theme({
     color: 'inherit',
     opacity: '0.8',
   },
+  '.cm-tooltip.cm-completionInfo': {
+    backgroundColor: 'var(--popover)',
+    color: 'var(--popover-foreground)',
+    border: '1px solid var(--border)',
+    borderRadius: '6px',
+    boxShadow:
+      '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
+    padding: '0.5rem 0.625rem',
+    fontSize: '12px',
+    lineHeight: '1.4',
+    maxWidth: '20rem',
+  },
 })
 
 export function varInterpolationExtension(
@@ -189,7 +203,7 @@ export function varInterpolationExtension(
   return [
     varDecorationPlugin(opts),
     autocompletion({
-      override: [varCompletionSource(opts)],
+      override: [varCompletionSource(opts), ...(opts.extraSources ?? [])],
       activateOnTyping: true,
       icons: false,
     }),

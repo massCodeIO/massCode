@@ -757,7 +757,6 @@
         "chooseOperation": "単一オペレーションの場合は自動",
         "clearOperation": "自動",
         "validationOnSend": "変数は送信時に置換後に検証されます。",
-        "schemaLimit": "構文検証のみです。スキーマの読み込み、イントロスペクション、スキーマ補完、サブスクリプションはサポートされていません。",
         "response": {
           "success": "GraphQL: エラーなしでデータを受信しました",
           "errors": "GraphQL エラー — 以下のエラーと部分的なデータを確認してください。",

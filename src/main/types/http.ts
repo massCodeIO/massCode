@@ -75,6 +75,24 @@ export interface HttpExecutePayload {
   transport?: import('../../shared/httpTransport').HttpTransport
 }
 
+export interface HttpGraphqlIntrospectPayload {
+  request: HttpExecuteRequest
+  requestId: number | null
+  environmentId: number | null
+  skipCertificateVerification?: boolean
+  timeoutMs?: number
+  transport?: import('../../shared/httpTransport').HttpTransport
+  requestTransport?: import('../../shared/httpTransport').HttpTransport
+}
+
+export interface HttpGraphqlIntrospectResult {
+  ok: boolean
+  introspection?: import('graphql').IntrospectionQuery
+  status?: number | null
+  durationMs: number
+  error?: string
+}
+
 export interface HttpSecretPayload {
   environmentId: number
   key: string

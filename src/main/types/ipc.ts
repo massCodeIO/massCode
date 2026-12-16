@@ -120,6 +120,7 @@ type SpacesAction =
   | 'math:read'
   | 'math:write'
   | 'http:execute'
+  | 'http:graphql-introspect'
   | 'http:sse-event'
   | 'http:generate-code'
   | 'http:cancel'

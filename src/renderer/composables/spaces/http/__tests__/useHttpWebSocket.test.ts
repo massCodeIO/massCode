@@ -255,3 +255,14 @@ it('ignores an adoption read completed after selection changed', async () => {
   })
   expect(vi.getTimerCount()).toBe(0)
 })
+
+it('maps HTTP_AWS_SIGV4_CONFIG_REQUIRED to awsSigV4ConfigRequired error state', async () => {
+  const ctx = await setup()
+  ctx.invoke.mockImplementation(async (channel) => {
+    if (channel === 'spaces:http:ws-connect')
+      throw new Error('HTTP_AWS_SIGV4_CONFIG_REQUIRED')
+    return undefined
+  })
+  await ctx.ws.connect()
+  expect(ctx.ws.error.value).toBe('awsSigV4ConfigRequired')
+})

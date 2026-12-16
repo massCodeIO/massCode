@@ -28,7 +28,16 @@ const httpAuthType = t.Union([
   t.Literal('apikey'),
   t.Literal('basic'),
   t.Literal('oauth2'),
+  t.Literal('awssigv4'),
 ])
+
+export const httpAwsSigV4Config = t.Object({
+  accessKeyId: t.String({ maxLength: 32768 }),
+  secretAccessKey: t.String({ maxLength: 32768 }),
+  region: t.String({ maxLength: 256 }),
+  service: t.String({ maxLength: 256 }),
+  sessionToken: t.Optional(t.String({ maxLength: 32768 })),
+})
 
 export const httpOAuth2Config = t.Object({
   grantType: t.Union([
@@ -78,6 +87,7 @@ export const httpAuth = t.Object({
   username: t.Optional(t.String()),
   password: t.Optional(t.String()),
   oauth2: t.Optional(httpOAuth2Config),
+  awsSigV4: t.Optional(httpAwsSigV4Config),
 })
 
 const httpRequestsAdd = t.Object({

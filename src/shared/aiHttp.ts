@@ -86,7 +86,7 @@ export function redactAiHttp(value: unknown): unknown {
     catch {}
     return value
       .replace(
-        /(^|\n)([ \t]*(?:authorization|proxy-authorization|cookie|set-cookie|x-api-key|api-key)[ \t]*:)[^\r\n]*/gi,
+        /(^|\n)([ \t]*(?:authorization|proxy-authorization|cookie|set-cookie|x-api-key|api-key|x-amz-security-token)[ \t]*:)[^\r\n]*/gi,
         '$1$2 [REDACTED]',
       )
       .replace(/(Bearer\s+)[^\s"'<>]+/gi, '$1[REDACTED]')

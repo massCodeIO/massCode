@@ -66,7 +66,7 @@ it('redacts nested header tuples, name/value records and raw HTTP text', () => {
       ],
     }),
     named: [{ name: 'Set-Cookie', value: 'named-cookie' }],
-    raw: 'GET / HTTP/1.1\r\nAuthorization: Basic raw-auth\r\nCookie: raw-cookie\r\nX-API-Key: raw-key',
+    raw: 'GET / HTTP/1.1\r\nAuthorization: Basic raw-auth\r\nCookie: raw-cookie\r\nX-API-Key: raw-key\r\nX-Amz-Security-Token: raw-sts-token',
   }
   const result = httpContextText(values)
   for (const secret of [
@@ -77,6 +77,7 @@ it('redacts nested header tuples, name/value records and raw HTTP text', () => {
     'raw-auth',
     'raw-cookie',
     'raw-key',
+    'raw-sts-token',
   ])
     expect(result).not.toContain(secret)
   expect(result).toContain('application/json')

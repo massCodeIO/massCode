@@ -1,5 +1,6 @@
 import type {
   HttpAuth,
+  HttpAwsSigV4Config,
   HttpHeaderEntry,
   HttpOAuth2Config,
   HttpQueryEntry,
@@ -94,12 +95,50 @@ export function normalizeHttpOAuth2Config(raw?: unknown): HttpOAuth2Config {
   return config
 }
 
-export function cloneHttpAuth<T extends Pick<HttpAuth, 'type' | 'oauth2'>>(
-  auth: T,
-): T {
+export const httpAwsSigV4ConfigSchema = z
+  .object({
+    accessKeyId: z.string().max(32768),
+    secretAccessKey: z.string().max(32768),
+    region: z.string().max(256),
+    service: z.string().max(256),
+    sessionToken: z.string().max(32768).optional(),
+  })
+  .strict()
+
+export function createDefaultHttpAwsSigV4Config(): HttpAwsSigV4Config {
+  return {
+    accessKeyId: '',
+    secretAccessKey: '',
+    region: '',
+    service: '',
+    sessionToken: '',
+  }
+}
+
+export function normalizeHttpAwsSigV4Config(
+  raw?: unknown,
+): HttpAwsSigV4Config {
+  const data
+    = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
+  const config: HttpAwsSigV4Config = {
+    accessKeyId: typeof data.accessKeyId === 'string' ? data.accessKeyId : '',
+    secretAccessKey:
+      typeof data.secretAccessKey === 'string' ? data.secretAccessKey : '',
+    region: typeof data.region === 'string' ? data.region : '',
+    service: typeof data.service === 'string' ? data.service : '',
+  }
+  if (typeof data.sessionToken === 'string')
+    config.sessionToken = data.sessionToken
+  return config
+}
+
+export function cloneHttpAuth<
+  T extends Pick<HttpAuth, 'type' | 'oauth2' | 'awsSigV4'>,
+>(auth: T): T {
   return {
     ...auth,
     ...(auth.oauth2 ? { oauth2: { ...auth.oauth2 } } : {}),
+    ...(auth.awsSigV4 ? { awsSigV4: { ...auth.awsSigV4 } } : {}),
   }
 }
 

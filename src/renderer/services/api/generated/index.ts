@@ -575,7 +575,7 @@ export type HttpFoldersResponse = {
       description?: string;
     }[];
     auth: {
-      type: "inherit" | "none" | "bearer" | "apikey" | "basic" | "oauth2";
+      type: "inherit" | "none" | "bearer" | "apikey" | "basic" | "oauth2" | "awssigv4";
       key?: string;
       value?: string;
       in?: "header" | "query";
@@ -603,6 +603,18 @@ export type HttpFoldersResponse = {
         headerPrefix?: string;
         /** @maxLength 128 */
         tokenVariable?: string;
+      };
+      awsSigV4?: {
+        /** @maxLength 32768 */
+        accessKeyId: string;
+        /** @maxLength 32768 */
+        secretAccessKey: string;
+        /** @maxLength 256 */
+        region: string;
+        /** @maxLength 256 */
+        service: string;
+        /** @maxLength 32768 */
+        sessionToken?: string;
       };
     };
     runtime: {
@@ -712,7 +724,7 @@ export type HttpFoldersTreeResponse = {
       description?: string;
     }[];
     auth: {
-      type: "inherit" | "none" | "bearer" | "apikey" | "basic" | "oauth2";
+      type: "inherit" | "none" | "bearer" | "apikey" | "basic" | "oauth2" | "awssigv4";
       key?: string;
       value?: string;
       in?: "header" | "query";
@@ -740,6 +752,18 @@ export type HttpFoldersTreeResponse = {
         headerPrefix?: string;
         /** @maxLength 128 */
         tokenVariable?: string;
+      };
+      awsSigV4?: {
+        /** @maxLength 32768 */
+        accessKeyId: string;
+        /** @maxLength 32768 */
+        secretAccessKey: string;
+        /** @maxLength 256 */
+        region: string;
+        /** @maxLength 256 */
+        service: string;
+        /** @maxLength 32768 */
+        sessionToken?: string;
       };
     };
     runtime: {
@@ -850,7 +874,7 @@ export interface HttpFoldersUpdate {
       description?: string;
     }[];
     auth: {
-      type: "inherit" | "none" | "bearer" | "apikey" | "basic" | "oauth2";
+      type: "inherit" | "none" | "bearer" | "apikey" | "basic" | "oauth2" | "awssigv4";
       key?: string;
       value?: string;
       in?: "header" | "query";
@@ -878,6 +902,18 @@ export interface HttpFoldersUpdate {
         headerPrefix?: string;
         /** @maxLength 128 */
         tokenVariable?: string;
+      };
+      awsSigV4?: {
+        /** @maxLength 32768 */
+        accessKeyId: string;
+        /** @maxLength 32768 */
+        secretAccessKey: string;
+        /** @maxLength 256 */
+        region: string;
+        /** @maxLength 256 */
+        service: string;
+        /** @maxLength 32768 */
+        sessionToken?: string;
       };
     };
     runtime: {
@@ -1225,7 +1261,7 @@ export interface HttpRequestItemResponse {
     value: string;
   }[];
   auth: {
-    type: "inherit" | "none" | "bearer" | "apikey" | "basic" | "oauth2";
+    type: "inherit" | "none" | "bearer" | "apikey" | "basic" | "oauth2" | "awssigv4";
     key?: string;
     value?: string;
     in?: "header" | "query";
@@ -1253,6 +1289,18 @@ export interface HttpRequestItemResponse {
       headerPrefix?: string;
       /** @maxLength 128 */
       tokenVariable?: string;
+    };
+    awsSigV4?: {
+      /** @maxLength 32768 */
+      accessKeyId: string;
+      /** @maxLength 32768 */
+      secretAccessKey: string;
+      /** @maxLength 256 */
+      region: string;
+      /** @maxLength 256 */
+      service: string;
+      /** @maxLength 32768 */
+      sessionToken?: string;
     };
   };
   description: string;
@@ -1327,7 +1375,7 @@ export type HttpRequestsResponse = {
     value: string;
   }[];
   auth: {
-    type: "inherit" | "none" | "bearer" | "apikey" | "basic" | "oauth2";
+    type: "inherit" | "none" | "bearer" | "apikey" | "basic" | "oauth2" | "awssigv4";
     key?: string;
     value?: string;
     in?: "header" | "query";
@@ -1355,6 +1403,18 @@ export type HttpRequestsResponse = {
       headerPrefix?: string;
       /** @maxLength 128 */
       tokenVariable?: string;
+    };
+    awsSigV4?: {
+      /** @maxLength 32768 */
+      accessKeyId: string;
+      /** @maxLength 32768 */
+      secretAccessKey: string;
+      /** @maxLength 256 */
+      region: string;
+      /** @maxLength 256 */
+      service: string;
+      /** @maxLength 32768 */
+      sessionToken?: string;
     };
   };
   description: string;
@@ -1405,7 +1465,7 @@ export interface HttpRequestsUpdate {
     value: string;
   }[];
   auth?: {
-    type: "inherit" | "none" | "bearer" | "apikey" | "basic" | "oauth2";
+    type: "inherit" | "none" | "bearer" | "apikey" | "basic" | "oauth2" | "awssigv4";
     key?: string;
     value?: string;
     in?: "header" | "query";
@@ -1433,6 +1493,18 @@ export interface HttpRequestsUpdate {
       headerPrefix?: string;
       /** @maxLength 128 */
       tokenVariable?: string;
+    };
+    awsSigV4?: {
+      /** @maxLength 32768 */
+      accessKeyId: string;
+      /** @maxLength 32768 */
+      secretAccessKey: string;
+      /** @maxLength 256 */
+      region: string;
+      /** @maxLength 256 */
+      service: string;
+      /** @maxLength 32768 */
+      sessionToken?: string;
     };
   };
   description?: string;
@@ -1536,7 +1608,7 @@ export interface HttpImportParseCurlInput {
 export interface HttpImportParseCurlResponse {
   requests: {
     auth: {
-      type: "inherit" | "none" | "bearer" | "apikey" | "basic" | "oauth2";
+      type: "inherit" | "none" | "bearer" | "apikey" | "basic" | "oauth2" | "awssigv4";
       key?: string;
       value?: string;
       in?: "header" | "query";
@@ -1564,6 +1636,18 @@ export interface HttpImportParseCurlResponse {
         headerPrefix?: string;
         /** @maxLength 128 */
         tokenVariable?: string;
+      };
+      awsSigV4?: {
+        /** @maxLength 32768 */
+        accessKeyId: string;
+        /** @maxLength 32768 */
+        secretAccessKey: string;
+        /** @maxLength 256 */
+        region: string;
+        /** @maxLength 256 */
+        service: string;
+        /** @maxLength 32768 */
+        sessionToken?: string;
       };
     };
     body: string | null;

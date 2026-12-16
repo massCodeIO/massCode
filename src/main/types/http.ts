@@ -26,6 +26,15 @@ export type HttpAuthType =
   | 'basic'
   | 'apikey'
   | 'oauth2'
+  | 'awssigv4'
+
+export interface HttpAwsSigV4Config {
+  accessKeyId: string
+  secretAccessKey: string
+  region: string
+  service: string
+  sessionToken?: string
+}
 
 export type HttpOAuth2GrantType =
   | 'client_credentials'
@@ -78,6 +87,7 @@ export interface HttpAuth {
   username?: string
   password?: string
   oauth2?: HttpOAuth2Config
+  awsSigV4?: HttpAwsSigV4Config
 }
 
 export interface HttpOAuth2TokenRequestPayload {

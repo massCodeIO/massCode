@@ -1,6 +1,6 @@
 ---
 title: Authorization
-description: "Configure inherited, Bearer, Basic, API key, and OAuth 2.0 authentication for HTTP requests and collections."
+description: "Configure inherited, Bearer, Basic, API key, OAuth 2.0, and AWS Signature v4 authentication for HTTP requests and collections."
 ---
 
 # Authorization
@@ -17,6 +17,7 @@ Use **Auth** on a request, collection, or nested folder to choose how it authent
 | **Basic Auth** | Enter username and password; massCode encodes them into the HTTP Basic `Authorization` header. Base64 encoding is not encryption: use HTTPS. |
 | **API Key** | Enter the key name, its value, and choose **Header** or **Query** placement. Use the exact name required by the API, such as `X-API-Key`. |
 | **OAuth 2.0** | Configure **Client Credentials** or **Authorization Code (PKCE)** on a collection, folder, or request. Obtained tokens stay in the temporary HTTP session and are never written to the vault. |
+| **AWS Signature v4** | Enter **Access Key ID**, **Secret Access Key**, **AWS Region**, **Service Name**, and optional **Session Token**. massCode signs outgoing requests with `Authorization`, `X-Amz-Date`, `X-Amz-Content-Sha256`, and optional `X-Amz-Security-Token`. |
 
 A top-level collection has no parent to inherit from. A nested folder or request can inherit, choose its own auth, or select None. Auth is one effective method, not a stack of the collection's and request's methods.
 
@@ -82,9 +83,20 @@ Expand **Advanced** to customize how credentials and tokens are sent:
 
 OAuth 2.0 settings (including client IDs and URLs) are saved in the vault, so use secret variables for credentials such as client secrets. Obtained access tokens live only in the temporary HTTP Session (<code v-pre>{{oauth2_access_token}}</code> by default), are masked in request previews, history, Console, and AI traces, and are cleared when switching environments, switching vaults, or clearing Session. Refresh tokens and expiration metadata stay in app memory only.
 
+## AWS Signature v4
+
+Use **AWS Signature v4** to sign requests for Amazon S3, API Gateway (`execute-api`), STS, or compatible S3/IAM services at the collection, folder, or request level:
+
+1. On the **Auth** tab, select **AWS Signature v4**.
+2. Enter **Access Key ID**, **Secret Access Key**, **AWS Region** (for example `us-east-1`), and **Service Name** (for example `s3`, `execute-api`, or `sts`).
+3. Optionally enter **Session Token (optional)** when authenticating with temporary STS credentials.
+4. Prefer secret environment variables such as <code v-pre>{{AWS_ACCESS_KEY_ID}}</code>, <code v-pre>{{AWS_SECRET_ACCESS_KEY}}</code>, and <code v-pre>{{AWS_SESSION_TOKEN}}</code> instead of literal credentials in the vault.
+
+When sending, massCode computes the canonical request and HMAC-SHA256 signature after variable interpolation and body serialization, adding `Authorization`, `X-Amz-Date`, `X-Amz-Content-Sha256`, and `X-Amz-Security-Token` (when **Session Token** is set). If you add an explicit `X-Amz-Content-Sha256` header (such as `UNSIGNED-PAYLOAD`), massCode preserves and signs with your value instead of hashing the payload. Request previews display placeholder markers for computed values and never expose **Secret Access Key**.
+
 ## Unsupported auth workflows
 
-The Auth editor does not support OAuth 2.0 Password (ROPC) or Implicit grants, Digest, NTLM, AWS signing, or client-certificate management. For custom login endpoints that return a token in JSON or headers, you can also use [response extraction](./tests#pass-a-login-token-to-another-request) to pass values between requests.
+The Auth editor does not support OAuth 2.0 Password (ROPC) or Implicit grants, Digest, NTLM, or client-certificate management. For custom login endpoints that return a token in JSON or headers, you can also use [response extraction](./tests#pass-a-login-token-to-another-request) to pass values between requests.
 
 ::: warning Credentials in saved content
 Literal values in request and collection auth, headers, query parameters, or bodies are plain text in the vault. Use secret variables for reusable credentials. The live response, Console, and script logs may show actual data; review them before copying or sharing.

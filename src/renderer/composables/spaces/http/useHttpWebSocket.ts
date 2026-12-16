@@ -44,6 +44,8 @@ function errorCode(cause: unknown): WsError {
     return 'tooLarge'
   if (message.includes('WS_BUSY'))
     return 'busy'
+  if (message.includes('HTTP_AWS_SIGV4_CONFIG_REQUIRED'))
+    return 'awsSigV4ConfigRequired'
   return 'network'
 }
 

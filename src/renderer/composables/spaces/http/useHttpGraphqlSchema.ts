@@ -59,6 +59,8 @@ function formatIntrospectionError(message: string): string {
     return i18n.t(`preferences:http.transport.${message}`)
   if (message.startsWith('HTTP_OAUTH2_'))
     return formatHttpOAuth2Error(message)
+  if (message.startsWith('HTTP_AWS_SIGV4_'))
+    return i18n.t(`spaces.http.editor.auth.awsSigV4.errors.${message}`)
   return message
 }
 

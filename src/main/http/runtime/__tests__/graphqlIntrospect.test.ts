@@ -448,4 +448,50 @@ describe('introspectGraphqlSchema', () => {
     expect(badAuthResult.error).not.toContain(clientSecret)
     expect(badAuthResult.error).not.toContain(basicB64)
   })
+
+  it('signs GraphQL introspection POST requests with AWS SigV4', async () => {
+    let seenHeaders: Record<string, string | string[] | undefined> = {}
+    const port = await startServer((req, res) => {
+      seenHeaders = req.headers
+      res.writeHead(200, { 'content-type': 'application/json' })
+      res.end(
+        JSON.stringify(
+          graphqlSync({
+            schema: testSchema,
+            source: getIntrospectionQuery(),
+          }),
+        ),
+      )
+    })
+
+    const result = await introspectGraphqlSchema(
+      makePayload(`http://127.0.0.1:${port}/graphql`, {
+        request: {
+          method: 'POST',
+          url: `http://127.0.0.1:${port}/graphql`,
+          headers: [],
+          query: [],
+          auth: {
+            type: 'awssigv4',
+            awsSigV4: {
+              accessKeyId: 'AKIA-GQL',
+              secretAccessKey: 'gql-secret-access-key',
+              region: 'us-west-2',
+              service: 'appsync',
+            },
+          },
+          bodyType: 'graphql',
+          body: '{}',
+          formData: [],
+        },
+      }),
+    )
+
+    expect(result.ok).toBe(true)
+    expect(String(seenHeaders.authorization)).toMatch(
+      /^AWS4-HMAC-SHA256 Credential=AKIA-GQL\/\d{8}\/us-west-2\/appsync\/aws4_request, SignedHeaders=/,
+    )
+    expect(seenHeaders['x-amz-date']).toMatch(/^\d{8}T\d{6}Z$/)
+    expect(seenHeaders['x-amz-content-sha256']).toMatch(/^[a-f0-9]{64}$/)
+  })
 })

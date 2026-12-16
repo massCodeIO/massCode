@@ -16,6 +16,7 @@ import { getVaultPath } from '../../storage/providers/markdown/runtime/paths'
 import { resolveHttpCollection } from '../collection'
 import { getHttpCookieJar } from '../cookies/store'
 import { withHttpCookies } from '../cookies/transport'
+import { collectAwsSigV4Secrets, signAwsSigV4 } from './awsSigV4'
 import {
   applyAuth,
   buildUrl,
@@ -136,6 +137,7 @@ export async function introspectGraphqlSchema(
         interpolated.auth.password ?? '',
         interpolated.auth.value ?? '',
         ...collectOAuth2Secrets(interpolated.auth.oauth2),
+        ...collectAwsSigV4Secrets(interpolated.auth.awsSigV4),
       ].filter(Boolean),
     )
     if (
@@ -229,6 +231,16 @@ export async function introspectGraphqlSchema(
 
     const sendIntrospection = async (queryString: string) => {
       const bodyPayload = JSON.stringify({ query: queryString })
+      const requestHeaders
+        = interpolated.auth.type === 'awssigv4'
+          ? signAwsSigV4({
+              method: 'POST',
+              url: finalUrl,
+              headers: headersObj,
+              body: bodyPayload,
+              config: interpolated.auth.awsSigV4,
+            })
+          : headersObj
       const response = await withHttpCookies(
         cookieJar.enabled(payload.requestId) ? cookieJar : undefined,
         () =>
@@ -236,7 +248,7 @@ export async function introspectGraphqlSchema(
             finalUrl,
             {
               method: 'POST',
-              headers: headersObj,
+              headers: requestHeaders,
               body: bodyPayload,
               signal: controller.signal,
               headersTimeout: timeoutMs,

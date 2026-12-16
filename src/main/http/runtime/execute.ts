@@ -27,6 +27,7 @@ import { basename } from 'node:path'
 import { redactAiHttp } from '../../../shared/aiHttp'
 import {
   applyHttpApiKey,
+  normalizeHttpAwsSigV4Config,
   normalizeHttpOAuth2Config,
   normalizeOAuth2TokenVariable,
 } from '../../../shared/httpAuth'
@@ -68,6 +69,7 @@ import { createHistorySnapshot } from '../historySnapshot'
 import { executeScript } from '../scripts/execute'
 import { scriptsTrusted } from '../scripts/trust'
 import { getEnvironmentSecrets } from '../secrets'
+import { collectAwsSigV4Secrets, signAwsSigV4 } from './awsSigV4'
 import { evaluateHttpRuntime } from './evaluate'
 import {
   collectOAuth2Secrets,
@@ -113,6 +115,21 @@ function interpolateAuth(
       ...auth,
       oauth2,
       token: variables[tokenVariable] ?? '',
+    }
+  }
+  if (auth.type === 'awssigv4') {
+    const normalized = normalizeHttpAwsSigV4Config(auth.awsSigV4)
+    return {
+      ...auth,
+      awsSigV4: {
+        accessKeyId: interpolate(normalized.accessKeyId, variables),
+        secretAccessKey: interpolate(normalized.secretAccessKey, variables),
+        region: interpolate(normalized.region, variables),
+        service: interpolate(normalized.service, variables),
+        ...(normalized.sessionToken !== undefined
+          ? { sessionToken: interpolate(normalized.sessionToken, variables) }
+          : {}),
+      },
     }
   }
   return {
@@ -919,6 +936,7 @@ export async function executeHttpRequest(
   )
   secretValues.push(...sessionSecrets)
   let interpolated = interpolateRequest(payload.request, variables)
+  secretValues.push(...collectAwsSigV4Secrets(interpolated.auth.awsSigV4))
   const subjects = [
     ...(collection?.scopes ?? [{ id: collection?.id ?? null, config }]).map(
       scope => ({
@@ -1070,6 +1088,7 @@ export async function executeHttpRequest(
                   interpolated.auth.password ?? '',
                   interpolated.auth.value ?? '',
                   ...collectOAuth2Secrets(interpolated.auth.oauth2),
+                  ...collectAwsSigV4Secrets(interpolated.auth.awsSigV4),
                 ])
               : value),
         )
@@ -1139,6 +1158,7 @@ export async function executeHttpRequest(
         interpolated.auth.password ?? '',
         interpolated.auth.value ?? '',
         ...collectOAuth2Secrets(interpolated.auth.oauth2),
+        ...collectAwsSigV4Secrets(interpolated.auth.awsSigV4),
       ])
       try {
         onSnapshot?.(structuredClone(snapshot))
@@ -1212,6 +1232,7 @@ export async function executeHttpRequest(
         throw new Error('HTTP_SCRIPT_FAILED')
       }
       interpolated = next
+      secretValues.push(...collectAwsSigV4Secrets(interpolated.auth.awsSigV4))
     }
     if (controller.signal.aborted)
       throw new DOMException('', 'AbortError')
@@ -1253,7 +1274,7 @@ export async function executeHttpRequest(
       }
     }
     const headersWithAuth = applyAuth(interpolated.auth, interpolated.headers)
-    const headersObj = toHeadersObject(headersWithAuth)
+    let headersObj = toHeadersObject(headersWithAuth)
     if (
       interpolated.bodyType === 'graphql'
       && !Object.keys(headersObj).some(key => key.toLowerCase() === 'accept')
@@ -1282,6 +1303,16 @@ export async function executeHttpRequest(
       interpolated.query,
       transport.encodeUrl,
     )
+    if (interpolated.auth.type === 'awssigv4') {
+      secretValues.push(...collectAwsSigV4Secrets(interpolated.auth.awsSigV4))
+      headersObj = signAwsSigV4({
+        method: interpolated.method,
+        url: finalUrl,
+        headers: headersObj,
+        body: built.body as Buffer | Uint8Array | string | undefined,
+        config: interpolated.auth.awsSigV4,
+      })
+    }
     sentRequest = {
       method: interpolated.method,
       url: finalUrl,
@@ -1506,6 +1537,7 @@ export async function executeHttpRequest(
           interpolated.auth.password ?? '',
           interpolated.auth.value ?? '',
           ...collectOAuth2Secrets(interpolated.auth.oauth2),
+          ...collectAwsSigV4Secrets(interpolated.auth.awsSigV4),
         ].filter(Boolean),
         {
           requestId: payload.requestId,
@@ -1575,6 +1607,7 @@ export async function executeHttpRequest(
         : message === 'HTTP_SCRIPT_FAILED'
           || message === 'HTTP_BODY_FILE_UNAVAILABLE'
           || message.startsWith('HTTP_OAUTH2_')
+          || message.startsWith('HTTP_AWS_SIGV4_')
           ? message
           : secretValues.length
             ? HTTP_SECRET_MASK
@@ -1613,6 +1646,7 @@ export async function executeHttpRequest(
         interpolated.auth.password ?? '',
         interpolated.auth.value ?? '',
         ...collectOAuth2Secrets(interpolated.auth.oauth2),
+        ...collectAwsSigV4Secrets(interpolated.auth.awsSigV4),
       ].filter(Boolean),
       {
         requestId: payload.requestId,

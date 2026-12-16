@@ -231,7 +231,9 @@ function acceptResponse(request: HttpExecuteRequest, response: HttpResponse) {
                 ? i18n.t(`spaces.http.graphql.errors.${response.error}`)
                 : response.error.startsWith('HTTP_OAUTH2_')
                   ? formatHttpOAuth2Error(response.error)
-                  : response.error
+                  : response.error.startsWith('HTTP_AWS_SIGV4_')
+                    ? i18n.t(`spaces.http.editor.auth.awsSigV4.errors.${response.error}`)
+                    : response.error
   }
 }
 

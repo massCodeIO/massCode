@@ -41,7 +41,7 @@ Already using another client? Start with [Moving from Postman or Bruno](./import
 | --- | --- |
 | [Collection and folders](./collections) | Group requests and share headers, authentication, variables, scripts, and checks. Selecting a collection or folder opens its own editor. |
 | [Request](./requests) | Edit a method, URL, parameters, payload, and request-specific behavior; send the draft or save it for reuse. |
-| [Authorization](./authorization) | Choose inherited auth, Bearer, Basic, API key, or OAuth 2.0 (Client Credentials & PKCE). |
+| [Authorization](./authorization) | Choose inherited auth, Bearer, Basic, API key, OAuth 2.0 (Client Credentials & PKCE), or AWS Signature v4. |
 | [Environment and Session](./environments) | Select server-specific values, keep secrets locally, and pass temporary values between requests. |
 | [Response and history](./responses) | Read current results, stream Server-Sent Events (SSE), and inspect saved snapshots of earlier sends. |
 | [Tests and extraction](./tests) | Check response values and capture data for the next request without code. |

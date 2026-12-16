@@ -305,7 +305,8 @@
           "handshake": "The server rejected the WebSocket handshake (HTTP {{status}}). Check the URL, params, headers and authentication.",
           "tooLarge": "Messages must not exceed 1 MiB.",
           "notOpen": "Connect before sending a message.",
-          "busy": "The send buffer is full. Wait before sending again."
+          "busy": "The send buffer is full. Wait before sending again.",
+          "awsSigV4ConfigRequired": "AWS Signature v4 requires Access Key ID, Secret Access Key, AWS Region, and Service Name."
         }
       },
       "runner": {
@@ -643,6 +644,23 @@
           "typeInherit": "Inherit from parent",
           "typeApiKey": "API Key",
           "typeOAuth2": "OAuth 2.0",
+          "typeAwsSigV4": "AWS Signature v4",
+          "awsSigV4": {
+            "vaultHint": "AWS credentials are saved in the vault as plain text. Use secret environment variables such as {{AWS_ACCESS_KEY_ID}} and {{AWS_SECRET_ACCESS_KEY}}.",
+            "accessKeyId": "Access Key ID",
+            "accessKeyIdPlaceholder": "AKIA... or {{AWS_ACCESS_KEY_ID}}",
+            "secretAccessKey": "Secret Access Key",
+            "secretAccessKeyPlaceholder": "Enter secret key or {{AWS_SECRET_ACCESS_KEY}}",
+            "region": "AWS Region",
+            "regionPlaceholder": "us-east-1",
+            "service": "Service Name",
+            "servicePlaceholder": "s3, execute-api, sts",
+            "sessionToken": "Session Token (optional)",
+            "sessionTokenPlaceholder": "Optional STS token or {{AWS_SESSION_TOKEN}}",
+            "errors": {
+              "HTTP_AWS_SIGV4_CONFIG_REQUIRED": "AWS Signature v4 requires Access Key ID, Secret Access Key, AWS Region, and Service Name."
+            }
+          },
           "oauth2": {
             "grantType": "Grant Type",
             "grantClientCredentials": "Client Credentials",

@@ -797,3 +797,44 @@ it.each([false, true])(
     )
   },
 )
+
+it('strips AWS SigV4 security/date/content-sha256 headers on cross-origin redirect and POST->GET rewrite', async () => {
+  let hop1Headers: Record<string, unknown> | undefined
+  let hop2Headers: Record<string, unknown> | undefined
+  const finalOrigin = await server((req, res) => {
+    hop2Headers = req.headers
+    res.end('ok')
+  })
+  const startOrigin = await server((req, res) => {
+    if (req.url === '/start') {
+      res.writeHead(303, { location: '/same-origin-get' })
+      res.end()
+      return
+    }
+    hop1Headers = req.headers
+    res.writeHead(307, { location: `${finalOrigin}/cross-origin` })
+    res.end()
+  })
+  const input = payload(`${startOrigin}/start`)
+  input.request.method = 'POST'
+  input.request.bodyType = 'text'
+  input.request.body = 'payload'
+  input.request.auth = {
+    type: 'awssigv4',
+    awsSigV4: {
+      accessKeyId: 'AKIA-REDIRECT',
+      secretAccessKey: 'redirect-secret',
+      region: 'us-east-1',
+      service: 's3',
+      sessionToken: 'redirect-sts-token',
+    },
+  }
+  input.transport = { followAuthorizationHeader: false }
+  expect((await executeHttpRequest(input)).status).toBe(200)
+  expect(hop1Headers?.['x-amz-content-sha256']).toBeUndefined()
+  expect(hop1Headers?.authorization).toBeDefined()
+  expect(hop2Headers?.authorization).toBeUndefined()
+  expect(hop2Headers?.['x-amz-security-token']).toBeUndefined()
+  expect(hop2Headers?.['x-amz-date']).toBeUndefined()
+  expect(hop2Headers?.['x-amz-content-sha256']).toBeUndefined()
+})

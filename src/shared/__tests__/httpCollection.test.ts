@@ -92,6 +92,25 @@ describe('hTTP collection settings', () => {
     expect((resolved.auth as HttpAuth).oauth2).not.toBe(config.auth.oauth2)
   })
 
+  it('clones inherited awsSigV4 config without sharing object reference', () => {
+    const config = emptyHttpCollection()
+    config.auth = {
+      type: 'awssigv4',
+      awsSigV4: {
+        accessKeyId: 'AKIA',
+        secretAccessKey: 'secret',
+        region: 'us-east-1',
+        service: 's3',
+        sessionToken: 'sts',
+      },
+    }
+    const resolved = applyHttpCollection(request, config)
+    expect(resolved.auth).toEqual(config.auth)
+    expect((resolved.auth as HttpAuth).awsSigV4).not.toBe(
+      config.auth.awsSigV4,
+    )
+  })
+
   it('exports enabled variables and validates duplicate or unsafe variable names', () => {
     const config = emptyHttpCollection()
     config.variables = [

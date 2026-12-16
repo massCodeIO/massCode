@@ -22,7 +22,7 @@ import { ZodError } from 'zod'
 import { AI_LIMITS, aiProtocolCallSchema } from '../../shared/ai'
 import { aiSdkReplaySchema } from '../../shared/aiSdkReplay'
 import { AiError } from './errors'
-import { replayToolArguments } from './tools'
+import { normalizeToolParameters, replayToolArguments } from './tools'
 
 export function isSdkProvider(provider?: AiProvider) {
   return (
@@ -186,7 +186,9 @@ export async function generateSdkResponse(
         description:
           typeof fn.description === 'string' ? fn.description : undefined,
         inputSchema: jsonSchema(
-          fn.parameters as Parameters<typeof jsonSchema>[0],
+          normalizeToolParameters(fn.parameters) as Parameters<
+            typeof jsonSchema
+          >[0],
         ),
         // Runtime validation in massCode remains authoritative for every provider.
       },

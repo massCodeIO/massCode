@@ -1,13 +1,38 @@
 import { afterEach, expect, it, vi } from 'vitest'
+import { z } from 'zod'
 import { AI_DEFAULT_URLS, aiMessageSchema } from '../../../shared/ai'
+import { clarificationTool } from '../../../shared/aiChatControl'
+import { aiExportActionSchema } from '../../../shared/aiDataActions'
+import { aiHttpModelActionSchema } from '../../../shared/aiHttpActions'
+import { nativeTools } from '../../../shared/aiNativeActions'
 import {
   checkResponse,
   generateAiResponse,
   listAiModels,
   streamAiChat,
 } from '../client'
+import { httpActionTools } from '../httpActions'
+import { createHttpTools } from '../httpTools'
 import { sdkMessages } from '../sdk'
+import { dataActionTools, editTool, normalizeToolParameters } from '../tools'
+import { vaultTools } from '../vault'
+import { workspaceTools } from '../workspaceTools'
 import { wireResponse as response } from './fixtures/aiWire'
+
+vi.mock('electron', () => ({
+  app: { getPath: () => '/tmp' },
+  safeStorage: { isEncryptionAvailable: () => false },
+}))
+vi.mock('electron-store', () => ({
+  default: class {
+    get() {
+      return {}
+    }
+
+    set() {}
+  },
+}))
+vi.mock('../../storage', () => ({}))
 
 const providers = [
   'anthropic',
@@ -865,3 +890,226 @@ it.each(providers)(
     ).rejects.toMatchObject({ code: 'connection' })
   },
 )
+
+it('normalizes top-level union tool schemas to root object schemas', () => {
+  const httpSchema = normalizeToolParameters(
+    z.toJSONSchema(aiHttpModelActionSchema),
+  )
+  expect(httpSchema.type).toBe('object')
+  expect(httpSchema.additionalProperties).toBe(false)
+  expect(httpSchema).not.toHaveProperty('$schema')
+  expect(httpSchema).not.toHaveProperty('anyOf')
+  expect(httpSchema).not.toHaveProperty('oneOf')
+  expect(httpSchema).not.toHaveProperty('allOf')
+  expect(httpSchema.required).toEqual(['action', 'summary'])
+  const httpProps = httpSchema.properties as Record<
+    string,
+    Record<string, unknown>
+  >
+  expect(httpProps.action).toMatchObject({
+    type: 'string',
+    enum: expect.arrayContaining([
+      'send',
+      'patchDraft',
+      'saveDraft',
+      'discardDraft',
+      'runCollection',
+      'connectWebSocket',
+      'sendWebSocket',
+      'clearWebSocket',
+      'clearHistory',
+      'clearConsole',
+      'clearSession',
+      'clearCookies',
+      'cookieCreate',
+      'cookieMetadata',
+      'cookieDelete',
+      'cookieDomainAdd',
+      'cookieDomainDelete',
+      'cookiesEnabled',
+      'protectVariable',
+      'unprotectVariable',
+      'scriptTrust',
+    ]),
+  })
+  expect(httpProps.id).toBeDefined()
+  expect(httpProps.requestId).toBeDefined()
+  const fieldVariants = httpProps.fields.anyOf as Array<Record<string, unknown>>
+  expect(fieldVariants).toHaveLength(2)
+  expect(fieldVariants.map(variant => variant.description)).toEqual([
+    expect.stringContaining('For action: patchDraft'),
+    expect.stringContaining('For action: cookieMetadata (required)'),
+  ])
+  expect(httpProps.domain.description).toContain(
+    'For action: cookieCreate, cookieDomainAdd, cookieDomainDelete (required).',
+  )
+
+  const exportSchema = normalizeToolParameters(
+    z.toJSONSchema(aiExportActionSchema, { io: 'input' }),
+  )
+  expect(exportSchema.type).toBe('object')
+  expect(exportSchema.additionalProperties).toBe(false)
+  expect(exportSchema).not.toHaveProperty('$schema')
+  expect(exportSchema).not.toHaveProperty('anyOf')
+  expect(exportSchema).not.toHaveProperty('oneOf')
+  expect(exportSchema).not.toHaveProperty('allOf')
+  expect(exportSchema.required).toEqual(['kind', 'id'])
+  const exportProps = exportSchema.properties as Record<
+    string,
+    Record<string, unknown>
+  >
+  expect(exportProps.kind).toEqual({
+    type: 'string',
+    enum: ['note', 'notesFolder'],
+  })
+  expect(exportProps.format.description).toContain('For kind: note (required).')
+  expect(exportProps.source.description).toContain('For kind: note (required).')
+
+  expect(normalizeToolParameters(undefined)).toEqual({
+    type: 'object',
+    properties: {},
+    additionalProperties: false,
+  })
+  expect(
+    normalizeToolParameters({
+      $schema: 'https://json-schema.org/draft/2020-12/schema',
+      type: 'object',
+      properties: { id: { type: 'string' } },
+      additionalProperties: false,
+    }),
+  ).toEqual({
+    type: 'object',
+    properties: { id: { type: 'string' } },
+    additionalProperties: false,
+  })
+  expect(
+    normalizeToolParameters({
+      $defs: { Flag: { type: 'boolean' } },
+      oneOf: [
+        { type: 'object', additionalProperties: false },
+        {
+          type: 'object',
+          properties: { flag: { $ref: '#/$defs/Flag' } },
+          additionalProperties: false,
+        },
+      ],
+    }),
+  ).toEqual({
+    type: 'object',
+    properties: { flag: { $ref: '#/$defs/Flag' } },
+    additionalProperties: false,
+    $defs: { Flag: { type: 'boolean' } },
+  })
+  const brokenRefUnion = {
+    oneOf: [
+      {
+        type: 'object',
+        properties: { a: { type: 'string' } },
+        additionalProperties: false,
+      },
+      {
+        type: 'object',
+        properties: { b: { $ref: '#/oneOf/0/properties/a' } },
+        additionalProperties: false,
+      },
+    ],
+  }
+  expect(normalizeToolParameters(brokenRefUnion)).toEqual(brokenRefUnion)
+})
+
+const minimalHttpContext = {
+  contextId: 'a52a8b2b-09be-42c2-9355-05b89bb86817',
+  requestId: 1,
+  name: 'Example',
+  request: '{}',
+  response: null,
+  assertions: [],
+}
+
+it('exposes root object schemas on all registered AI tools', () => {
+  const httpTools = createHttpTools(minimalHttpContext, () => {}).tools
+  const registeredTools = [
+    clarificationTool,
+    ...httpActionTools,
+    ...dataActionTools,
+    ...nativeTools,
+    ...vaultTools,
+    ...workspaceTools,
+    ...httpTools,
+    editTool('ctx'),
+  ]
+  for (const registered of registeredTools) {
+    const params = registered.function.parameters as Record<string, unknown>
+    expect(params.type, registered.function.name).toBe('object')
+    expect(params, registered.function.name).not.toHaveProperty('anyOf')
+    expect(params, registered.function.name).not.toHaveProperty('oneOf')
+    expect(params, registered.function.name).not.toHaveProperty('allOf')
+  }
+})
+
+it('sends only root object tool input_schema payloads to Anthropic', async () => {
+  const bodies: Record<string, unknown>[] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (_url, init) => {
+      bodies.push(JSON.parse(String(init?.body)))
+      return response('anthropic')
+    }),
+  )
+  const httpTools = createHttpTools(minimalHttpContext, () => {}).tools
+  const unnormalizedUnionTool = {
+    type: 'function',
+    function: {
+      name: 'union_tool',
+      description: 'Test union tool',
+      parameters: z.toJSONSchema(aiExportActionSchema, { io: 'input' }),
+    },
+  }
+  const missingParamsTool = {
+    type: 'function',
+    function: {
+      name: 'empty_tool',
+      description: 'Tool without parameters',
+    },
+  }
+  await generateAiResponse(
+    {
+      provider: 'anthropic',
+      baseURL: AI_DEFAULT_URLS.anthropic,
+      model: 'claude-haiku-4-5',
+      apiKey: 'synthetic',
+    },
+    {
+      instructions: 'test',
+      messages: [{ role: 'user', content: 'hello' }],
+      tools: [
+        clarificationTool,
+        ...httpActionTools,
+        ...dataActionTools,
+        ...nativeTools,
+        ...vaultTools,
+        ...workspaceTools,
+        ...httpTools,
+        editTool('ctx'),
+        unnormalizedUnionTool,
+        missingParamsTool,
+      ],
+      signal: new AbortController().signal,
+      onDelta: () => {},
+      operation: 'chat',
+    },
+  )
+  expect(bodies).toHaveLength(1)
+  const sentTools = bodies[0].tools as Array<{
+    name: string
+    input_schema: Record<string, unknown>
+  }>
+  expect(sentTools.length).toBeGreaterThanOrEqual(15)
+  for (const sentTool of sentTools) {
+    expect(sentTool.input_schema.type, sentTool.name).toBe('object')
+    expect(sentTool.input_schema, sentTool.name).not.toHaveProperty('$schema')
+    expect(sentTool.input_schema, sentTool.name).not.toHaveProperty('anyOf')
+    expect(sentTool.input_schema, sentTool.name).not.toHaveProperty('oneOf')
+    expect(sentTool.input_schema, sentTool.name).not.toHaveProperty('allOf')
+  }
+})

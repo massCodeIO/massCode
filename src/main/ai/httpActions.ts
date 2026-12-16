@@ -39,6 +39,7 @@ import {
   waitForHttpAuxControl,
 } from './httpAuxActions'
 import { httpRequestPreview, httpScriptPreview } from './httpPreview'
+import { normalizeToolParameters } from './tools'
 import { vaultIdentity } from './vault'
 import { validateFileReferences } from './workspaceStorage'
 
@@ -49,7 +50,9 @@ export const httpActionTools = [
       name: 'propose_http_action',
       description:
         'Prepare ONE user-requested HTTP action for review; never executes it. Send uses the exact saved definition or captured current draft. patchDraft changes only the unsaved draft; saveDraft saves request and runtime; discardDraft drops unsaved changes. Ordinary draft changes, Save and Discard apply automatically unless preview was requested; Send always requires confirmation. Do not claim sent/saved until actual result. Assessment is not permission. runCollection requestIds specifies the full collection request set exactly once in execution order, never a subset. For individually requested saved requests use send with source saved; never broaden scope to the whole collection. It applies existing runner options and reports real results. WebSocket connect/send require review. To disconnect an approved WebSocket, call control_http_activity with {id: connectionId, action: "disconnect"}; disconnectWebSocket is not a proposal action. Cookies, clearing history/console/session and scriptTrust are reviewed actions; cookie values are never returned. Script trust is never implied by sending. For a requested change-and-send sequence call patchDraft first, then saveDraft only if saving was explicitly requested, then send with source draft. Wait for each actual successful receipt before proposing the next step. A failed or cancelled step blocks dependent actions. Cancelling Send preserves the applied draft and task Undo; never save implicitly.',
-      parameters: z.toJSONSchema(aiHttpModelActionSchema),
+      parameters: normalizeToolParameters(
+        z.toJSONSchema(aiHttpModelActionSchema),
+      ),
     },
   },
   {
@@ -62,7 +65,7 @@ export const httpActionTools = [
         type: 'object',
         properties: {
           id: { type: 'string' },
-          action: { enum: ['status', 'cancel', 'disconnect'] },
+          action: { type: 'string', enum: ['status', 'cancel', 'disconnect'] },
         },
         required: ['id', 'action'],
         additionalProperties: false,

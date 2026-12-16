@@ -7,6 +7,10 @@ export { useHttpEnvironmentSecrets } from './useHttpEnvironmentSecrets'
 export { useHttpExecute } from './useHttpExecute'
 export { useHttpFolderDragDrop } from './useHttpFolderDragDrop'
 export { useHttpFolders } from './useHttpFolders'
+export {
+  resetHttpGraphqlSchemas,
+  useHttpGraphqlSchema,
+} from './useHttpGraphqlSchema'
 export { useHttpHistory } from './useHttpHistory'
 export type {
   HttpRequest,

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CompletionSource } from '@codemirror/autocomplete'
 import type { Extension } from '@codemirror/state'
 import { createCodeHighlight } from '@/components/cm-extensions/codeHighlight'
 import { editorScrollbarTheme } from '@/components/cm-extensions/scrollbarTheme'
@@ -31,6 +32,7 @@ interface Props {
   language?: 'json' | 'text' | 'form-urlencoded' | 'javascript' | 'graphql'
   placeholder?: string
   wrapLines?: boolean
+  completionSources?: CompletionSource[]
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -175,7 +177,12 @@ function createEditorState(doc: string): EditorState {
     highlightCompartment.of(createCodeHighlight(isDark.value)),
     ...(props.language === 'javascript'
       ? []
-      : [varInterpolationExtension({ getVariables })]),
+      : [
+          varInterpolationExtension({
+            getVariables,
+            extraSources: props.completionSources,
+          }),
+        ]),
     EditorView.updateListener.of((update) => {
       if (!update.docChanged || isApplyingExternalValue)
         return

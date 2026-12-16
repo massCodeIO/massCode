@@ -111,7 +111,7 @@ Write longer markdown documents right next to your snippets: project docs, draft
 
 Build and test API workflows alongside your code snippets and project notes without creating an account.
 
-- Send HTTP and GraphQL requests, stream Server-Sent Events (SSE), and exchange WebSocket messages
+- Send HTTP and GraphQL requests (with schema introspection), stream Server-Sent Events (SSE), and exchange WebSocket messages
 - Organize collections and nested folders with inherited auth, headers, variables, checks, and scripts
 - Switch environments, protect tokens with OS-keychain secret variables outside the vault, and pass response values via Session variables
 - Check responses with assertions and JavaScript tests, then run collections or folders in sequence

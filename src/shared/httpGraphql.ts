@@ -1,4 +1,5 @@
-import { Kind, parse } from 'graphql/language'
+import type { GraphQLSchema, IntrospectionQuery } from 'graphql'
+import { buildClientSchema, Kind, parse, validate } from 'graphql'
 import { interpolateHttpVariables } from './httpVariables'
 
 // Variables remain text in the vault so even an incomplete JSON draft survives reload.
@@ -120,5 +121,73 @@ export function graphqlResponseState(
   }
   catch {
     return 'invalid'
+  }
+}
+
+export type GraphqlIntrospectionParseResult =
+  | { ok: true, introspection: IntrospectionQuery }
+  | { ok: false, error: string }
+
+export function parseGraphqlIntrospectionResponse(
+  body: string,
+): GraphqlIntrospectionParseResult {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(body)
+  }
+  catch {
+    return { ok: false, error: 'GRAPHQL_INTROSPECTION_INVALID' }
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
+    return { ok: false, error: 'GRAPHQL_INTROSPECTION_INVALID' }
+
+  const payload = parsed as { data?: unknown, errors?: unknown }
+  const schemaData = payload.data
+  if (
+    schemaData
+    && typeof schemaData === 'object'
+    && !Array.isArray(schemaData)
+    && '__schema' in schemaData
+    && (schemaData as { __schema?: unknown }).__schema
+    && typeof (schemaData as { __schema?: unknown }).__schema === 'object'
+  ) {
+    try {
+      buildClientSchema(schemaData as IntrospectionQuery)
+      return { ok: true, introspection: schemaData as IntrospectionQuery }
+    }
+    catch {
+      return { ok: false, error: 'GRAPHQL_INTROSPECTION_INVALID' }
+    }
+  }
+
+  if (Array.isArray(payload.errors)) {
+    const first = payload.errors.find(
+      (entry): entry is { message: string } =>
+        Boolean(entry)
+        && typeof entry === 'object'
+        && 'message' in entry
+        && typeof (entry as { message?: unknown }).message === 'string'
+        && (entry as { message: string }).message.trim().length > 0,
+    )
+    if (first)
+      return { ok: false, error: first.message }
+  }
+
+  return { ok: false, error: 'GRAPHQL_INTROSPECTION_INVALID' }
+}
+
+export function validateGraphqlQueryWithSchema(
+  query: string,
+  schema: GraphQLSchema,
+): string[] {
+  if (!query.trim())
+    return []
+  try {
+    const document = parse(query, { maxTokens: 50000 })
+    const errors = validate(schema, document)
+    return Array.from(new Set(errors.map(error => error.message)))
+  }
+  catch (error) {
+    return [error instanceof Error ? error.message : String(error)]
   }
 }

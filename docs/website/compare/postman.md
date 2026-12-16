@@ -25,7 +25,7 @@ If you are looking for a Postman alternative for local API testing, massCode can
 | Account | Not required | Lightweight client needs no sign-in; Native Git and cloud workspaces require an account |
 | Offline use | Local collections, environments, tests, and runner | Lightweight client works offline, without collections or environments |
 | Platforms | macOS, Windows, Linux | macOS, Windows, Linux, web, CLI |
-| Protocols | HTTP, Server-Sent Events (SSE), GraphQL POST queries/mutations, WebSocket text/JSON | Broader support, including HTTP, GraphQL, WebSocket, and gRPC |
+| Protocols | HTTP, Server-Sent Events (SSE), GraphQL (POST queries/mutations with schema introspection), WebSocket text/JSON | Broader support, including HTTP, GraphQL, WebSocket, and gRPC |
 | Tests and scripts | Declarative assertions and trusted pre-request/post-response JavaScript | JavaScript tests and scripts |
 | Sequential runs | Folder Runner with isolated temporary variables | Collection Runner, Postman CLI, and Newman |
 | Environments | Collection/folder, environment, and Session variables; extraction and inspector | Environments and broader variable scoping |
@@ -37,7 +37,7 @@ If you are looking for a Postman alternative for local API testing, massCode can
 | AI & MCP | Optional BYOK / local [AI Assistant](/documentation/ai) + built-in local [MCP server](/documentation/mcp/) across Code, Notes, and HTTP | Postman AI features in cloud plans |
 | Other workspaces | Snippets, notes, tasks, math, drawings, tools | API-focused |
 
-Postman's [local-use documentation](https://learning.postman.com/help/faqs/postman-configuration/can-i-use-postman-locally) distinguishes its offline lightweight client from [Native Git](https://learning.postman.com/v11/docs/use/native-git/overview), which works with local collection files but requires sign-in. See [Postman pricing](https://www.postman.com/pricing/) for current plan availability and limits. massCode capabilities updated December 14, 2026.
+Postman's [local-use documentation](https://learning.postman.com/help/faqs/postman-configuration/can-i-use-postman-locally) distinguishes its offline lightweight client from [Native Git](https://learning.postman.com/v11/docs/use/native-git/overview), which works with local collection files but requires sign-in. See [Postman pricing](https://www.postman.com/pricing/) for current plan availability and limits. massCode capabilities updated December 16, 2026.
 
 ## Where massCode fits better
 
@@ -63,7 +63,7 @@ massCode is the stronger choice when you want local API testing without sign-in 
 Postman is the stronger choice when your team depends on cloud governance, CLI/CI automation, mock servers, or broader protocol coverage.
 
 - **CLI, CI automation, mocks, and monitors.** Postman's [tests and scripts](https://learning.postman.com/docs/tests-and-scripts/tests-and-scripts/) run in its Collection Runner, Postman CLI, and Newman, alongside mock endpoints and scheduled monitors. massCode's [Folder Runner](/documentation/http/runner) runs inside the desktop app (up to 500 HTTP/GraphQL requests; its `mc` scripting API uses a supported subset during Postman import and requires local trust) with no standalone CLI, mocks, or monitors.
-- **Broader protocols and authentication.** Postman covers gRPC, GraphQL subscriptions/introspection, OAuth 2.0, and enterprise auth. massCode supports HTTP, [GraphQL](/documentation/http/graphql) POST queries/mutations only, [WebSocket](/documentation/http/websocket) text/JSON messaging (without assertions, scripts, or Folder Runner), and `Bearer`/`Basic`/`API Key` auth.
+- **Broader protocols and authentication.** Postman covers gRPC, GraphQL subscriptions, OAuth 2.0, and enterprise auth. massCode supports HTTP, Server-Sent Events (SSE), [GraphQL](/documentation/http/graphql) POST queries/mutations with on-demand schema introspection (no subscriptions), [WebSocket](/documentation/http/websocket) text/JSON messaging (without assertions, scripts, or Folder Runner), and `Bearer`/`Basic`/`API Key` auth.
 - **Managed team governance.** Postman provides shared cloud workspaces and role controls depending on your [plan](https://www.postman.com/pricing/), whereas massCode shares collections through Git or your own folder sync.
 
 ## Who should pick which
@@ -102,7 +102,7 @@ Yes, using Collection v2.1 JSON and optional Environment JSON. Only a supported 
 
 ### Does massCode support GraphQL and WebSocket?
 
-Yes: GraphQL POST queries and mutations use the HTTP testing workflow, while WebSocket provides text/JSON messaging. GraphQL subscriptions, schema introspection, gRPC, and WebSocket tests/scripts are not supported.
+Yes: GraphQL POST queries and mutations support on-demand schema introspection, autocomplete, schema browsing, and the HTTP testing workflow, while WebSocket provides text/JSON messaging. GraphQL subscriptions, gRPC, and WebSocket tests/scripts are not supported.
 
 ### Is massCode free?
 

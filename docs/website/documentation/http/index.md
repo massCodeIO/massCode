@@ -47,7 +47,7 @@ Already using another client? Start with [Moving from Postman or Bruno](./import
 | [Tests and extraction](./tests) | Check response values and capture data for the next request without code. |
 | [Scripts](./scripts) | Compute variables and write synchronous JavaScript tests with the `mc` API. |
 | [Folder Runner](./runner) | Execute a saved collection or folder sequentially with isolated temporary variables. |
-| [GraphQL](./graphql) / [WebSocket](./websocket) | Send GraphQL queries and mutations, or exchange WebSocket messages. |
+| [GraphQL](./graphql) / [WebSocket](./websocket) | Send GraphQL queries and mutations with schema introspection and autocomplete, or exchange WebSocket messages. |
 | [Settings](./settings) / [Debugging](./debugging) | Control transport behavior, inspect traffic, manage cookies, and use the terminal. |
 
 ## Find your way around

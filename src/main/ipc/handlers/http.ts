@@ -1,5 +1,6 @@
 import type {
   HttpExecutePayload,
+  HttpGraphqlIntrospectPayload,
   HttpSecretPayload,
   HttpSecretSetPayload,
 } from '../../types/http'
@@ -9,6 +10,7 @@ import {
   setEnvironmentSecretHandler,
   unprotectEnvironmentSecretHandler,
 } from '../../http/environmentSecrets'
+import { introspectGraphqlSchema } from '../../http/runtime/graphqlIntrospect'
 import {
   cancelOwnedHttpExecution,
   executeOwnedHttpRequest,
@@ -32,6 +34,7 @@ export {
 } from '../../http/runtime/execute'
 
 export function registerHttpHandlers(): void {
+  const activeIntrospections = new Map<number, AbortController>()
   ipcMain.handle('spaces:http:history-snapshot', (_, id: number) => {
     if (!Number.isSafeInteger(id) || id <= 0)
       return null
@@ -60,6 +63,32 @@ export function registerHttpHandlers(): void {
             event.sender.send('spaces:http:sse-event', update)
         },
       )
+    },
+  )
+
+  ipcMain.handle(
+    'spaces:http:graphql-introspect',
+    async (event, payload: HttpGraphqlIntrospectPayload) => {
+      const senderId = event.sender.id
+      activeIntrospections.get(senderId)?.abort()
+      const controller = new AbortController()
+      activeIntrospections.set(senderId, controller)
+      const onDestroyed = () => {
+        if (activeIntrospections.get(senderId) === controller) {
+          controller.abort()
+          activeIntrospections.delete(senderId)
+        }
+      }
+      event.sender.once('destroyed', onDestroyed)
+      try {
+        return await introspectGraphqlSchema(payload, controller.signal)
+      }
+      finally {
+        if (typeof event.sender.removeListener === 'function')
+          event.sender.removeListener('destroyed', onDestroyed)
+        if (activeIntrospections.get(senderId) === controller)
+          activeIntrospections.delete(senderId)
+      }
     },
   )
 

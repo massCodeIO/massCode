@@ -1,9 +1,12 @@
+import { buildSchema, getIntrospectionQuery, graphqlSync } from 'graphql'
 import { describe, expect, it } from 'vitest'
 import {
   buildGraphqlBody,
   graphqlOperations,
   graphqlResponseState,
+  parseGraphqlIntrospectionResponse,
   readGraphqlDraft,
+  validateGraphqlQueryWithSchema,
 } from '../httpGraphql'
 
 function body(query: string, variables = '{}', operationName = '') {
@@ -87,5 +90,55 @@ describe('graphQL HTTP bodies', () => {
   })
   it('never treats a truncated response as GraphQL success', () => {
     expect(graphqlResponseState('{"data":{}}', true)).toBe('invalid')
+  })
+
+  it('parses a valid GraphQL introspection payload', () => {
+    const schema = buildSchema('type Query { hello(name: String): String }')
+    const response = graphqlSync({
+      schema,
+      source: getIntrospectionQuery(),
+    })
+    const result = parseGraphqlIntrospectionResponse(JSON.stringify(response))
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.introspection.__schema.queryType.name).toBe('Query')
+    }
+  })
+
+  it('extracts GraphQL error message or reports invalid introspection payload', () => {
+    expect(
+      parseGraphqlIntrospectionResponse(
+        JSON.stringify({ errors: [{ message: 'Introspection is disabled' }] }),
+      ),
+    ).toEqual({ ok: false, error: 'Introspection is disabled' })
+
+    expect(parseGraphqlIntrospectionResponse('not-json')).toEqual({
+      ok: false,
+      error: 'GRAPHQL_INTROSPECTION_INVALID',
+    })
+    expect(parseGraphqlIntrospectionResponse('{"data":{"__schema":{}}}')).toEqual({
+      ok: false,
+      error: 'GRAPHQL_INTROSPECTION_INVALID',
+    })
+  })
+
+  it('validates queries against a GraphQL schema and deduplicates messages', () => {
+    const schema = buildSchema(`
+      type User { id: ID!, name: String! }
+      type Query { user(id: ID!): User }
+    `)
+    expect(
+      validateGraphqlQueryWithSchema(
+        'query GetUser { user(id: "1") { id name } }',
+        schema,
+      ),
+    ).toEqual([])
+    const errors = validateGraphqlQueryWithSchema(
+      'query Bad { user { unknownField unknownField } }',
+      schema,
+    )
+    expect(errors.length).toBeGreaterThanOrEqual(2)
+    expect(new Set(errors).size).toBe(errors.length)
+    expect(errors.some(e => e.includes('unknownField'))).toBe(true)
   })
 })

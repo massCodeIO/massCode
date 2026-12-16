@@ -40,15 +40,51 @@ For API keys, the generated entry replaces existing entries with the same name i
 
 ## OAuth 2.0
 
-massCode supports **Client Credentials** and **Authorization Code with PKCE** at the collection, folder, or request level.
+massCode supports **Client Credentials** and **Authorization Code (PKCE)** at the collection, folder, or request level. Set up OAuth 2.0 on a collection or folder and choose **Inherit from parent** in child requests to share one configuration and token session.
 
-- **Client Credentials**: configure **Access Token URL**, **Client ID**, **Client Secret** (prefer a secret environment variable such as <code v-pre>{{clientSecret}}</code>), and optional **Scope** / **Audience**. Click **Get New Access Token**, or send the request directly—massCode automatically fetches or refreshes the token when missing or expired.
-- **Authorization Code (PKCE)**: configure **Authorization URL**, **Access Token URL**, and **Client ID** (plus optional **Client Secret** and **Scope**). Click **Get New Access Token** to open your system browser with an `S256` PKCE challenge. Leave **Redirect URI** empty to listen on a temporary local loopback address (`http://127.0.0.1:<port>/oauth/callback`), or use `masscode://oauth/callback` to return through the registered deep-link scheme.
-- **Session storage & masking**: obtained access tokens are stored only in the active HTTP session (`{{oauth2_access_token}}` by default, configurable under **Advanced → Session Variable**), are masked in request previews, history, console logs, and AI traces, and are cleared when switching environments or clearing the session. Refresh tokens and expiration metadata stay in main-process memory only.
+<img class="screenshot" :src="withBase('/http-oauth2.png')" alt="OAuth 2.0 Client Credentials configuration with an active session token and masked request preview">
+
+### Client Credentials
+
+Use **Client Credentials** for service-to-service APIs that issue tokens directly from a client ID and secret:
+
+1. On the **Auth** tab, select **OAuth 2.0** and set **Grant Type** to **Client Credentials**.
+2. Enter **Access Token URL** and **Client ID**.
+3. Enter **Client Secret** (prefer a secret environment variable such as <code v-pre>{{CLIENT_SECRET}}</code>) and optional **Scope**.
+4. Click **Get New Access Token**, or send directly—massCode automatically fetches or refreshes the token when it is missing or expired across HTTP **Send**, GraphQL schema introspection, and WebSocket **Connect**.
+
+### Authorization Code (PKCE)
+
+Use **Authorization Code (PKCE)** for interactive sign-in flows in your browser:
+
+1. Select **OAuth 2.0** and set **Grant Type** to **Authorization Code (PKCE)**.
+2. Enter **Authorization URL**, **Access Token URL**, and **Client ID** (plus optional **Client Secret (optional)** and **Scope**).
+3. Configure **Redirect URI**:
+   - Leave it empty to start a temporary local loopback listener (`http://127.0.0.1:<port>/oauth/callback`).
+   - Enter an explicit `http://127.0.0.1` or `http://localhost` callback URL if your provider requires a fixed port and path.
+   - Click **Use `masscode://oauth/callback`** to return through massCode's registered deep-link scheme.
+4. Click **Get New Access Token** to open your system browser with an `S256` PKCE challenge. Click **Cancel** in the status bar to abort while waiting.
+
+If you send a request configured for PKCE without an active token, massCode asks you to click **Get New Access Token** first. When the provider returns a refresh token, expired tokens refresh automatically before sending.
+
+### Token status and Advanced options
+
+The status card below the form shows whether a token is active (`No active token in session`, `Access token active (expires in …)`, or `Access token expired`), names the target session variable, and lets you trigger **Get New Access Token**, **Refresh Token** (when a refresh token is held in memory), **Clear Token**, or **Cancel**.
+
+Expand **Advanced** to customize how credentials and tokens are sent:
+
+- **Client Authentication**: `Send in request body` (default) or `Send as Basic Auth header`.
+- **Audience**: optional API `audience` parameter sent with token requests.
+- **Header Prefix**: authorization header scheme prefix (default `Bearer`).
+- **Session Variable**: session variable name that stores the obtained access token (default `oauth2_access_token`; also accepts <code v-pre>{{variable}}</code> templates).
+
+### Session storage & masking
+
+OAuth 2.0 settings (including client IDs and URLs) are saved in the vault, so use secret variables for credentials such as client secrets. Obtained access tokens live only in the temporary HTTP Session (<code v-pre>{{oauth2_access_token}}</code> by default), are masked in request previews, history, Console, and AI traces, and are cleared when switching environments, switching vaults, or clearing Session. Refresh tokens and expiration metadata stay in app memory only.
 
 ## Unsupported auth workflows
 
-The Auth editor has no Digest, NTLM, AWS signing, or client-certificate manager. For custom login endpoints that return a token in JSON or headers, you can also use [response extraction](./tests#pass-a-login-token-to-another-request) to pass values between requests.
+The Auth editor does not support OAuth 2.0 Password (ROPC) or Implicit grants, Digest, NTLM, AWS signing, or client-certificate management. For custom login endpoints that return a token in JSON or headers, you can also use [response extraction](./tests#pass-a-login-token-to-another-request) to pass values between requests.
 
 ::: warning Credentials in saved content
 Literal values in request and collection auth, headers, query parameters, or bodies are plain text in the vault. Use secret variables for reusable credentials. The live response, Console, and script logs may show actual data; review them before copying or sharing.

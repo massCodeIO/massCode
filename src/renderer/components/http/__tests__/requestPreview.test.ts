@@ -431,3 +431,43 @@ it('formats OAuth 2.0 Authorization header using session variable fallback and c
     }),
   ).toContain('Authorization: Token ••••••')
 })
+
+it('formats AWS Signature v4 preview headers without exposing secretAccessKey and preserves manual X-Amz-Content-Sha256', () => {
+  const sigV4Draft = createDraft({
+    auth: {
+      type: 'awssigv4',
+      awsSigV4: {
+        accessKeyId: '{{AWS_KEY}}',
+        secretAccessKey: 'super-secret-access-key',
+        region: 'eu-central-1',
+        service: 's3',
+        sessionToken: '{{AWS_STS}}',
+      },
+    },
+    headers: [
+      { key: 'Authorization', value: 'manual-auth' },
+      { key: 'X-Amz-Date', value: 'manual-date' },
+      { key: 'X-Amz-Security-Token', value: 'manual-sts' },
+      { key: 'X-Amz-Content-Sha256', value: 'UNSIGNED-PAYLOAD' },
+    ],
+  })
+
+  const preview = buildRequestPreview(sigV4Draft, 'http', {
+    variables: {
+      AWS_KEY: 'AKIA-PREVIEW',
+      AWS_STS: '••••••',
+    },
+  })
+
+  expect(preview).toContain(
+    'Authorization: AWS4-HMAC-SHA256 Credential=AKIA-PREVIEW/<date>/eu-central-1/s3/aws4_request, SignedHeaders=<computed-at-send>, Signature=<computed-at-send>',
+  )
+  expect(preview).toContain('X-Amz-Date: <computed-at-send>')
+  expect(preview).toContain('X-Amz-Security-Token: ••••••')
+  expect(preview).toContain('X-Amz-Content-Sha256: UNSIGNED-PAYLOAD')
+  expect(preview).not.toContain('super-secret-access-key')
+  expect(preview).not.toContain('manual-auth')
+  expect(preview).not.toContain('manual-date')
+  expect(preview).not.toContain('manual-sts')
+  expect(preview.match(/X-Amz-Content-Sha256/gi)).toHaveLength(1)
+})

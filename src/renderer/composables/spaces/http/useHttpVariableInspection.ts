@@ -98,9 +98,25 @@ export function useHttpVariableInspection() {
       ...(request.formData ?? [])
         .filter(row => row.type === 'text')
         .map(row => row.value),
+      request.auth.key ?? '',
+      request.auth.value ?? '',
       request.auth.token ?? '',
       request.auth.username ?? '',
       request.auth.password ?? '',
+      request.auth.oauth2?.authUrl ?? '',
+      request.auth.oauth2?.tokenUrl ?? '',
+      request.auth.oauth2?.clientId ?? '',
+      request.auth.oauth2?.clientSecret ?? '',
+      request.auth.oauth2?.scope ?? '',
+      request.auth.oauth2?.audience ?? '',
+      request.auth.oauth2?.redirectUri ?? '',
+      request.auth.oauth2?.headerPrefix ?? '',
+      request.auth.oauth2?.tokenVariable ?? '',
+      request.auth.awsSigV4?.accessKeyId ?? '',
+      request.auth.awsSigV4?.secretAccessKey ?? '',
+      request.auth.awsSigV4?.region ?? '',
+      request.auth.awsSigV4?.service ?? '',
+      request.auth.awsSigV4?.sessionToken ?? '',
     ])
   })
   const variables = computed(() => inspectVariables(layers.value, used.value))

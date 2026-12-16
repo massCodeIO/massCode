@@ -4,10 +4,13 @@ import { workspaceFieldsSchema } from '../aiWorkspace'
 import {
   applyHttpApiKey,
   cloneHttpAuth,
+  createDefaultHttpAwsSigV4Config,
   createDefaultHttpOAuth2Config,
   DEFAULT_OAUTH2_TOKEN_VARIABLE,
+  httpAwsSigV4ConfigSchema,
   httpOAuth2ConfigSchema,
   isValidOAuth2TokenVariable,
+  normalizeHttpAwsSigV4Config,
   normalizeHttpOAuth2Config,
   normalizeOAuth2TokenVariable,
 } from '../httpAuth'
@@ -154,5 +157,73 @@ describe('oAuth 2.0 auth contracts', () => {
         clientId: 'client-1',
       },
     })
+  })
+
+  it('validates, normalizes, and clones awsSigV4 auth config safely', () => {
+    const defaults = createDefaultHttpAwsSigV4Config()
+    expect(httpAwsSigV4ConfigSchema.safeParse(defaults).success).toBe(true)
+    expect(
+      httpAwsSigV4ConfigSchema.safeParse({ ...defaults, extra: true }).success,
+    ).toBe(false)
+
+    expect(
+      normalizeHttpAwsSigV4Config({
+        accessKeyId: 'AKIA',
+        secretAccessKey: 'secret',
+        region: 'us-east-1',
+        service: 's3',
+        unknownField: 'drop',
+      }),
+    ).toEqual({
+      accessKeyId: 'AKIA',
+      secretAccessKey: 'secret',
+      region: 'us-east-1',
+      service: 's3',
+    })
+
+    const proxyAuth = reactive({
+      type: 'awssigv4' as const,
+      awsSigV4: {
+        accessKeyId: 'AKIA',
+        secretAccessKey: 'secret',
+        region: 'us-east-1',
+        service: 'execute-api',
+        sessionToken: 'sts',
+      },
+    })
+    expect(() => structuredClone(proxyAuth)).toThrow()
+    const cloned = cloneHttpAuth(proxyAuth)
+    expect(() => structuredClone(cloned)).not.toThrow()
+    expect(cloned).toEqual({
+      type: 'awssigv4',
+      awsSigV4: {
+        accessKeyId: 'AKIA',
+        secretAccessKey: 'secret',
+        region: 'us-east-1',
+        service: 'execute-api',
+        sessionToken: 'sts',
+      },
+    })
+    expect(
+      workspaceFieldsSchema.safeParse({
+        auth: {
+          type: 'awssigv4',
+          awsSigV4: defaults,
+        },
+      }).success,
+    ).toBe(true)
+    expect(
+      httpCollectionSchema.safeParse({
+        documentation: '',
+        version: '',
+        headers: [],
+        variables: [],
+        auth: {
+          type: 'awssigv4',
+          awsSigV4: defaults,
+        },
+        runtime: { version: 2, extractions: [], assertions: [] },
+      }).success,
+    ).toBe(true)
   })
 })

@@ -1,7 +1,10 @@
 import type { AiVaultItem } from './ai'
 import { z } from 'zod'
 import { codeLanguageIds, normalizeCodeLanguage } from './codeLanguages'
-import { httpOAuth2ConfigSchema } from './httpAuth'
+import {
+  httpAwsSigV4ConfigSchema,
+  httpOAuth2ConfigSchema,
+} from './httpAuth'
 import { httpCollectionSchema } from './httpCollection'
 import { httpRuntimeSchema } from './httpRuntime'
 import { httpScriptsSchema } from './httpScripts'
@@ -129,7 +132,15 @@ export const workspaceFieldsSchema = z
     scripts: httpScriptsSchema.optional(),
     auth: z
       .object({
-        type: z.enum(['none', 'inherit', 'bearer', 'basic', 'apikey', 'oauth2']),
+        type: z.enum([
+          'none',
+          'inherit',
+          'bearer',
+          'basic',
+          'apikey',
+          'oauth2',
+          'awssigv4',
+        ]),
         key: z.string().optional(),
         value: z.string().optional(),
         in: z.enum(['header', 'query']).optional(),
@@ -137,6 +148,7 @@ export const workspaceFieldsSchema = z
         username: z.string().optional(),
         password: z.string().optional(),
         oauth2: httpOAuth2ConfigSchema.optional(),
+        awsSigV4: httpAwsSigV4ConfigSchema.optional(),
       })
       .strict()
       .optional(),

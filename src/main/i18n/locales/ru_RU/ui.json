@@ -314,7 +314,8 @@
           "handshake": "Сервер отклонил WebSocket-подключение (HTTP {{status}}). Проверьте URL, параметры, заголовки и авторизацию.",
           "tooLarge": "Размер сообщения не должен превышать 1 МиБ.",
           "notOpen": "Подключитесь перед отправкой сообщения.",
-          "busy": "Буфер отправки заполнен. Подождите перед следующей отправкой."
+          "busy": "Буфер отправки заполнен. Подождите перед следующей отправкой.",
+          "awsSigV4ConfigRequired": "Для AWS Signature v4 требуются Access Key ID, Secret Access Key, регион AWS и имя сервиса."
         }
       },
       "runner": {
@@ -654,6 +655,23 @@
           "typeInherit": "Наследовать от родителя",
           "typeApiKey": "API-ключ",
           "typeOAuth2": "OAuth 2.0",
+          "typeAwsSigV4": "AWS Signature v4",
+          "awsSigV4": {
+            "vaultHint": "Настройки AWS Signature v4 сохраняются в vault открытым текстом. Используйте secret-переменные окружения, например {{AWS_ACCESS_KEY_ID}} и {{AWS_SECRET_ACCESS_KEY}}.",
+            "accessKeyId": "Access Key ID",
+            "accessKeyIdPlaceholder": "AKIA... или {{AWS_ACCESS_KEY_ID}}",
+            "secretAccessKey": "Secret Access Key",
+            "secretAccessKeyPlaceholder": "Введите секретный ключ или {{AWS_SECRET_ACCESS_KEY}}",
+            "region": "Регион AWS",
+            "regionPlaceholder": "us-east-1",
+            "service": "Имя сервиса",
+            "servicePlaceholder": "s3, execute-api, sts",
+            "sessionToken": "Session Token (необязательно)",
+            "sessionTokenPlaceholder": "Опциональный STS-токен или {{AWS_SESSION_TOKEN}}",
+            "errors": {
+              "HTTP_AWS_SIGV4_CONFIG_REQUIRED": "Для AWS Signature v4 требуются Access Key ID, Secret Access Key, регион AWS и имя сервиса."
+            }
+          },
           "oauth2": {
             "grantType": "Тип потока (Grant Type)",
             "grantClientCredentials": "Client Credentials",

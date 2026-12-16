@@ -1230,4 +1230,36 @@ describe('http requests storage', () => {
       },
     })
   })
+
+  it('persists awsSigV4 config in markdown frontmatter and reloads it', () => {
+    const storage = createHttpRequestsStorage()
+    const created = storage.createRequest({
+      name: 'AWS S3 GetObject',
+      method: 'GET',
+      url: 'https://s3.us-east-1.amazonaws.com/bucket/key',
+    })
+
+    const awsSigV4 = {
+      accessKeyId: '{{AWS_ACCESS_KEY_ID}}',
+      secretAccessKey: '{{AWS_SECRET_ACCESS_KEY}}',
+      region: 'us-east-1',
+      service: 's3',
+      sessionToken: '{{AWS_SESSION_TOKEN}}',
+    }
+
+    storage.updateRequest(created.id, {
+      auth: {
+        type: 'awssigv4',
+        awsSigV4,
+      },
+    })
+    flushPendingStateWrites()
+    resetHttpRuntimeCache()
+
+    const reloaded = createHttpRequestsStorage().getRequestById(created.id)!
+    expect(reloaded.auth).toEqual({
+      type: 'awssigv4',
+      awsSigV4,
+    })
+  })
 })

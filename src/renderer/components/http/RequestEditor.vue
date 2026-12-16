@@ -123,7 +123,7 @@ const authIndicator = computed(() => {
   const type = currentDraft.value?.auth.type
   if (!type || type === 'none' || type === 'inherit')
     return null
-  return type
+  return type === 'awssigv4' ? 'SigV4' : type
 })
 const bodyIndicator = computed(() => {
   const draft = currentDraft.value

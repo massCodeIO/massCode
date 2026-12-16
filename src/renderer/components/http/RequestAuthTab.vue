@@ -2,6 +2,7 @@
 import type {
   HttpAuth,
   HttpAuthType,
+  HttpAwsSigV4Config,
   HttpOAuth2Config,
 } from '~/main/types/http'
 import { Input } from '@/components/ui/shadcn/input'
@@ -9,7 +10,10 @@ import * as Select from '@/components/ui/shadcn/select'
 import { useHttpFolders } from '@/composables/spaces/http/useHttpFolders'
 import { flattenFolderTree } from '@/composables/spaces/http/useHttpFolderTree'
 import { i18n } from '@/electron'
-import { createDefaultHttpOAuth2Config } from '~/shared/httpAuth'
+import {
+  createDefaultHttpAwsSigV4Config,
+  createDefaultHttpOAuth2Config,
+} from '~/shared/httpAuth'
 import { httpFolderChain, readHttpCollection } from '~/shared/httpCollection'
 
 const props = withDefaults(
@@ -36,6 +40,7 @@ const AUTH_TYPES: { value: HttpAuthType, labelKey: string }[] = [
   { value: 'apikey', labelKey: 'spaces.http.editor.auth.typeApiKey' },
   { value: 'basic', labelKey: 'spaces.http.editor.auth.typeBasic' },
   { value: 'oauth2', labelKey: 'spaces.http.editor.auth.typeOAuth2' },
+  { value: 'awssigv4', labelKey: 'spaces.http.editor.auth.typeAwsSigV4' },
 ]
 
 const authTypes = computed(() =>
@@ -92,6 +97,16 @@ const authType = computed({
       }
       return
     }
+    if (value === 'awssigv4') {
+      draft.value.auth = {
+        ...draft.value.auth,
+        type: value,
+        awsSigV4: draft.value.auth.awsSigV4
+          ? { ...draft.value.auth.awsSigV4 }
+          : createDefaultHttpAwsSigV4Config(),
+      }
+      return
+    }
     draft.value.auth = { ...draft.value.auth, type: value }
   },
 })
@@ -103,6 +118,17 @@ const oauth2Config = computed<HttpOAuth2Config>({
       ...draft.value.auth,
       type: 'oauth2',
       oauth2: value,
+    }
+  },
+})
+
+const awsSigV4Config = computed<HttpAwsSigV4Config>({
+  get: () => draft.value.auth.awsSigV4 ?? createDefaultHttpAwsSigV4Config(),
+  set: (value) => {
+    draft.value.auth = {
+      ...draft.value.auth,
+      type: 'awssigv4',
+      awsSigV4: value,
     }
   },
 })
@@ -140,6 +166,12 @@ const oauth2Config = computed<HttpOAuth2Config>({
       class="text-muted-foreground text-xs"
     >
       {{ i18n.t("spaces.http.editor.auth.oauth2.vaultHint") }}
+    </UiText>
+    <UiText
+      v-else-if="authType === 'awssigv4'"
+      class="text-muted-foreground text-xs"
+    >
+      {{ i18n.t("spaces.http.editor.auth.awsSigV4.vaultHint") }}
     </UiText>
     <UiText
       v-else-if="authType !== 'none' && authType !== 'inherit'"
@@ -223,6 +255,10 @@ const oauth2Config = computed<HttpOAuth2Config>({
       v-model="oauth2Config"
       :request-id="requestId"
       :folder-id="folderId"
+    />
+    <HttpRequestAuthAwsSigV4
+      v-else-if="authType === 'awssigv4'"
+      v-model="awsSigV4Config"
     />
   </div>
 </template>

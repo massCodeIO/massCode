@@ -54,11 +54,15 @@ export async function requestWithRedirects(
   options: RequestOptions,
   settings: HttpTransport,
 ) {
+  const hasAwsHeader = Object.keys(
+    (options.headers ?? {}) as Record<string, unknown>,
+  ).some(key => key.toLowerCase().startsWith('x-amz-'))
   const custom
     = settings.followOriginalHttpMethod !== undefined
       || settings.followAuthorizationHeader === true
       || settings.removeRefererHeaderOnRedirect === true
       || settings.protocolVersion === 'http2'
+      || hasAwsHeader
   if (!custom) {
     const response = await request(url, options)
     if (
@@ -129,15 +133,27 @@ export async function requestWithRedirects(
     headers = Object.fromEntries(
       Object.entries(headers).filter(([name]) => {
         const lower = name.toLowerCase()
-        if (lower === 'host' || (rewrite && lower.startsWith('content-')))
+        if (
+          lower === 'host'
+          || (rewrite
+            && (lower.startsWith('content-') || lower === 'x-amz-content-sha256'))
+        ) {
           return false
+        }
         if (settings.removeRefererHeaderOnRedirect && lower === 'referer')
           return false
         if (old.origin !== next.origin) {
           if (lower === 'cookie' || lower === 'proxy-authorization')
             return false
-          if (lower === 'authorization' && !settings.followAuthorizationHeader)
+          if (
+            (lower === 'authorization'
+              || lower === 'x-amz-security-token'
+              || lower === 'x-amz-date'
+              || lower === 'x-amz-content-sha256')
+            && !settings.followAuthorizationHeader
+          ) {
             return false
+          }
         }
         return true
       }),

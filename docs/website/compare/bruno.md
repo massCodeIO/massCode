@@ -29,7 +29,7 @@ Bruno focuses on API collections, testing, and command-line automation. massCode
 | Tests and scripts | Assertions, extraction, trusted pre-request/post-response JavaScript | Assertions, JavaScript tests and scripts |
 | Sequential runs | Desktop Folder Runner with isolated variables | Collection Runner and CLI |
 | CLI / CI automation | No standalone runner | Yes |
-| Authentication | Inherited auth, Basic, Bearer, API Key (header or query), and OAuth 2.0 (Client Credentials & PKCE) | Broader built-in options (additional OAuth 2.0 grants, AWS Signature, Digest, NTLM) |
+| Authentication | Inherited auth, Basic, Bearer, API Key (header or query), OAuth 2.0 (Client Credentials & PKCE), and AWS Signature v4 | Broader built-in options (additional OAuth 2.0 grants, Digest, NTLM) |
 | Variables | Collection/folder variables, environments, local secrets, Session extraction and inspector | Environments and scripting variables |
 | AI & MCP | Optional BYOK / local [AI Assistant](/documentation/ai) + built-in local [MCP server](/documentation/mcp/) across Code, Notes, and HTTP | Separate AI integrations; check current paid edition features |
 | Other workspaces | Snippets, notes, tasks, math, drawings, tools | API-focused |
@@ -58,7 +58,7 @@ massCode is the stronger choice when you want local API testing inside your full
 Bruno is the stronger choice when you need a dedicated API client with CLI/CI automation, broader auth/protocols, or native `.bru` repository workflows.
 
 - **API automation beyond the desktop.** Bruno's [Collection Runner and CLI](https://docs.usebruno.com/get-started/bruno-basics/run-a-collection) let you run collections in CI/CD pipelines. massCode's Folder Runner runs inside the desktop app (up to 500 HTTP/GraphQL requests) and has no standalone CLI runner, mock servers, or scheduled monitors.
-- **Broader authentication and protocols.** Bruno provides [built-in authentication options](https://docs.usebruno.com/v2/auth/overview) such as additional OAuth 2.0 grants, AWS Signature, Digest, and NTLM, plus gRPC and full GraphQL/WebSocket workflows. massCode provides inherited auth, Basic, Bearer, API Key, and OAuth 2.0 (Client Credentials & PKCE) without gRPC or those additional enterprise auth schemes, supports [GraphQL](/documentation/http/graphql) POST queries/mutations with on-demand schema introspection (without subscriptions), and keeps [WebSocket](/documentation/http/websocket) separate from tests and Folder Runner.
+- **Broader authentication and protocols.** Bruno provides [built-in authentication options](https://docs.usebruno.com/v2/auth/overview) such as additional OAuth 2.0 grants, Digest, and NTLM, plus gRPC and full GraphQL/WebSocket workflows. massCode provides inherited auth, Basic, Bearer, API Key, OAuth 2.0 (Client Credentials & PKCE), and AWS Signature v4 without gRPC or those additional enterprise auth schemes, supports [GraphQL](/documentation/http/graphql) POST queries/mutations with on-demand schema introspection (without subscriptions), and keeps [WebSocket](/documentation/http/websocket) separate from tests and Folder Runner.
 - **Dedicated `.bru` repository workflows.** If API collections are the whole job, Bruno keeps them in native `.bru` files without surrounding spaces. In massCode, requests, scripts, and regular variables are plain `.md`/YAML text—keep credentials in OS-encrypted [secret variables](/documentation/http/environments#secret-variables) stored locally outside the vault (Linux requires a supported keyring).
 
 ## Migrating from Bruno to massCode

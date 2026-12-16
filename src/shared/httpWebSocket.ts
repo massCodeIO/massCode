@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { httpOAuth2ConfigSchema } from './httpAuth'
 
 export const WS_MESSAGE_LIMIT = 1024 * 1024
 export const WS_LOG_LIMIT = 100
@@ -16,13 +17,14 @@ export const wsConnectSchema = z.object({
   headers: z.array(entry).max(1000),
   query: z.array(entry).max(1000),
   auth: z.object({
-    type: z.enum(['inherit', 'none', 'basic', 'bearer', 'apikey']),
+    type: z.enum(['inherit', 'none', 'basic', 'bearer', 'apikey', 'oauth2']),
     key: z.string().max(8192).optional(),
     value: z.string().max(32768).optional(),
     in: z.enum(['header', 'query']).optional(),
     token: z.string().max(32768).optional(),
     username: z.string().max(8192).optional(),
     password: z.string().max(32768).optional(),
+    oauth2: httpOAuth2ConfigSchema.optional(),
   }),
   skipCertificateVerification: z.boolean().optional(),
 })

@@ -406,3 +406,28 @@ it.each([{ type: 'none' as const }, { type: 'bearer' as const, token: '' }])(
       expect(buildRequestPreview(draft, format)).toContain('manual-one')
   },
 )
+
+it('formats OAuth 2.0 Authorization header using session variable fallback and custom prefix', () => {
+  const oauthDraft = createDraft({
+    auth: {
+      type: 'oauth2',
+      oauth2: {
+        grantType: 'client_credentials',
+        tokenUrl: 'https://auth.example.com/token',
+        headerPrefix: 'Token',
+        tokenVariable: 'api_oauth_token',
+      },
+    },
+    headers: [{ key: 'Authorization', value: 'manual-override' }],
+  })
+
+  expect(buildRequestPreview(oauthDraft, 'http')).toContain(
+    'Authorization: Token {{api_oauth_token}}',
+  )
+  expect(buildRequestPreview(oauthDraft, 'http')).not.toContain('manual-override')
+  expect(
+    buildRequestPreview(oauthDraft, 'curl', {
+      variables: { api_oauth_token: '••••••' },
+    }),
+  ).toContain('Authorization: Token ••••••')
+})

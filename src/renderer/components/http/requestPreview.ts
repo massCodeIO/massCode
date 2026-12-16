@@ -2,7 +2,12 @@ import type { HttpRequestDraft } from '@/composables'
 import type { HarRequest } from 'httpsnippet'
 import type { HttpAuth, HttpHeaderEntry } from '~/main/types/http'
 import type { HttpCollectionConfig } from '~/shared/httpCollection'
-import { applyHttpApiKey } from '~/shared/httpAuth'
+import {
+  applyHttpApiKey,
+  DEFAULT_OAUTH2_HEADER_PREFIX,
+  normalizeHttpOAuth2Config,
+  normalizeOAuth2TokenVariable,
+} from '~/shared/httpAuth'
 import {
   applyHttpCollection,
   collectionVariables,
@@ -147,6 +152,12 @@ function authHeaders(auth: HttpAuth): HttpHeaderEntry[] {
     return [{ key: 'Authorization', value: `Bearer ${auth.token}` }]
   }
 
+  if (auth.type === 'oauth2' && auth.token) {
+    const prefix
+      = auth.oauth2?.headerPrefix?.trim() || DEFAULT_OAUTH2_HEADER_PREFIX
+    return [{ key: 'Authorization', value: `${prefix} ${auth.token}` }]
+  }
+
   if (auth.type === 'basic' && auth.username !== undefined) {
     return [
       {
@@ -243,6 +254,30 @@ function interpolateAuth(
   auth: HttpAuth,
   variables: Record<string, string>,
 ): HttpAuth {
+  if (auth.type === 'oauth2') {
+    const normalized = normalizeHttpOAuth2Config(auth.oauth2)
+    const headerPrefix
+      = normalized.headerPrefix !== undefined
+        ? interpolateHttpVariables(normalized.headerPrefix, variables)
+        : normalized.headerPrefix
+    const tokenVariableRaw
+      = normalized.tokenVariable !== undefined
+        ? interpolateHttpVariables(normalized.tokenVariable, variables)
+        : normalized.tokenVariable
+    const tokenVar = normalizeOAuth2TokenVariable(tokenVariableRaw)
+    const resolvedToken = Object.prototype.hasOwnProperty.call(variables, tokenVar)
+      ? variables[tokenVar]
+      : `{{${tokenVar}}}`
+    return {
+      ...auth,
+      oauth2: {
+        ...normalized,
+        headerPrefix,
+        tokenVariable: tokenVariableRaw,
+      },
+      token: resolvedToken,
+    }
+  }
   return {
     ...auth,
     token:
@@ -311,7 +346,9 @@ function interpolateDraft(
     }
   }
   if (!variables || Object.keys(variables).length === 0) {
-    return draft
+    return draft.auth.type === 'oauth2'
+      ? { ...draft, auth: interpolateAuth(draft.auth, {}) }
+      : draft
   }
 
   return {

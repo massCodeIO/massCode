@@ -11,6 +11,7 @@ import type {
 import path from 'node:path'
 import fs from 'fs-extra'
 import yaml from 'js-yaml'
+import { normalizeHttpOAuth2Config } from '../../../../../../shared/httpAuth'
 import { log } from '../../../../../utils'
 import { enqueueCloudDownload } from '../../cloudDownloads'
 import { normalizeFlag } from '../../runtime/normalizers'
@@ -141,6 +142,7 @@ function normalizeAuth(raw: unknown): HttpAuth {
       || data.type === 'bearer'
       || data.type === 'basic'
       || data.type === 'apikey'
+      || data.type === 'oauth2'
       ? data.type
       : 'none'
 
@@ -157,6 +159,8 @@ function normalizeAuth(raw: unknown): HttpAuth {
     auth.username = data.username
   if (typeof data.password === 'string')
     auth.password = data.password
+  if (data.oauth2 && typeof data.oauth2 === 'object')
+    auth.oauth2 = normalizeHttpOAuth2Config(data.oauth2)
 
   return auth
 }

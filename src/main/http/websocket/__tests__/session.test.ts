@@ -431,3 +431,31 @@ it('waits for actual connection and closure before dependent actions continue', 
   await waitForWebSocket(1, request.connectionId, 'closed')
   expect(readWebSocket(1, request.connectionId, 0).state).toBe('closed')
 })
+
+it('sends OAuth 2.0 session token with custom headerPrefix in WebSocket handshake', async () => {
+  const session = getHttpSession(mocks.vault, mocks.envId)
+  commitHttpSession(
+    session.generation,
+    new Map([['ws_oauth_token', 'ws-session-oauth-token']]),
+  )
+  let handshakeAuth = ''
+  server.once('connection', (_socket, req) => {
+    handshakeAuth = req.headers.authorization ?? ''
+  })
+  const request = {
+    ...input(),
+    auth: {
+      type: 'oauth2' as const,
+      oauth2: {
+        grantType: 'client_credentials' as const,
+        tokenUrl: 'https://auth.example.com/token',
+        headerPrefix: 'Token',
+        tokenVariable: 'ws_oauth_token',
+      },
+    },
+  }
+  connectWebSocket(1, request)
+  await waitFor(request.connectionId, view => view.state === 'open')
+  expect(handshakeAuth).toBe('Token ws-session-oauth-token')
+  disconnectWebSocket(1, request.connectionId)
+})

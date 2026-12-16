@@ -1,16 +1,28 @@
 <script setup lang="ts">
-import type { HttpAuth, HttpAuthType } from '~/main/types/http'
+import type {
+  HttpAuth,
+  HttpAuthType,
+  HttpOAuth2Config,
+} from '~/main/types/http'
 import { Input } from '@/components/ui/shadcn/input'
 import * as Select from '@/components/ui/shadcn/select'
 import { useHttpFolders } from '@/composables/spaces/http/useHttpFolders'
 import { flattenFolderTree } from '@/composables/spaces/http/useHttpFolderTree'
 import { i18n } from '@/electron'
+import { createDefaultHttpOAuth2Config } from '~/shared/httpAuth'
 import { httpFolderChain, readHttpCollection } from '~/shared/httpCollection'
 
 const props = withDefaults(
-  defineProps<{ allowInherit?: boolean, parentId?: number | null }>(),
+  defineProps<{
+    allowInherit?: boolean
+    parentId?: number | null
+    requestId?: number | null
+    folderId?: number | null
+  }>(),
   {
     allowInherit: true,
+    requestId: null,
+    folderId: null,
   },
 )
 
@@ -23,6 +35,7 @@ const AUTH_TYPES: { value: HttpAuthType, labelKey: string }[] = [
   { value: 'bearer', labelKey: 'spaces.http.editor.auth.typeBearer' },
   { value: 'apikey', labelKey: 'spaces.http.editor.auth.typeApiKey' },
   { value: 'basic', labelKey: 'spaces.http.editor.auth.typeBasic' },
+  { value: 'oauth2', labelKey: 'spaces.http.editor.auth.typeOAuth2' },
 ]
 
 const authTypes = computed(() =>
@@ -69,7 +82,28 @@ const inheritedAuth = computed(() => {
 const authType = computed({
   get: () => draft.value.auth.type,
   set: (value) => {
+    if (value === 'oauth2') {
+      draft.value.auth = {
+        ...draft.value.auth,
+        type: value,
+        oauth2: draft.value.auth.oauth2
+          ? { ...draft.value.auth.oauth2 }
+          : createDefaultHttpOAuth2Config(),
+      }
+      return
+    }
     draft.value.auth = { ...draft.value.auth, type: value }
+  },
+})
+
+const oauth2Config = computed<HttpOAuth2Config>({
+  get: () => draft.value.auth.oauth2 ?? createDefaultHttpOAuth2Config(),
+  set: (value) => {
+    draft.value.auth = {
+      ...draft.value.auth,
+      type: 'oauth2',
+      oauth2: value,
+    }
   },
 })
 </script>
@@ -102,7 +136,13 @@ const authType = computed({
       {{ inheritedAuth }}
     </UiText>
     <UiText
-      v-if="authType !== 'none' && authType !== 'inherit'"
+      v-if="authType === 'oauth2'"
+      class="text-muted-foreground text-xs"
+    >
+      {{ i18n.t("spaces.http.editor.auth.oauth2.vaultHint") }}
+    </UiText>
+    <UiText
+      v-else-if="authType !== 'none' && authType !== 'inherit'"
       class="text-muted-foreground text-xs"
     >
       {{ i18n.t("spaces.http.editor.auth.plainTextHint") }}
@@ -178,5 +218,11 @@ const authType = computed({
         />
       </div>
     </div>
+    <HttpRequestAuthOAuth2
+      v-else-if="authType === 'oauth2'"
+      v-model="oauth2Config"
+      :request-id="requestId"
+      :folder-id="folderId"
+    />
   </div>
 </template>

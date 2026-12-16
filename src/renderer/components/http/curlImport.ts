@@ -1,6 +1,7 @@
 import type { HttpRequestDraft } from '@/composables'
 import type { HttpImportParseCurlResponse } from '@/services/api/generated'
 import { i18n } from '@/electron'
+import { cloneHttpAuth } from '~/shared/httpAuth'
 
 export type ParsedCurlRequest = HttpImportParseCurlResponse['requests'][number]
 
@@ -21,7 +22,7 @@ export function captureCurlDraftSnapshot(
   draft: HttpRequestDraft,
 ): CurlDraftSnapshot {
   return {
-    auth: { ...draft.auth },
+    auth: cloneHttpAuth(draft.auth),
     body: draft.body,
     bodyType: draft.bodyType,
     formData: draft.formData.map(entry => ({ ...entry })),
@@ -56,7 +57,7 @@ export function restoreCurlDraftSnapshot(
   draft.bodyType = snapshot.bodyType
   draft.body = snapshot.body
   draft.formData = snapshot.formData.map(entry => ({ ...entry }))
-  draft.auth = { ...snapshot.auth }
+  draft.auth = cloneHttpAuth(snapshot.auth)
   draft.query = []
   draft.url = snapshot.url
   draft.query = snapshot.query.map(entry => ({ ...entry }))
@@ -126,7 +127,7 @@ export function applyParsedCurlToDraft(
   draft.bodyType = parsed.bodyType
   draft.body = parsed.body
   draft.formData = parsed.formData.map(entry => ({ ...entry }))
-  draft.auth = { ...parsed.auth }
+  draft.auth = cloneHttpAuth(parsed.auth)
   // Clear query before setting base URL so sync watchers in useHttpRequests
   // do not retain previously disabled query entries or stale search parameters.
   draft.query = []

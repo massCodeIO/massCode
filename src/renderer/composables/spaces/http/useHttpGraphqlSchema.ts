@@ -5,8 +5,10 @@ import type {
 } from '~/main/types/http'
 import { i18n, ipc } from '@/electron'
 import { buildClientSchema } from 'graphql'
+import { cloneHttpAuth } from '~/shared/httpAuth'
 import { requestRuntimeDraft } from './requestRuntimeState'
 import { useHttpEnvironments } from './useHttpEnvironments'
+import { formatHttpOAuth2Error } from './useHttpOAuth2'
 import { useHttpRequests } from './useHttpRequests'
 import { useHttpSettings } from './useHttpSettings'
 
@@ -55,6 +57,8 @@ function formatIntrospectionError(message: string): string {
   }
   if (TRANSPORT_ERROR_CODES.has(message))
     return i18n.t(`preferences:http.transport.${message}`)
+  if (message.startsWith('HTTP_OAUTH2_'))
+    return formatHttpOAuth2Error(message)
   return message
 }
 
@@ -147,7 +151,7 @@ async function fetchSchema(): Promise<GraphqlSchemaCacheEntry | null> {
       bodyType: draft.bodyType,
       body: draft.body,
       formData: draft.formData.map(f => ({ ...f })),
-      auth: { ...draft.auth },
+      auth: cloneHttpAuth(draft.auth),
     },
     requestId: currentRequest.value?.id ?? null,
     environmentId: activeEnvironmentId.value,

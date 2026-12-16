@@ -2,7 +2,7 @@ import type { RequestListener } from 'node:http'
 import type { HttpGraphqlIntrospectPayload } from '../../../types/http'
 import { Buffer } from 'node:buffer'
 import { createServer } from 'node:http'
-import { buildSchema, graphqlSync } from 'graphql'
+import { buildSchema, getIntrospectionQuery, graphqlSync } from 'graphql'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { HTTP_SECRET_MASK } from '../../../../shared/httpVariables'
 import { HttpCookieJar } from '../../cookies/jar'
@@ -365,5 +365,87 @@ describe('introspectGraphqlSchema', () => {
     expect(noRedirect.ok).toBe(false)
     expect(noRedirect.status).toBe(302)
     expect(noRedirect.error).toBe('HTTP 302')
+  })
+
+  it('auto-fetches OAuth 2.0 client_credentials token and masks clientSecret on introspection errors', async () => {
+    const clientSecret = 'gql-oauth-secret-value'
+    const basicB64 = Buffer.from(`gql-client:${clientSecret}`).toString('base64')
+    const port = await startServer((req, res) => {
+      if (req.url === '/oauth/token') {
+        res.setHeader('Content-Type', 'application/json')
+        res.end(JSON.stringify({ access_token: 'gql-oauth-token' }))
+        return
+      }
+      if (req.headers.authorization !== 'Token gql-oauth-token') {
+        res.statusCode = 401
+        res.end(
+          JSON.stringify({
+            errors: [{ message: `Unauthorized ${clientSecret} ${basicB64}` }],
+          }),
+        )
+        return
+      }
+      res.setHeader('Content-Type', 'application/json')
+      res.end(
+        JSON.stringify(
+          graphqlSync({
+            schema: testSchema,
+            source: getIntrospectionQuery(),
+          }),
+        ),
+      )
+    })
+
+    const okResult = await introspectGraphqlSchema(
+      makePayload(`http://127.0.0.1:${port}/graphql`, {
+        request: {
+          method: 'POST',
+          url: `http://127.0.0.1:${port}/graphql`,
+          headers: [],
+          query: [],
+          auth: {
+            type: 'oauth2',
+            oauth2: {
+              grantType: 'client_credentials',
+              tokenUrl: `http://127.0.0.1:${port}/oauth/token`,
+              clientId: 'gql-client',
+              clientSecret,
+              headerPrefix: 'Token',
+            },
+          },
+          bodyType: 'graphql',
+          body: '{}',
+          formData: [],
+        },
+      }),
+    )
+    expect(okResult.ok).toBe(true)
+
+    const badAuthResult = await introspectGraphqlSchema(
+      makePayload(`http://127.0.0.1:${port}/graphql`, {
+        request: {
+          method: 'POST',
+          url: `http://127.0.0.1:${port}/graphql`,
+          headers: [],
+          query: [],
+          auth: {
+            type: 'oauth2',
+            oauth2: {
+              grantType: 'client_credentials',
+              tokenUrl: `http://127.0.0.1:${port}/oauth/token`,
+              clientId: 'gql-client',
+              clientSecret,
+              headerPrefix: 'Bearer',
+            },
+          },
+          bodyType: 'graphql',
+          body: '{}',
+          formData: [],
+        },
+      }),
+    )
+    expect(badAuthResult.ok).toBe(false)
+    expect(badAuthResult.error).not.toContain(clientSecret)
+    expect(badAuthResult.error).not.toContain(basicB64)
   })
 })

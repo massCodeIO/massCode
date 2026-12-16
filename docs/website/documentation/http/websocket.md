@@ -9,7 +9,7 @@ Choose **WebSocket** in the method/type selector beside the URL. Existing saved 
 
 ## Connect and Send Messages
 
-1. Enter a `ws://` or `wss://` URL and configure **Params**, **Headers**, and **Auth** as needed. None, **Inherit from parent**, Basic, Bearer, and API Key use the same [authorization](./authorization) configuration as HTTP. WebSocket handshake headers are managed by the client; do not add `Host`, `Connection`, `Upgrade`, or `Sec-WebSocket-*` headers manually.
+1. Enter a `ws://` or `wss://` URL and configure **Params**, **Headers**, and **Auth** as needed. None, **Inherit from parent**, Basic, Bearer, API Key, and OAuth 2.0 use the same [authorization](./authorization) configuration as HTTP. WebSocket handshake headers are managed by the client; do not add `Host`, `Connection`, `Upgrade`, or `Sec-WebSocket-*` headers manually.
 2. Click **Connect**. Connecting uses the current draft without saving it. Connection attempts time out after 15 seconds. TLS certificates are verified unless you explicitly disable verification in HTTP settings. Redirects are not followed.
 3. Write text or JSON in **Message**, then click **Send message**. JSON is sent as text without additional validation. An empty message is allowed.
 4. Inspect received and sent messages in **Messages**, then click **Disconnect** when finished. **Clear messages** clears the log without disconnecting.

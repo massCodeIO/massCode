@@ -9,12 +9,14 @@ import { useDonations } from '@/composables/useDonations'
 import { useSonner } from '@/composables/useSonner'
 import { markPersistedStorageMutation } from '@/composables/useStorageMutation'
 import { i18n, ipc, store } from '@/electron'
+import { cloneHttpAuth } from '~/shared/httpAuth'
 import {
   appendBoundedSseEvents,
   HTTP_SSE_MAX_EVENTS,
 } from '~/shared/httpSse'
 import { useHttpApp } from './useHttpApp'
 import { useHttpEnvironments } from './useHttpEnvironments'
+import { formatHttpOAuth2Error } from './useHttpOAuth2'
 import { useHttpRequests } from './useHttpRequests'
 import { useHttpRuntime } from './useHttpRuntime'
 import { useHttpSession } from './useHttpSession'
@@ -114,7 +116,7 @@ function buildExecuteRequest(): HttpExecuteRequest | null {
     bodyType: draft.bodyType,
     body: draft.body,
     formData: draft.formData.map(f => ({ ...f })),
-    auth: { ...draft.auth },
+    auth: cloneHttpAuth(draft.auth),
   }
 }
 
@@ -227,7 +229,9 @@ function acceptResponse(request: HttpExecuteRequest, response: HttpResponse) {
               ? i18n.t(`preferences:http.transport.${response.error}`)
               : response.error.startsWith('GRAPHQL_')
                 ? i18n.t(`spaces.http.graphql.errors.${response.error}`)
-                : response.error
+                : response.error.startsWith('HTTP_OAUTH2_')
+                  ? formatHttpOAuth2Error(response.error)
+                  : response.error
   }
 }
 

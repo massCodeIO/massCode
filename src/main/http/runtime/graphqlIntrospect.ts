@@ -10,6 +10,7 @@ import {
 } from '../../../shared/httpCollection'
 import { parseGraphqlIntrospectionResponse } from '../../../shared/httpGraphql'
 import { resolveHttpTransport } from '../../../shared/httpTransport'
+import { HTTP_SECRET_MASK } from '../../../shared/httpVariables'
 import { useHttpStorage } from '../../storage'
 import { getVaultPath } from '../../storage/providers/markdown/runtime/paths'
 import { resolveHttpCollection } from '../collection'
@@ -25,6 +26,10 @@ import {
   resolveEnvironment,
   toHeadersObject,
 } from './execute'
+import {
+  collectOAuth2Secrets,
+  resolveOAuth2TokenForExecution,
+} from './oauth2'
 import { getHttpSession, isHttpSessionCurrent } from './session'
 import { getHttpDispatcher, requestWithRedirects } from './transport'
 
@@ -124,12 +129,13 @@ export async function introspectGraphqlSchema(
     }
     secretValues = [...environment.secretValues, ...sessionSecrets]
 
-    const interpolated = interpolateRequest(effectiveRequest, variables)
+    let interpolated = interpolateRequest(effectiveRequest, variables)
     secretValues.push(
       ...[
         interpolated.auth.token ?? '',
         interpolated.auth.password ?? '',
         interpolated.auth.value ?? '',
+        ...collectOAuth2Secrets(interpolated.auth.oauth2),
       ].filter(Boolean),
     )
     if (
@@ -141,20 +147,6 @@ export async function introspectGraphqlSchema(
           `${interpolated.auth.username}:${interpolated.auth.password ?? ''}`,
         ).toString('base64'),
       )
-    }
-
-    const headersWithAuth = applyAuth(interpolated.auth, interpolated.headers)
-    const headersObj = toHeadersObject(headersWithAuth)
-    if (
-      !Object.keys(headersObj).some(
-        key => key.toLowerCase() === 'content-type',
-      )
-    ) {
-      headersObj['Content-Type'] = 'application/json'
-    }
-    if (!Object.keys(headersObj).some(key => key.toLowerCase() === 'accept')) {
-      headersObj.Accept
-        = 'application/graphql-response+json, application/json;q=0.9'
     }
 
     const requestTransport
@@ -187,6 +179,46 @@ export async function introspectGraphqlSchema(
         controller.abort()
       }
     }, 100)
+
+    if (interpolated.auth.type === 'oauth2') {
+      const token = await resolveOAuth2TokenForExecution({
+        oauth2: interpolated.auth.oauth2,
+        vaultPath,
+        environmentId: payload.environmentId,
+        sessionGeneration: session.generation,
+        isRun: false,
+        variables,
+        transport,
+        signal: controller.signal,
+        secretsToMask: secretValues,
+        onToken: (tokenVar, value) => {
+          variables[tokenVar] = value
+          if (value)
+            secretValues.push(value)
+        },
+      })
+      interpolated = {
+        ...interpolated,
+        auth: {
+          ...interpolated.auth,
+          token,
+        },
+      }
+    }
+
+    const headersWithAuth = applyAuth(interpolated.auth, interpolated.headers)
+    const headersObj = toHeadersObject(headersWithAuth)
+    if (
+      !Object.keys(headersObj).some(
+        key => key.toLowerCase() === 'content-type',
+      )
+    ) {
+      headersObj['Content-Type'] = 'application/json'
+    }
+    if (!Object.keys(headersObj).some(key => key.toLowerCase() === 'accept')) {
+      headersObj.Accept
+        = 'application/graphql-response+json, application/json;q=0.9'
+    }
 
     const finalUrl = buildUrl(
       interpolated.url,
@@ -305,13 +337,15 @@ export async function introspectGraphqlSchema(
     }
     const isAbort
       = timedOut || (error instanceof DOMException && error.name === 'AbortError')
-    const message = isAbort
+    const rawMessage = isAbort
       ? `Timeout after ${timeoutMs}ms`
       : formatHttpRequestError(error)
+    const message
+      = rawMessage === HTTP_SECRET_MASK ? rawMessage : sanitizeErrorText(rawMessage, secretValues)
     return {
       ok: false,
       durationMs,
-      error: sanitizeErrorText(message, secretValues),
+      error: message,
     }
   }
   finally {

@@ -4,7 +4,7 @@ import type {
 } from '~/main/types/http'
 import { buildSchema, getIntrospectionQuery, graphqlSync } from 'graphql'
 import { describe, expect, it, vi } from 'vitest'
-import { computed, ref, shallowRef } from 'vue'
+import { computed, reactive, ref, shallowRef } from 'vue'
 
 Object.assign(globalThis, { computed, ref, shallowRef })
 
@@ -248,5 +248,40 @@ describe('useHttpGraphqlSchema', () => {
     ctx.currentRequest.value = { id: 10, folderId: 2, runtimeState: 'ready' }
     ctx.isCurrentRequestLoading.value = true
     expect(state.canFetchSchema.value).toBe(false)
+  })
+
+  it('produces a structuredClone-safe payload when draft.auth.oauth2 is a Vue reactive proxy', async () => {
+    const ctx = await setup()
+    ctx.currentDraft.value = reactive({
+      method: 'POST',
+      url: 'https://api.example.test/graphql/oauth2',
+      headers: [],
+      query: [],
+      bodyType: 'graphql',
+      body: '{}',
+      formData: [],
+      auth: {
+        type: 'oauth2',
+        oauth2: {
+          grantType: 'client_credentials',
+          tokenUrl: 'https://auth.example.test/token',
+          clientId: 'client-1',
+        },
+      },
+    }) as typeof ctx.currentDraft.value
+    ctx.invoke.mockImplementationOnce(async (_channel, payload) => {
+      structuredClone(payload)
+      return {
+        ok: true,
+        status: 200,
+        durationMs: 5,
+        introspection: createIntrospection(),
+      }
+    })
+
+    const { useHttpGraphqlSchema } = ctx
+    const state = useHttpGraphqlSchema()
+    const result = await state.fetchSchema()
+    expect(result).not.toBeNull()
   })
 })

@@ -30,7 +30,7 @@ If you are looking for a Postman alternative for local API testing, massCode can
 | Sequential runs | Folder Runner with isolated temporary variables | Collection Runner, Postman CLI, and Newman |
 | Environments | Collection/folder, environment, and Session variables; extraction and inspector | Environments and broader variable scoping |
 | Secrets | OS-encrypted local secret variables | [Postman Vault](https://learning.postman.com/docs/use/postman-vault/manage-vault-secrets/) |
-| Authentication | Inherited auth, Basic, Bearer, and API Key (header or query) | [Broader built-in authentication support](https://learning.postman.com/docs/use/send-requests/authorization/authorization-types/) |
+| Authentication | Inherited auth, Basic, Bearer, API Key (header or query), and OAuth 2.0 (Client Credentials & PKCE) | [Broader built-in authentication support](https://learning.postman.com/docs/use/send-requests/authorization/authorization-types/) |
 | Mock servers / monitors | No | Yes |
 | Standalone CLI / CI runner | No | Yes |
 | Team collaboration | Shared files through Git or folder sync | Shared workspaces and governance |
@@ -63,7 +63,7 @@ massCode is the stronger choice when you want local API testing without sign-in 
 Postman is the stronger choice when your team depends on cloud governance, CLI/CI automation, mock servers, or broader protocol coverage.
 
 - **CLI, CI automation, mocks, and monitors.** Postman's [tests and scripts](https://learning.postman.com/docs/tests-and-scripts/tests-and-scripts/) run in its Collection Runner, Postman CLI, and Newman, alongside mock endpoints and scheduled monitors. massCode's [Folder Runner](/documentation/http/runner) runs inside the desktop app (up to 500 HTTP/GraphQL requests; its `mc` scripting API uses a supported subset during Postman import and requires local trust) with no standalone CLI, mocks, or monitors.
-- **Broader protocols and authentication.** Postman covers gRPC, GraphQL subscriptions, OAuth 2.0, and enterprise auth. massCode supports HTTP, Server-Sent Events (SSE), [GraphQL](/documentation/http/graphql) POST queries/mutations with on-demand schema introspection (no subscriptions), [WebSocket](/documentation/http/websocket) text/JSON messaging (without assertions, scripts, or Folder Runner), and `Bearer`/`Basic`/`API Key` auth.
+- **Broader protocols and authentication.** Postman covers gRPC, GraphQL subscriptions, and enterprise auth such as AWS Signature, NTLM, Digest, OAuth 1.0, and client certificates. massCode supports HTTP, Server-Sent Events (SSE), [GraphQL](/documentation/http/graphql) POST queries/mutations with on-demand schema introspection (no subscriptions), [WebSocket](/documentation/http/websocket) text/JSON messaging (without assertions, scripts, or Folder Runner), and inherited auth, `Bearer`, `Basic`, `API Key`, and `OAuth 2.0` (Client Credentials & PKCE).
 - **Managed team governance.** Postman provides shared cloud workspaces and role controls depending on your [plan](https://www.postman.com/pricing/), whereas massCode shares collections through Git or your own folder sync.
 
 ## Who should pick which

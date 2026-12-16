@@ -92,6 +92,32 @@ export function createShowcaseServer() {
           return
         }
       }
+      const p = url.pathname.replace(/^\/v1/, '')
+      if (p === '/oauth/token' && req.method === 'POST') {
+        let params = {}
+        try {
+          params = text.trim().startsWith('{')
+            ? JSON.parse(text)
+            : Object.fromEntries(new URLSearchParams(text))
+        }
+        catch {
+          send(400, { error: 'invalid_request', error_description: 'Malformed token request body.' })
+          return
+        }
+        const grantType = typeof params.grant_type === 'string' ? params.grant_type : 'client_credentials'
+        if (grantType !== 'client_credentials' && grantType !== 'refresh_token' && grantType !== 'authorization_code') {
+          send(400, { error: 'unsupported_grant_type', error_description: 'Unsupported grant_type for demo OAuth 2.0 endpoint.' })
+          return
+        }
+        send(200, {
+          access_token: 'demo-commerce-token',
+          token_type: 'Bearer',
+          expires_in: 3600,
+          refresh_token: 'demo-commerce-refresh-token',
+          scope: typeof params.scope === 'string' && params.scope.trim() ? params.scope.trim() : 'catalog:read orders:write',
+        })
+        return
+      }
       let body
       try {
         body = text ? JSON.parse(text) : {}
@@ -100,7 +126,6 @@ export function createShowcaseServer() {
         send(400, { error: 'invalid_json', message: 'Request body must be JSON.' })
         return
       }
-      const p = url.pathname.replace(/^\/v1/, '')
       if (p === '/health') {
         send(200, {
           status: 'healthy',

@@ -25,7 +25,11 @@ import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { redactAiHttp } from '../../../shared/aiHttp'
-import { applyHttpApiKey } from '../../../shared/httpAuth'
+import {
+  applyHttpApiKey,
+  normalizeHttpOAuth2Config,
+  normalizeOAuth2TokenVariable,
+} from '../../../shared/httpAuth'
 import {
   applyHttpCollection,
   collectionVariables,
@@ -66,6 +70,10 @@ import { scriptsTrusted } from '../scripts/trust'
 import { getEnvironmentSecrets } from '../secrets'
 import { evaluateHttpRuntime } from './evaluate'
 import {
+  collectOAuth2Secrets,
+  resolveOAuth2TokenForExecution,
+} from './oauth2'
+import {
   commitHttpSession,
   getHttpSession,
   isHttpSessionCurrent,
@@ -84,6 +92,29 @@ function interpolateAuth(
   auth: HttpAuth,
   variables: Record<string, string>,
 ): HttpAuth {
+  if (auth.type === 'oauth2') {
+    const normalized = normalizeHttpOAuth2Config(auth.oauth2)
+    const interpolateField = (value?: string) =>
+      value !== undefined ? interpolate(value, variables) : value
+    const oauth2 = {
+      ...normalized,
+      authUrl: interpolateField(normalized.authUrl),
+      tokenUrl: interpolateField(normalized.tokenUrl) ?? '',
+      clientId: interpolateField(normalized.clientId),
+      clientSecret: interpolateField(normalized.clientSecret),
+      scope: interpolateField(normalized.scope),
+      audience: interpolateField(normalized.audience),
+      redirectUri: interpolateField(normalized.redirectUri),
+      headerPrefix: interpolateField(normalized.headerPrefix),
+      tokenVariable: interpolateField(normalized.tokenVariable),
+    }
+    const tokenVariable = normalizeOAuth2TokenVariable(oauth2.tokenVariable)
+    return {
+      ...auth,
+      oauth2,
+      token: variables[tokenVariable] ?? '',
+    }
+  }
   return {
     ...auth,
     token:
@@ -145,12 +176,16 @@ export function applyAuth(
   auth: HttpAuth,
   headers: HttpHeaderEntry[],
 ): HttpHeaderEntry[] {
-  if (auth.type === 'bearer' && auth.token) {
+  if ((auth.type === 'bearer' || auth.type === 'oauth2') && auth.token) {
+    const prefix
+      = auth.type === 'oauth2'
+        ? auth.oauth2?.headerPrefix?.trim() || 'Bearer'
+        : 'Bearer'
     return [
       ...headers.filter(
         header => header.key.toLowerCase() !== 'authorization',
       ),
-      { key: 'Authorization', value: `Bearer ${auth.token}` },
+      { key: 'Authorization', value: `${prefix} ${auth.token}` },
     ]
   }
 
@@ -1034,6 +1069,7 @@ export async function executeHttpRequest(
                   interpolated.auth.token ?? '',
                   interpolated.auth.password ?? '',
                   interpolated.auth.value ?? '',
+                  ...collectOAuth2Secrets(interpolated.auth.oauth2),
                 ])
               : value),
         )
@@ -1102,6 +1138,7 @@ export async function executeHttpRequest(
         interpolated.auth.token ?? '',
         interpolated.auth.password ?? '',
         interpolated.auth.value ?? '',
+        ...collectOAuth2Secrets(interpolated.auth.oauth2),
       ])
       try {
         onSnapshot?.(structuredClone(snapshot))
@@ -1117,6 +1154,7 @@ export async function executeHttpRequest(
 
   const startedAt = Date.now()
   const startedAtPerf = performance.now()
+  let autoOAuth2Updated = false
 
   try {
     if (scripted) {
@@ -1181,6 +1219,38 @@ export async function executeHttpRequest(
       if (interpolated.method !== 'POST')
         throw new Error('GRAPHQL_METHOD')
       interpolated.body = buildGraphqlBody(interpolated.body, variables)
+    }
+    if (interpolated.auth.type === 'oauth2') {
+      const token = await resolveOAuth2TokenForExecution({
+        oauth2: interpolated.auth.oauth2,
+        vaultPath,
+        environmentId: payload.environmentId,
+        sessionGeneration: session.generation,
+        isRun: Boolean(run),
+        variables,
+        transport,
+        signal: controller.signal,
+        secretsToMask: [
+          ...secretValues,
+          ...collectOAuth2Secrets(interpolated.auth.oauth2),
+        ].filter(Boolean),
+        onToken: (tokenVar, value) => {
+          autoOAuth2Updated = true
+          variables[tokenVar] = value
+          maskedVariables[tokenVar] = HTTP_SECRET_MASK
+          if (value)
+            secretValues.push(value)
+          if (run)
+            run.variables[tokenVar] = value
+        },
+      })
+      interpolated = {
+        ...interpolated,
+        auth: {
+          ...interpolated.auth,
+          token,
+        },
+      }
     }
     const headersWithAuth = applyAuth(interpolated.auth, interpolated.headers)
     const headersObj = toHeadersObject(headersWithAuth)
@@ -1410,6 +1480,9 @@ export async function executeHttpRequest(
     else {
       result.sessionNames = commitValues(evaluated.values)
     }
+    if (autoOAuth2Updated && !run) {
+      result.sessionNames = getHttpSession(vaultPath, payload.environmentId).names
+    }
 
     {
       const snapshot = snapshotResult(result)
@@ -1432,6 +1505,7 @@ export async function executeHttpRequest(
           interpolated.auth.token ?? '',
           interpolated.auth.password ?? '',
           interpolated.auth.value ?? '',
+          ...collectOAuth2Secrets(interpolated.auth.oauth2),
         ].filter(Boolean),
         {
           requestId: payload.requestId,
@@ -1500,6 +1574,7 @@ export async function executeHttpRequest(
         ? `Timeout after ${timeoutMs}ms`
         : message === 'HTTP_SCRIPT_FAILED'
           || message === 'HTTP_BODY_FILE_UNAVAILABLE'
+          || message.startsWith('HTTP_OAUTH2_')
           ? message
           : secretValues.length
             ? HTTP_SECRET_MASK
@@ -1513,6 +1588,9 @@ export async function executeHttpRequest(
       const evaluated = evaluateHttpRuntime(runtime, result)
       result.runtimeResults = labelResults(evaluated.results)
       result.sessionNames = commitValues(evaluated.values)
+    }
+    if (autoOAuth2Updated && !run) {
+      result.sessionNames = getHttpSession(vaultPath, payload.environmentId).names
     }
     const snapshot = snapshotResult(result)
     const historyId = appendHistory(
@@ -1534,6 +1612,7 @@ export async function executeHttpRequest(
         interpolated.auth.token ?? '',
         interpolated.auth.password ?? '',
         interpolated.auth.value ?? '',
+        ...collectOAuth2Secrets(interpolated.auth.oauth2),
       ].filter(Boolean),
       {
         requestId: payload.requestId,

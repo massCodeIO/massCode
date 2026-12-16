@@ -132,6 +132,7 @@ watch(
             v-model="draft"
             :allow-inherit="collection.parentId !== null"
             :parent-id="collection.parentId"
+            :folder-id="collection.id"
           />
         </Tabs.TabsContent>
         <Tabs.TabsContent

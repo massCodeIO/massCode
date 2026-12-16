@@ -5,7 +5,11 @@ import type {
 } from '../../../shared/httpWebSocket'
 import { Buffer } from 'node:buffer'
 import WebSocket from 'ws'
-import { applyHttpApiKey } from '../../../shared/httpAuth'
+import {
+  applyHttpApiKey,
+  normalizeHttpOAuth2Config,
+  normalizeOAuth2TokenVariable,
+} from '../../../shared/httpAuth'
 import {
   applyHttpCollection,
   collectionVariables,
@@ -123,6 +127,9 @@ export function connectWebSocket(owner: number, input: WsConnect): WsView {
     ...['token', 'password', 'value', 'username'].map(key =>
       interpolate((input.auth as unknown as Record<string, string>)[key] ?? ''),
     ),
+    ...(input.auth.type === 'oauth2' && input.auth.oauth2?.clientSecret
+      ? [interpolate(input.auth.oauth2.clientSecret)]
+      : []),
   ].filter(Boolean)
   input = applyHttpApiKey(input, variables)
   let url: URL
@@ -143,12 +150,33 @@ export function connectWebSocket(owner: number, input: WsConnect): WsView {
       if (q.enabled !== false && q.key)
         url.searchParams.append(interpolate(q.key), interpolate(q.value))
     }
-    const auth = {
-      ...input.auth,
-      token: interpolate(input.auth.token ?? ''),
-      username: interpolate(input.auth.username ?? ''),
-      password: interpolate(input.auth.password ?? ''),
-    }
+    const auth = input.auth.type === 'oauth2'
+      ? (() => {
+          const normalized = normalizeHttpOAuth2Config(input.auth.oauth2)
+          const oauth2 = {
+            ...normalized,
+            headerPrefix:
+              normalized.headerPrefix !== undefined
+                ? interpolate(normalized.headerPrefix)
+                : normalized.headerPrefix,
+            tokenVariable:
+              normalized.tokenVariable !== undefined
+                ? interpolate(normalized.tokenVariable)
+                : normalized.tokenVariable,
+          }
+          const tokenVar = normalizeOAuth2TokenVariable(oauth2.tokenVariable)
+          return {
+            ...input.auth,
+            oauth2,
+            token: variables[tokenVar] ?? '',
+          }
+        })()
+      : {
+          ...input.auth,
+          token: interpolate(input.auth.token ?? ''),
+          username: interpolate(input.auth.username ?? ''),
+          password: interpolate(input.auth.password ?? ''),
+        }
     headers = Object.fromEntries(
       applyAuth(
         auth,

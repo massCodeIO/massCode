@@ -538,6 +538,7 @@ async function onImportCurl(
           <HttpRequestAuthTab
             v-model="currentDraft"
             :parent-id="currentRequest.folderId"
+            :request-id="currentRequest.id"
           />
         </Tabs.TabsContent>
         <Tabs.TabsContent

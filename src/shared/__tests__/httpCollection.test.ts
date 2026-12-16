@@ -1,3 +1,4 @@
+import type { HttpAuth } from '../../main/types/http'
 import { describe, expect, it } from 'vitest'
 import {
   applyHttpCollection,
@@ -74,6 +75,21 @@ describe('hTTP collection settings', () => {
       ).auth,
     ).toEqual({ type: 'basic', username: 'local' })
     expect(applyHttpCollection(request).auth).toEqual({ type: 'none' })
+  })
+
+  it('clones inherited oauth2 config without sharing object reference', () => {
+    const config = emptyHttpCollection()
+    config.auth = {
+      type: 'oauth2',
+      oauth2: {
+        grantType: 'client_credentials',
+        tokenUrl: 'https://auth.example.com/token',
+        clientId: 'client-1',
+      },
+    }
+    const resolved = applyHttpCollection(request, config)
+    expect(resolved.auth).toEqual(config.auth)
+    expect((resolved.auth as HttpAuth).oauth2).not.toBe(config.auth.oauth2)
   })
 
   it('exports enabled variables and validates duplicate or unsafe variable names', () => {

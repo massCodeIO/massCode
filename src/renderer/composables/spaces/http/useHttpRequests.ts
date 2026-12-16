@@ -17,6 +17,7 @@ import { i18n } from '@/electron'
 import { api } from '@/services/api'
 import { getContiguousSelection } from '@/utils'
 import { benchmarkStart } from '@/utils/benchmark'
+import { cloneHttpAuth } from '~/shared/httpAuth'
 import { LibraryFilter } from '../../types'
 import {
   requestRuntimeDraft,
@@ -270,7 +271,7 @@ function toDraft(request: HttpRequest): HttpRequestDraft {
     bodyType: request.bodyType,
     body: request.body,
     formData: request.formData.map(f => ({ ...f })),
-    auth: { ...request.auth },
+    auth: cloneHttpAuth(request.auth),
     description: request.description,
   }
 }
@@ -560,7 +561,7 @@ async function duplicateHttpRequest(requestId: number) {
     const id = Number(data.id)
 
     await api.httpRequests.patchHttpRequestsById(String(id), {
-      auth: { ...source.auth },
+      auth: cloneHttpAuth(source.auth),
       body: source.body,
       bodyType: source.bodyType,
       description: source.description,

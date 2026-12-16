@@ -17,6 +17,7 @@ import {
 import { cleanupDockBadge, refreshDockBadge } from './dockBadge'
 import { resolveFolderIconResponse } from './folderIcons'
 import { disposeGlobalPicker, initGlobalPicker } from './globalPicker'
+import { handleOAuth2DeepLink } from './http/runtime/oauth2'
 import { registerIPC } from './ipc'
 import { registerHttpConsoleHandlers } from './ipc/handlers/httpConsole'
 import { registerHttpCookieHandlers } from './ipc/handlers/httpCookies'
@@ -347,6 +348,8 @@ else {
 
     if (process.platform !== 'darwin') {
       const url = argv.find(i => i.startsWith('masscode://'))
+      if (url && handleOAuth2DeepLink(url))
+        return
       BrowserWindow.getFocusedWindow()?.webContents.send(
         'system:deep-link',
         url,
@@ -355,6 +358,14 @@ else {
   })
 
   app.on('open-url', (_, url) => {
+    if (handleOAuth2DeepLink(url)) {
+      if (mainWindow) {
+        if (mainWindow.isMinimized())
+          mainWindow.restore()
+        mainWindow.focus()
+      }
+      return
+    }
     BrowserWindow.getFocusedWindow()?.webContents.send('system:deep-link', url)
   })
 

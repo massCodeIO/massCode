@@ -27,7 +27,25 @@ const httpAuthType = t.Union([
   t.Literal('bearer'),
   t.Literal('apikey'),
   t.Literal('basic'),
+  t.Literal('oauth2'),
 ])
+
+export const httpOAuth2Config = t.Object({
+  grantType: t.Union([
+    t.Literal('client_credentials'),
+    t.Literal('authorization_code_pkce'),
+  ]),
+  authUrl: t.Optional(t.String({ maxLength: 8192 })),
+  tokenUrl: t.String({ maxLength: 8192 }),
+  clientId: t.Optional(t.String({ maxLength: 32768 })),
+  clientSecret: t.Optional(t.String({ maxLength: 32768 })),
+  scope: t.Optional(t.String({ maxLength: 32768 })),
+  audience: t.Optional(t.String({ maxLength: 32768 })),
+  redirectUri: t.Optional(t.String({ maxLength: 8192 })),
+  clientAuth: t.Optional(t.Union([t.Literal('body'), t.Literal('header')])),
+  headerPrefix: t.Optional(t.String({ maxLength: 128 })),
+  tokenVariable: t.Optional(t.String({ maxLength: 128 })),
+})
 
 export const httpHeaderEntry = t.Object({
   key: t.String(),
@@ -59,6 +77,7 @@ export const httpAuth = t.Object({
   token: t.Optional(t.String()),
   username: t.Optional(t.String()),
   password: t.Optional(t.String()),
+  oauth2: t.Optional(httpOAuth2Config),
 })
 
 const httpRequestsAdd = t.Object({

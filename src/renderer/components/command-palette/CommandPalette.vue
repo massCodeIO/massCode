@@ -28,6 +28,7 @@ import { i18n, ipc } from '@/electron'
 import { api } from '@/services/api'
 import { isMac } from '@/utils'
 import { Copy, CopyPlus, FolderOpen, Star, Trash2 } from 'lucide-vue-next'
+import { cloneHttpAuth } from '~/shared/httpAuth'
 import { buildHttpPreview } from '../http/requestPreview'
 
 interface CommandPaletteAction {
@@ -904,7 +905,7 @@ async function duplicateHttpRequest(result: CommandPaletteResult) {
   })
 
   await api.httpRequests.patchHttpRequestsById(String(data.id), {
-    auth: { ...request.auth },
+    auth: cloneHttpAuth(request.auth),
     body: request.body,
     bodyType: request.bodyType,
     description: request.description,

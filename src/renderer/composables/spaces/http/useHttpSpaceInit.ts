@@ -5,6 +5,7 @@ import { useHttpExecute } from './useHttpExecute'
 import { useHttpFolders } from './useHttpFolders'
 import { resetHttpGraphqlSchemas } from './useHttpGraphqlSchema'
 import { useHttpHistory } from './useHttpHistory'
+import { resetHttpOAuth2State } from './useHttpOAuth2'
 import { useHttpRequests } from './useHttpRequests'
 import { useHttpRuntime } from './useHttpRuntime'
 import { useHttpSearch } from './useHttpSearch'
@@ -40,6 +41,7 @@ export function resetHttpSpaceState() {
   useHttpCollection().reset()
   resetHttpFoldersState()
   resetHttpGraphqlSchemas()
+  resetHttpOAuth2State()
   resetHttpEnvironmentsState()
   resetHttpHistoryState()
 }

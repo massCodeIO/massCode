@@ -1,5 +1,5 @@
 import Elysia, { t } from 'elysia'
-import { httpRuntime } from './http-requests'
+import { httpAuth, httpRuntime } from './http-requests'
 
 const entry = t.Object({
   key: t.String(),
@@ -15,21 +15,7 @@ const collectionConfig = t.Object({
   version: t.String({ maxLength: 256 }),
   headers: t.Array(entry, { maxItems: 1000 }),
   variables: t.Array(entry, { maxItems: 1000 }),
-  auth: t.Object({
-    type: t.Union([
-      t.Literal('none'),
-      t.Literal('inherit'),
-      t.Literal('basic'),
-      t.Literal('bearer'),
-      t.Literal('apikey'),
-    ]),
-    key: t.Optional(t.String()),
-    value: t.Optional(t.String()),
-    in: t.Optional(t.Union([t.Literal('header'), t.Literal('query')])),
-    token: t.Optional(t.String()),
-    username: t.Optional(t.String()),
-    password: t.Optional(t.String()),
-  }),
+  auth: httpAuth,
   runtime: httpRuntime,
 })
 

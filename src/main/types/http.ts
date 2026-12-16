@@ -19,7 +19,33 @@ export type HttpBodyType =
   | 'multipart'
   | 'binary'
 
-export type HttpAuthType = 'inherit' | 'none' | 'bearer' | 'basic' | 'apikey'
+export type HttpAuthType =
+  | 'inherit'
+  | 'none'
+  | 'bearer'
+  | 'basic'
+  | 'apikey'
+  | 'oauth2'
+
+export type HttpOAuth2GrantType =
+  | 'client_credentials'
+  | 'authorization_code_pkce'
+
+export type HttpOAuth2ClientAuth = 'body' | 'header'
+
+export interface HttpOAuth2Config {
+  grantType: HttpOAuth2GrantType
+  authUrl?: string
+  tokenUrl: string
+  clientId?: string
+  clientSecret?: string
+  scope?: string
+  audience?: string
+  redirectUri?: string
+  clientAuth?: HttpOAuth2ClientAuth
+  headerPrefix?: string
+  tokenVariable?: string
+}
 
 export interface HttpHeaderEntry {
   key: string
@@ -51,6 +77,46 @@ export interface HttpAuth {
   token?: string
   username?: string
   password?: string
+  oauth2?: HttpOAuth2Config
+}
+
+export interface HttpOAuth2TokenRequestPayload {
+  oauth2: HttpOAuth2Config
+  environmentId: number | null
+  requestId?: number | null
+  folderId?: number | null
+  refresh?: boolean
+  skipCertificateVerification?: boolean
+  timeoutMs?: number
+}
+
+export interface HttpOAuth2StatusPayload {
+  environmentId: number | null
+  tokenVariable?: string
+  requestId?: number | null
+  folderId?: number | null
+}
+
+export interface HttpOAuth2TokenStatus {
+  hasToken: boolean
+  hasRefreshToken: boolean
+  tokenVariable: string
+  tokenType?: string
+  scope?: string
+  expiresAt?: number
+  fetchedAt?: number
+  expired: boolean
+}
+
+export interface HttpOAuth2TokenResult {
+  ok: boolean
+  status?: HttpOAuth2TokenStatus
+  error?: string
+}
+
+export interface HttpOAuth2ClearResult {
+  ok: boolean
+  status: HttpOAuth2TokenStatus
 }
 
 export interface HttpExecuteRequest {

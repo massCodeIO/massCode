@@ -25,7 +25,7 @@ Bruno focuses on API collections, testing, and command-line automation. massCode
 | Account for local API work | Not required | Not required |
 | Collection files | Markdown with YAML frontmatter in a vault | Local collections, including native `.bru` files |
 | Platforms | macOS, Windows, Linux | macOS, Windows, Linux, CLI |
-| Protocols | HTTP, Server-Sent Events (SSE), GraphQL POST queries/mutations, WebSocket text/JSON | HTTP, GraphQL, gRPC, [WebSocket](https://docs.usebruno.com/send-requests/websocket/overview) |
+| Protocols | HTTP, Server-Sent Events (SSE), GraphQL (POST queries/mutations with schema introspection), WebSocket text/JSON | HTTP, GraphQL, gRPC, [WebSocket](https://docs.usebruno.com/send-requests/websocket/overview) |
 | Tests and scripts | Assertions, extraction, trusted pre-request/post-response JavaScript | Assertions, JavaScript tests and scripts |
 | Sequential runs | Desktop Folder Runner with isolated variables | Collection Runner and CLI |
 | CLI / CI automation | No standalone runner | Yes |
@@ -34,7 +34,7 @@ Bruno focuses on API collections, testing, and command-line automation. massCode
 | AI & MCP | Optional BYOK / local [AI Assistant](/documentation/ai) + built-in local [MCP server](/documentation/mcp/) across Code, Notes, and HTTP | Separate AI integrations; check current paid edition features |
 | Other workspaces | Snippets, notes, tasks, math, drawings, tools | API-focused |
 
-Bruno documents its [local collection model](https://docs.usebruno.com/get-started/bruno-basics/create-a-collection) and [MIT core license](https://github.com/usebruno/bruno/blob/main/license.md). HTTP, GraphQL, gRPC, scripting, and testing are included in its free offering; see [Bruno pricing](https://www.usebruno.com/pricing) for current paid enhancements. massCode capabilities updated December 14, 2026.
+Bruno documents its [local collection model](https://docs.usebruno.com/get-started/bruno-basics/create-a-collection) and [MIT core license](https://github.com/usebruno/bruno/blob/main/license.md). HTTP, GraphQL, gRPC, scripting, and testing are included in its free offering; see [Bruno pricing](https://www.usebruno.com/pricing) for current paid enhancements. massCode capabilities updated December 16, 2026.
 
 ## Where massCode fits better
 
@@ -58,7 +58,7 @@ massCode is the stronger choice when you want local API testing inside your full
 Bruno is the stronger choice when you need a dedicated API client with CLI/CI automation, broader auth/protocols, or native `.bru` repository workflows.
 
 - **API automation beyond the desktop.** Bruno's [Collection Runner and CLI](https://docs.usebruno.com/get-started/bruno-basics/run-a-collection) let you run collections in CI/CD pipelines. massCode's Folder Runner runs inside the desktop app (up to 500 HTTP/GraphQL requests) and has no standalone CLI runner, mock servers, or scheduled monitors.
-- **Broader authentication and protocols.** Bruno provides [built-in authentication options](https://docs.usebruno.com/v2/auth/overview) such as OAuth 2.0, plus gRPC and full GraphQL/WebSocket workflows. massCode provides inherited auth, Basic, Bearer, and API Key (no OAuth flow or gRPC), limits [GraphQL](/documentation/http/graphql) to POST queries/mutations without subscriptions or introspection, and keeps [WebSocket](/documentation/http/websocket) separate from tests and Folder Runner.
+- **Broader authentication and protocols.** Bruno provides [built-in authentication options](https://docs.usebruno.com/v2/auth/overview) such as OAuth 2.0, plus gRPC and full GraphQL/WebSocket workflows. massCode provides inherited auth, Basic, Bearer, and API Key (no OAuth flow or gRPC), supports [GraphQL](/documentation/http/graphql) POST queries/mutations with on-demand schema introspection (without subscriptions), and keeps [WebSocket](/documentation/http/websocket) separate from tests and Folder Runner.
 - **Dedicated `.bru` repository workflows.** If API collections are the whole job, Bruno keeps them in native `.bru` files without surrounding spaces. In massCode, requests, scripts, and regular variables are plain `.md`/YAML text—keep credentials in OS-encrypted [secret variables](/documentation/http/environments#secret-variables) stored locally outside the vault (Linux requires a supported keyring).
 
 ## Migrating from Bruno to massCode

@@ -5,10 +5,16 @@ import { useEditor, useSnippets } from '@/composables'
 import { useNativeExportBridge } from '@/composables/ai/nativeBridges'
 import { saveRenderedArtifact } from '@/composables/useRenderedArtifactExport'
 import { i18n } from '@/electron'
-import { useCssVar } from '@vueuse/core'
+import { useCssVar, useResizeObserver } from '@vueuse/core'
 import domToImage from 'dom-to-image'
 import interact from 'interactjs'
 import { FileDown } from 'lucide-vue-next'
+import {
+  CODE_IMAGE_MAX_WIDTH,
+  CODE_IMAGE_MIN_WIDTH,
+  computeCodeImageWidth,
+  getCodeImageMaxWidth,
+} from './sizing'
 import '@/components/cm-extensions/codeTokens.css'
 
 const {
@@ -17,9 +23,6 @@ const {
   selectedSnippet,
   selectedSnippetRecordStatus,
 } = useSnippets()
-
-const MIN_WIDTH = 520
-const MAX_WIDTH = 920
 
 const { settings, cursorPosition: _cursorPosition } = useEditor()
 
@@ -34,7 +37,8 @@ const editorRef = useTemplateRef('editorRef')
 const containerRef = useTemplateRef('containerRef')
 const backgroundRef = useTemplateRef('backgroundRef')
 
-const width = ref(MIN_WIDTH)
+const width = ref(CODE_IMAGE_MIN_WIDTH)
+let hasCustomWidth = false
 
 const isDragging = ref(false)
 const showDimensions = ref(false)
@@ -51,6 +55,21 @@ const highlighted = ref('')
 const renderedValue = ref('')
 let highlightPending: Promise<void> = Promise.resolve()
 let highlightRevision = 0
+
+function getMaxWidth() {
+  return getCodeImageMaxWidth(containerRef.value?.clientWidth)
+}
+
+function syncAutoWidth() {
+  if (hasCustomWidth)
+    return
+  width.value = computeCodeImageWidth(renderedValue.value, {
+    fontSize: settings.fontSize,
+    tabSize: settings.tabSize,
+    maxWidth: getMaxWidth(),
+  })
+}
+
 watch(
   displayedSnippetContent,
   (content, _previous, onCleanup) => {
@@ -63,6 +82,7 @@ watch(
     })
     const value = content?.value ?? ''
     renderedValue.value = value
+    syncAutoWidth()
     highlighted.value = escapeCode(value)
     highlightPending = highlightCode(
       value,
@@ -74,6 +94,11 @@ watch(
   },
   { immediate: true },
 )
+watch(
+  () => [settings.fontSize, settings.tabSize],
+  () => syncAutoWidth(),
+)
+useResizeObserver(containerRef, () => syncAutoWidth())
 const highlightedLines = computed(() => highlighted.value.split(/\r\n|\r|\n/))
 watch(isDarkPreview, () => {
   colorBg.value = isDarkPreview.value ? 'oklch(24.78% 0 0)' : 'oklch(100% 0 0)'
@@ -91,16 +116,7 @@ function initInteract() {
   if (!backgroundRef.value)
     return
 
-  let containerMaxWidth = MAX_WIDTH
-
-  width.value = MIN_WIDTH
-
-  if (containerRef.value) {
-    containerMaxWidth = Math.min(
-      MAX_WIDTH,
-      containerRef.value.clientWidth - 56,
-    )
-  }
+  syncAutoWidth()
 
   interact(backgroundRef.value).resizable({
     edges: { left: true, right: true, bottom: false, top: false },
@@ -108,8 +124,8 @@ function initInteract() {
     inertia: false,
     modifiers: [
       interact.modifiers.restrictSize({
-        min: { width: MIN_WIDTH, height: 0 },
-        max: { width: containerMaxWidth, height: 5000 },
+        min: { width: CODE_IMAGE_MIN_WIDTH, height: 0 },
+        max: { width: CODE_IMAGE_MAX_WIDTH, height: 5000 },
       }),
     ],
     listeners: {
@@ -118,10 +134,14 @@ function initInteract() {
         showDimensions.value = true
       },
       move(event) {
+        hasCustomWidth = true
         // Учитываем эффект центрирования, удваивая изменение размера
         let newWidth = width.value + event.deltaRect.width * 2
 
-        newWidth = Math.max(MIN_WIDTH, Math.min(newWidth, containerMaxWidth))
+        newWidth = Math.max(
+          CODE_IMAGE_MIN_WIDTH,
+          Math.min(newWidth, getMaxWidth()),
+        )
         width.value = newWidth
       },
       end() {
@@ -222,9 +242,10 @@ useNativeExportBridge(
     if (action.gradient !== undefined)
       activeBackground.value = action.gradient
     if (action.width !== undefined) {
+      hasCustomWidth = true
       width.value = Math.max(
-        MIN_WIDTH,
-        Math.min(action.width, MAX_WIDTH, containerRef.value.clientWidth - 56),
+        CODE_IMAGE_MIN_WIDTH,
+        Math.min(action.width, getMaxWidth()),
       )
     }
     await nextTick()
@@ -317,7 +338,7 @@ useNativeExportBridge(
         >
           <div
             data-frame
-            class="relative z-10 rounded-xl border p-3 shadow-lg"
+            class="relative z-10 overflow-hidden rounded-xl border p-3 shadow-lg"
             :style="{
               backgroundColor: colorBg,
               borderColor: colorBorder,
@@ -378,12 +399,7 @@ useNativeExportBridge(
                 class="code-image-line"
               >
                 <span class="code-image-number">{{ index + 1 }}</span>
-                <pre
-                  :style="{
-                    whiteSpace: settings.wrap ? 'pre-wrap' : 'pre',
-                    overflowWrap: settings.wrap ? 'anywhere' : undefined,
-                  }"
-                ><code v-html="line || '&#8203;'" /></pre>
+                <pre><code v-html="line || '&#8203;'" /></pre>
               </div>
             </div>
           </div>
@@ -450,6 +466,8 @@ useNativeExportBridge(
     min-width: 0;
     font: inherit;
     flex: 1;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   .transparent {

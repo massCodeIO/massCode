@@ -67,6 +67,22 @@ it('preserves legacy scripts, commerce and GraphQL responses and resets instance
     expires_in: 3600,
     refresh_token: 'demo-commerce-refresh-token',
   })
+  expect((await fetch(`${a.showcase}/v1/storage/exports`)).status).toBe(401)
+  expect(await (await fetch(`${a.showcase}/v1/storage/exports`, {
+    headers: {
+      'Authorization': 'AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/20261216/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=abcdef0123456789',
+      'X-Amz-Date': '20261216T140000Z',
+    },
+  })).json()).toMatchObject({
+    bucket: 'northstar-exports',
+    region: 'us-east-1',
+    service: 's3',
+    auth: {
+      scheme: 'AWS4-HMAC-SHA256',
+      accessKeyId: 'AKIAIOSFODNN7EXAMPLE',
+      signedHeaders: ['host', 'x-amz-content-sha256', 'x-amz-date'],
+    },
+  })
   expect(await (await fetch(`${a.showcase}/v1/products?category=bags`, { headers: commerceHeaders })).json()).toMatchObject({ pagination: { total: 2 } })
   const createOrder = () => fetch(`${a.showcase}/v1/orders`, { method: 'POST', headers: commerceHeaders, body: JSON.stringify({ customerId: 'cus_2048', items: [{ productId: 'prd_weekender', quantity: 2 }] }) }).then(res => res.json())
   expect(await createOrder()).toMatchObject({ id: 'ord_1043', total: 183 })

@@ -163,6 +163,44 @@ export function createShowcaseServer() {
         })
         return
       }
+      if (p === '/storage/exports' && req.method === 'GET') {
+        const authHeader = String(req.headers.authorization ?? '')
+        const amzDate = String(req.headers['x-amz-date'] ?? '')
+        const match = authHeader.match(
+          /^AWS4-HMAC-SHA256 Credential=([^/]+)\/\d{8}\/([^/]+)\/([^/]+)\/aws4_request, SignedHeaders=([^,]+), Signature=[a-f0-9]+$/,
+        )
+        if (!match || !amzDate) {
+          send(401, {
+            error: 'invalid_signature',
+            message: 'Sign the request with AWS Signature v4.',
+          })
+          return
+        }
+        const [, accessKeyId, region, service, signedHeaders] = match
+        send(200, {
+          bucket: 'northstar-exports',
+          region,
+          service,
+          auth: {
+            scheme: 'AWS4-HMAC-SHA256',
+            accessKeyId,
+            signedHeaders: signedHeaders.split(';'),
+          },
+          objects: [
+            {
+              key: 'exports/2026/orders-2026-12-16.csv',
+              sizeBytes: 48210,
+              lastModified: '2026-12-16T08:00:00Z',
+            },
+            {
+              key: 'exports/2026/catalog-snapshot.json',
+              sizeBytes: 19456,
+              lastModified: '2026-12-16T06:30:00Z',
+            },
+          ],
+        })
+        return
+      }
       if (req.headers.authorization !== 'Bearer demo-commerce-token') {
         send(401, {
           error: 'unauthorized',

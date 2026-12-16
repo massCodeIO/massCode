@@ -87,6 +87,8 @@ OAuth 2.0 settings (including client IDs and URLs) are saved in the vault, so us
 
 Use **AWS Signature v4** to sign requests for Amazon S3, API Gateway (`execute-api`), STS, or compatible S3/IAM services at the collection, folder, or request level:
 
+<img class="screenshot" :src="withBase('/http-aws-sigv4.png')" alt="AWS Signature v4 configuration with signed request response in massCode">
+
 1. On the **Auth** tab, select **AWS Signature v4**.
 2. Enter **Access Key ID**, **Secret Access Key**, **AWS Region** (for example `us-east-1`), and **Service Name** (for example `s3`, `execute-api`, or `sts`).
 3. Optionally enter **Session Token (optional)** when authenticating with temporary STS credentials.

@@ -7,6 +7,8 @@ description: "Run saved HTTP requests in sequence, pass variables between steps,
 
 Right-click an HTTP folder and choose **Runner** to run its saved requests, including nested folders, in sequence. A top-level collection can be run the same way. This is a sequential workflow runner, not a load generator or a scheduled monitor.
 
+To run saved collections from a terminal or CI pipeline without opening the desktop app, see [CLI Runner](/documentation/http/cli).
+
 ## Prepare and Run
 
 If the workflow contains [JavaScript scripts](/documentation/http/scripts), review and trust the code in every applicable request, folder, and collection scope before opening the runner. The runner executes saved pre-request and post-response scripts; an untrusted step fails before sending.

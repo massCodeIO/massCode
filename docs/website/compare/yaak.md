@@ -11,7 +11,7 @@ description: "Compare massCode and Yaak for local API testing: licensing, HTTP/S
 [Yaak](https://yaak.app/) and massCode both keep API requests local on your machine without forcing a cloud account. Choosing between them comes down to licensing, protocol breadth, and scope: a fast native dedicated API client versus a free AGPL v3 developer workspace where API testing lives beside code snippets, notes, and dev tools.
 
 - **Yaak** is a fast native desktop API client created by Gregory Schier. Its source code on GitHub (`mountain-loop/yaak`) is MIT-licensed, while official prebuilt binaries are free for personal use and require a paid commercial license after a 30-day trial (Individual $79/year, Lifetime $349, or Business $149/user/year). It covers HTTP, GraphQL (with schema introspection), gRPC, WebSocket, and SSE, alongside optional plain-YAML Git directory sync with encrypted secrets, a plugin system, `@yaakapp/cli`, and built-in MCP support.
-- **massCode** is free and open source under [AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE) for both personal and commercial use. Its [HTTP space](/documentation/http/) handles HTTP, [Server-Sent Events (SSE)](/documentation/http/responses#server-sent-events-sse), [GraphQL](/documentation/http/graphql) (with schema introspection), and WebSocket workflows with collection inheritance, OS-keychain secrets, assertions, JavaScript tests, a desktop Folder Runner, and 29 code generators—inside the same workspace as [Code snippets](/documentation/code/library), [Notes](/documentation/notes/), [Tasks](/documentation/notes/tasks), [Math](/documentation/math/), [Excalidraw Drawings](/documentation/drawings/), 26 [dev tools](/documentation/tools/), a BYOK [AI Assistant](/documentation/ai), and a local [MCP server](/documentation/mcp/).
+- **massCode** is free and open source under [AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE) for both personal and commercial use. Its [HTTP space](/documentation/http/) handles HTTP, [Server-Sent Events (SSE)](/documentation/http/responses#server-sent-events-sse), [GraphQL](/documentation/http/graphql) (with schema introspection), and WebSocket workflows with collection inheritance, OS-keychain secrets, assertions, JavaScript tests, a desktop Folder Runner, a standalone [CLI Runner](/documentation/http/cli) (`@masscode/cli`), and 29 code generators—inside the same workspace as [Code snippets](/documentation/code/library), [Notes](/documentation/notes/), [Tasks](/documentation/notes/tasks), [Math](/documentation/math/), [Excalidraw Drawings](/documentation/drawings/), 26 [dev tools](/documentation/tools/), a BYOK [AI Assistant](/documentation/ai), and a local [MCP server](/documentation/mcp/) (`+ @masscode/mcp-bridge` for stdio).
 
 [Try massCode](/download/): import an OpenAPI, Postman, or Bruno collection—or paste cURL commands—and keep requests next to your snippets and notes.
 
@@ -22,19 +22,19 @@ description: "Compare massCode and Yaak for local API testing: licensing, HTTP/S
 | Category | Open-source developer workspace with an API client | Dedicated native API client |
 | License | Open source ([AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE)) | MIT source on GitHub (`mountain-loop/yaak`); prebuilt binaries free for personal use, paid for commercial/work use |
 | Pricing | Free for personal and commercial use | Free personal; after 30-day commercial trial: Individual $79/yr, Lifetime $349, Business $149/user/yr |
-| Architecture & platforms | Desktop app on macOS, Windows, Linux | Native desktop app (Tauri) on macOS, Windows, Linux + `@yaakapp/cli` |
+| Architecture & platforms | Desktop app on macOS, Windows, Linux + `@masscode/cli` | Native desktop app (Tauri) on macOS, Windows, Linux + `@yaakapp/cli` |
 | Storage & sync | Local [Markdown Vault](/documentation/storage) (plain `.md` files); sync via Git or folder sync | Local app database with optional plain-YAML Git directory sync and built-in Git UI |
 | Secrets | OS-keychain [Secret variables](/documentation/http/environments#secret-variables) outside the vault (device-local; keyring required on Linux) | Encrypted secrets inside YAML sync via workspace key stored in OS keychain |
 | Protocols | HTTP/1.1 & HTTP/2, Server-Sent Events (SSE), GraphQL (POST queries/mutations with schema introspection), WebSocket (text/JSON only) | HTTP, GraphQL (with schema introspection), gRPC, WebSocket, Server-Sent Events (SSE) |
 | Authentication | None, Inherit from parent, Bearer Token, Basic Auth, API Key (header or query), OAuth 2.0 (Client Credentials & PKCE), AWS Signature v4 | Inherit, Bearer, Basic, API Key, OAuth 2.0, JWT, AWS Signature, NTLM, Digest, plugin auth |
 | Variables & debugging | Collection/folder inheritance, environments, Secret & Session variables, [Variables inspector](/documentation/http/environments#session-variables-and-inspector), Console & Terminal dock | Environment variables, dynamic template functions, response inspector, timeline debugging |
-| Tests & sequential runs | Response assertions, value extraction, JavaScript tests (`mc` API), desktop Folder Runner (up to 500 requests) | Request chaining, response referencing, CLI runs (`@yaakapp/cli`), plugin workflows |
+| Tests & sequential runs | Response assertions, value extraction, JavaScript tests (`mc` API), desktop Folder Runner (up to 500 requests) + standalone [`@masscode/cli`](/documentation/http/cli) | Request chaining, response referencing, CLI runs (`@yaakapp/cli`), plugin workflows |
 | Code generation | 29 code generators across 20 languages | Copy as cURL and code generation options |
 | Extensibility | Built-in spaces and community themes; no plugin API | TypeScript plugin system (auth, importers, template functions) |
-| CLI & MCP | No standalone CLI; built-in local [MCP server](/documentation/mcp/) across Code, Notes, and HTTP | `@yaakapp/cli` and local MCP support |
+| CLI & MCP | Standalone [`@masscode/cli`](/documentation/http/cli) (declarative HTTP/GraphQL CI runs) + built-in local [MCP server](/documentation/mcp/) (`+ @masscode/mcp-bridge` for stdio) across Code, Notes, and HTTP | `@yaakapp/cli` and local MCP support |
 | Other workspaces | Code snippets (160+ languages), Notes, Tasks, Math notebook, Drawings, 26 dev tools, BYOK AI Assistant | API-focused |
 
-Sources: [Yaak overview](https://yaak.app/), [Yaak pricing](https://yaak.app/pricing), [Yaak documentation](https://yaak.app/docs), and [Yaak GitHub repository](https://github.com/mountain-loop/yaak), checked December 11, 2026. Check Yaak's pricing page for current commercial licensing terms. massCode capabilities updated December 16, 2026.
+Sources: [Yaak overview](https://yaak.app/), [Yaak pricing](https://yaak.app/pricing), [Yaak documentation](https://yaak.app/docs), and [Yaak GitHub repository](https://github.com/mountain-loop/yaak), checked December 11, 2026. Check Yaak's pricing page for current commercial licensing terms. massCode capabilities updated December 17, 2026.
 
 ## Where massCode fits better
 
@@ -49,17 +49,17 @@ massCode is the stronger choice when you want free commercial-ready licensing an
 ### API tools in the workspace
 
 - **Collection inheritance and environment inspection.** Share auth, headers, variables, scripts, and assertions across collections and nested folders. Inspect active scopes and temporary Session overrides in the [Variables inspector](/documentation/http/environments#session-variables-and-inspector).
-- **Assertions, JS tests, and Folder Runner.** Combine response assertions and value extraction with JavaScript tests, then execute folders sequentially (up to 500 requests) in [Folder Runner](/documentation/http/runner) with isolated temporary variables.
+- **Assertions, JS tests, Folder Runner, and CLI Runner.** Combine response assertions and value extraction with JavaScript tests, execute folders sequentially (up to 500 requests) in [Folder Runner](/documentation/http/runner) with isolated temporary variables, or run declarative HTTP/GraphQL collections in CI with [CLI Runner](/documentation/http/cli) (`@masscode/cli`).
 - **Code generation and live debugging.** Generate request snippets using 29 generators across 20 languages, inspect wire traffic and script logs in **Console**, run shell checks in the built-in **Terminal** dock, and manage cookies in [Debugging](/documentation/http/debugging).
 
 ## Where Yaak fits better
 
-Yaak is the stronger choice when you need a dedicated, native API client covering streaming/RPC protocols, broader auth flows, plugins, and CLI automation that fall outside massCode's HTTP space.
+Yaak is the stronger choice when you need a dedicated, native API client covering streaming/RPC protocols, broader auth flows, plugins, and lighter Tauri CLI/runtime tooling that fall outside massCode's HTTP space.
 
 - **gRPC and GraphQL subscriptions.** Yaak handles gRPC services and GraphQL subscriptions alongside HTTP, SSE, and WebSocket. In massCode, [Server-Sent Events (SSE)](/documentation/http/responses#server-sent-events-sse) stream natively in the response panel, [GraphQL](/documentation/http/graphql) supports POST queries and mutations with on-demand schema introspection, autocomplete, and schema browsing (without subscriptions), [WebSocket](/documentation/http/websocket) handles text/JSON messaging without assertions or Runner support, and gRPC is not included.
 - **Broader authentication and plugin ecosystem.** Yaak includes JWT, NTLM, Digest, additional OAuth 2.0 flows, and a TypeScript plugin system for custom auth handlers, importers, and template functions. massCode includes built-in `None`, `Inherit from parent`, `Bearer Token`, `Basic Auth`, `API Key`, `OAuth 2.0` (Client Credentials & Authorization Code with PKCE), and `AWS Signature v4` without a plugin API; for custom login endpoints, you can also use [response extraction](/documentation/http/tests).
 - **Built-in Git UI with shareable encrypted secrets.** Yaak mirrors collections to plain YAML files inside the app and encrypts secrets inside the repository using a shareable workspace key. massCode relies on your external Git client or folder sync for the [Markdown Vault](/documentation/storage).
-- **Standalone CLI and lighter native runtime.** `@yaakapp/cli` and Yaak's CLI MCP mode support terminal and CI workflows, whereas massCode has no standalone CLI (its Folder Runner and local MCP server require the desktop app to be running).
+- **Lighter native runtime and plugin-backed CLI.** Yaak runs as a native Tauri app and pairs `@yaakapp/cli` with Yaak's plugin/template ecosystem and CLI MCP mode. massCode provides [`@masscode/cli`](/documentation/http/cli) for standalone declarative HTTP/GraphQL CI runs (JS scripts, OAuth 2.0, and file bodies remain desktop-only in v1) and a built-in local [MCP server](/documentation/mcp/) (`+ @masscode/mcp-bridge` for stdio clients) when the desktop app is open.
 
 ::: warning Plain-text vault and device-local secrets
 Regular environment variables, collection defaults, headers, and scripts in massCode are plain text in your vault. Store credentials in [secret variables](/documentation/http/environments#secret-variables), which are encrypted with your OS keychain outside the vault (Linux requires a supported keyring) and never sync between devices—unlike Yaak's workspace-key encrypted secrets that can be committed to Git.
@@ -77,8 +77,8 @@ massCode imports **OpenAPI JSON/YAML**, **Postman Collection v2.1 JSON** (plus E
 ## Who should pick which
 
 - Pick **Yaak** if you want a lightweight native desktop API client with gRPC, NTLM/Digest/JWT auth, plugins, encrypted Git YAML sync, and `@yaakapp/cli`—and personal use or paid commercial licensing fits your setup.
-- Pick **massCode** if you want a completely free AGPL v3 tool for personal and commercial work where HTTP, SSE, GraphQL, and WebSocket workflows live alongside code snippets, notes, tasks, math, dev tools, BYOK AI, and a local MCP server.
-- **Use both** if Yaak handles your gRPC services, plugin auth flows, or `@yaakapp/cli` scripts while massCode stores reusable code snippets, project notes, and documented HTTP/SSE/GraphQL examples connected to your coding agent via MCP.
+- Pick **massCode** if you want a completely free AGPL v3 tool for personal and commercial work where HTTP, SSE, GraphQL, and WebSocket workflows (plus [`@masscode/cli`](/documentation/http/cli)) live alongside code snippets, notes, tasks, math, dev tools, BYOK AI, and a local MCP server.
+- **Use both** if Yaak handles your gRPC services, plugin auth flows, or scripted `@yaakapp/cli` runs while massCode stores reusable code snippets, project notes, and documented HTTP/SSE/GraphQL examples connected to your coding agent via MCP.
 
 ## Frequently asked questions
 
@@ -96,7 +96,7 @@ massCode imports **cURL commands directly**—through **Import → cURL**, `.cur
 
 ### How do MCP and CLI workflows compare between massCode and Yaak?
 
-Yaak provides `@yaakapp/cli` and a local MCP mode for terminal automation. massCode has no standalone CLI or CI runner, but runs a built-in local [MCP server](/documentation/mcp/) across Code snippets, Notes, and HTTP requests whenever the desktop app is open.
+Yaak provides `@yaakapp/cli` and a local MCP mode for terminal automation. massCode provides [`@masscode/cli`](/documentation/http/cli) for standalone read-only HTTP/GraphQL collection runs in terminals and CI (declarative requests, assertions, extractions, and `--secret` bindings; JS scripts remain desktop-only in v1), plus a built-in local [MCP server](/documentation/mcp/) (`+ @masscode/mcp-bridge` for stdio clients) across Code snippets, Notes, and HTTP requests whenever the desktop app is open.
 
 ### How do encrypted secrets compare when syncing with Git?
 

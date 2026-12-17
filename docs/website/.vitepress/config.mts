@@ -268,6 +268,7 @@ export default defineConfig({
             { text: 'Tests & Variables', link: '/documentation/http/tests' },
             { text: 'JavaScript Scripts', link: '/documentation/http/scripts' },
             { text: 'Folder Runner', link: '/documentation/http/runner' },
+            { text: 'CLI Runner', link: '/documentation/http/cli' },
             { text: 'GraphQL', link: '/documentation/http/graphql' },
             { text: 'WebSocket', link: '/documentation/http/websocket' },
             { text: 'Settings', link: '/documentation/http/settings' },

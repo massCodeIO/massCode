@@ -23,10 +23,10 @@ This section helps you decide whether massCode fits your workflow, or whether an
 
 ## API clients
 
-Build HTTP and GraphQL workflows, exchange WebSocket messages, and share authentication and variables across requests in a collection. massCode includes response assertions, JavaScript tests, a desktop runner, history, and debugging tools alongside your snippets and notes.
+Build HTTP and GraphQL workflows, exchange WebSocket messages, and share authentication and variables across requests in a collection. massCode includes response assertions, JavaScript tests, a desktop runner, a standalone [CLI Runner](/documentation/http/cli) (`@masscode/cli`), history, and debugging tools alongside your snippets and notes.
 
 - [massCode vs Postman](/compare/postman) — local API testing inside a developer workspace vs a cloud-first API platform
-- [massCode vs Bruno](/compare/bruno) — integrated snippets, notes, and API testing vs a dedicated local-first client with CLI automation
+- [massCode vs Bruno](/compare/bruno) — integrated snippets, notes, and API testing with declarative CLI runs vs a dedicated local-first client with native `.bru` files and scripted CLI automation
 - [massCode vs Yaak](/compare/yaak) — free AGPL workspace with HTTP, SSE, GraphQL, and WebSocket vs commercial-licensed dedicated client with gRPC, plugins, and encrypted Git YAML mirror
 
 ## Developer tools and math notebooks
@@ -58,7 +58,7 @@ Build HTTP and GraphQL workflows, exchange WebSocket messages, and share authent
 - If you need a **native macOS-only** snippet app and stay on Apple devices, look at SnippetsLab.
 - If you need a **launcher with text expansion**, look at Raycast Snippets.
 - If you need **API mocks, monitors, or managed team governance**, look at Postman.
-- If you need a **dedicated local-first API client with CLI/CI automation**, look at Bruno.
+- If you need a **dedicated local-first API client with native `.bru` collections and scripted CLI automation**, look at Bruno.
 - If you need a **full-featured cross-device task manager** with reminders, recurring tasks, mobile apps, and AI assists, look at Todoist or TickTick.
 - If you want a **paid Apple-only task manager** with a polished native UI, look at Things 3.
 - If you only need a **free Apple-built-in task app**, Apple Reminders is already on your devices.

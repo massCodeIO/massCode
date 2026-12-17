@@ -3,14 +3,11 @@ import type {
   HttpRuntimeRead,
 } from '../../../../../../shared/httpRuntime'
 import type { HttpRequestRecord } from './types'
-import { createHash, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import path from 'node:path'
 import fs from 'fs-extra'
 import YAML from 'js-yaml'
-import {
-  emptyHttpRuntime,
-  isHttpRuntime,
-} from '../../../../../../shared/httpRuntime'
+import { isHttpRuntime } from '../../../../../../shared/httpRuntime'
 import { markAppWrittenFileAsLocal } from '../../runtime/shared/cloudFiles'
 import { assertEntityFileWritable } from '../../runtime/shared/cloudGuards'
 import {
@@ -18,42 +15,7 @@ import {
   readVaultTextFileSync,
 } from '../../runtime/shared/guardedRead'
 import { splitFrontmatter } from './parser'
-
-function revision(value: unknown): string {
-  return value === undefined
-    ? 'missing'
-    : createHash('sha256').update(YAML.dump(value)).digest('hex')
-}
-
-function classify(value: unknown): HttpRuntimeRead {
-  if (value === undefined) {
-    return {
-      runtime: emptyHttpRuntime(),
-      runtimeState: 'ready',
-      runtimeRevision: 'missing',
-    }
-  }
-  if (
-    value
-    && typeof value === 'object'
-    && 'version' in value
-    && value.version !== 1
-    && value.version !== 2
-  ) {
-    return {
-      runtime: null,
-      runtimeState: 'unsupported',
-      runtimeRevision: null,
-    }
-  }
-  return isHttpRuntime(value)
-    ? {
-        runtime: value,
-        runtimeState: 'ready',
-        runtimeRevision: revision(value),
-      }
-    : { runtime: null, runtimeState: 'invalid', runtimeRevision: null }
-}
+import { classifyHttpRuntime, httpRuntimeRevision } from './requestRuntimeClassify'
 
 export function readRequestRuntime(
   httpRoot: string,
@@ -62,7 +24,7 @@ export function readRequestRuntime(
   try {
     const source = readVaultTextFileSync(path.join(httpRoot, request.filePath))
     const { frontmatter } = splitFrontmatter(source)
-    return classify(frontmatter.runtime)
+    return classifyHttpRuntime(frontmatter.runtime)
   }
   catch (error) {
     return {
@@ -117,5 +79,5 @@ export function writeRequestRuntime(
   if (before.runtimeRevision !== expectedRevision)
     throw new Error('RUNTIME_CONFLICT:HTTP runtime changed on disk')
   writeInlineRuntime(httpRoot, request, source, runtime)
-  return revision(runtime)
+  return httpRuntimeRevision(runtime)
 }

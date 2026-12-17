@@ -25,6 +25,12 @@ const HIGHLIGHT_FALLBACK_DELAY_MS = 50
 const HIGHLIGHT_CACHE_LIMIT = 100
 
 const { editorThemeName } = useTheme()
+const editorThemeClasses = computed(() =>
+  editorThemeName.value
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(name => `cm-s-${name}`),
+)
 
 const {
   query,
@@ -592,7 +598,7 @@ onUnmounted(() => {
             <template v-else-if="highlightedHtml">
               <!-- eslint-disable-next-line vue/no-v-html -->
               <pre
-                :class="`cm-s-${editorThemeName}`"
+                :class="editorThemeClasses"
                 class="font-mono text-xs leading-relaxed break-words whitespace-pre-wrap select-text"
                 v-html="highlightedHtml"
               />

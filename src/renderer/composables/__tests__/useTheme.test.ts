@@ -26,6 +26,8 @@ describe('useTheme system light/dark custom theme pairs', () => {
   let colorModeValue: ReturnType<typeof ref<'light' | 'dark'>>
   let colorModeStore: ReturnType<typeof ref<'light' | 'dark' | 'auto'>>
   let themeChangedHandler: (() => void) | null
+  let invokeMock: ReturnType<typeof vi.fn>
+  let useColorModeMock: ReturnType<typeof vi.fn>
 
   beforeEach(() => {
     vi.resetModules()
@@ -70,10 +72,23 @@ describe('useTheme system light/dark custom theme pairs', () => {
       },
     })
 
+    useColorModeMock = vi.fn(() =>
+      Object.assign(colorModeValue, { store: colorModeStore }),
+    )
+
     vi.doMock('@vueuse/core', () => ({
-      useColorMode: () =>
-        Object.assign(colorModeValue, { store: colorModeStore }),
+      useColorMode: useColorModeMock,
     }))
+
+    invokeMock = vi.fn(async (channel: string, payload: unknown) => {
+      if (channel === 'theme:list') {
+        return installedList
+      }
+      if (channel === 'theme:get') {
+        return themeFiles[String(payload)] ?? null
+      }
+      return null
+    })
 
     vi.doMock('@/electron', () => ({
       store: {
@@ -90,15 +105,7 @@ describe('useTheme system light/dark custom theme pairs', () => {
             themeChangedHandler = cb
           }
         },
-        invoke: vi.fn(async (channel: string, payload: unknown) => {
-          if (channel === 'theme:list') {
-            return installedList
-          }
-          if (channel === 'theme:get') {
-            return themeFiles[String(payload)] ?? null
-          }
-          return null
-        }),
+        invoke: invokeMock,
       },
     }))
   })
@@ -161,5 +168,162 @@ describe('useTheme system light/dark custom theme pairs', () => {
     expect(theme.activeThemeId.value).toBe('dark')
     expect(theme.editorThemeName.value).toBe('oceanic-next')
     expect(styleText).toBeNull()
+  })
+
+  it('notifies other windows via theme:sync when theme or system slot preference changes', async () => {
+    const { useTheme } = await import('../useTheme')
+    const theme = useTheme()
+
+    await vi.waitFor(() => {
+      expect(theme.activeThemeId.value).toBe('catppuccin-latte')
+    })
+
+    invokeMock.mockClear()
+
+    await theme.setTheme('dark')
+    expect(invokeMock).toHaveBeenCalledWith('theme:sync', null)
+    expect(invokeMock.mock.calls.filter(([ch]) => ch === 'theme:sync')).toHaveLength(1)
+
+    await theme.setTheme('dark')
+    expect(invokeMock.mock.calls.filter(([ch]) => ch === 'theme:sync')).toHaveLength(1)
+
+    await theme.setSystemDarkTheme('dark')
+    expect(invokeMock).toHaveBeenCalledWith('theme:sync', null)
+    expect(invokeMock.mock.calls.filter(([ch]) => ch === 'theme:sync')).toHaveLength(2)
+
+    await theme.setSystemDarkTheme('dark')
+    expect(invokeMock.mock.calls.filter(([ch]) => ch === 'theme:sync')).toHaveLength(2)
+  })
+
+  it('syncs built-in and custom theme changes from another window on theme:changed without re-emitting theme:sync', async () => {
+    prefState['appearance.theme'] = 'light'
+    const { useTheme } = await import('../useTheme')
+    const theme = useTheme()
+
+    await vi.waitFor(() => {
+      expect(theme.currentThemeId.value).toBe('light')
+    })
+
+    invokeMock.mockClear()
+
+    // Another window switches to built-in dark
+    prefState['appearance.theme'] = 'dark'
+    themeChangedHandler?.()
+
+    await vi.waitFor(() => {
+      expect(theme.currentThemeId.value).toBe('dark')
+      expect(theme.resolvedThemeType.value).toBe('dark')
+    })
+    expect(theme.isDark.value).toBe(true)
+    expect(theme.editorThemeName.value).toBe('oceanic-next')
+    expect(styleText).toBeNull()
+
+    // Another window switches to custom dark theme
+    prefState['appearance.theme'] = 'catppuccin-mocha'
+    themeChangedHandler?.()
+
+    await vi.waitFor(() => {
+      expect(theme.currentThemeId.value).toBe('catppuccin-mocha')
+      expect(theme.editorThemeName.value).toBe('oceanic-next masscode-custom')
+    })
+    expect(theme.resolvedThemeType.value).toBe('dark')
+    expect(theme.isDark.value).toBe(true)
+    expect(styleText).toContain('#1e1e2e')
+
+    // Another window switches back to built-in light
+    prefState['appearance.theme'] = 'light'
+    themeChangedHandler?.()
+
+    await vi.waitFor(() => {
+      expect(theme.currentThemeId.value).toBe('light')
+      expect(theme.resolvedThemeType.value).toBe('light')
+    })
+    expect(theme.isDark.value).toBe(false)
+    expect(theme.editorThemeName.value).toBe('neo')
+    expect(styleText).toBeNull()
+
+    expect(invokeMock.mock.calls.filter(([ch]) => ch === 'theme:sync')).toHaveLength(0)
+  })
+
+  it('syncs system slot changes in auto mode when theme:changed fires', async () => {
+    colorModeValue.value = 'dark'
+    prefState['appearance.theme'] = 'auto'
+    prefState['appearance.darkTheme'] = 'dark'
+
+    const { useTheme } = await import('../useTheme')
+    const theme = useTheme()
+
+    await vi.waitFor(() => {
+      expect(theme.activeThemeId.value).toBe('dark')
+    })
+    expect(theme.editorThemeName.value).toBe('oceanic-next')
+    expect(styleText).toBeNull()
+
+    invokeMock.mockClear()
+
+    // Another window updates appearance.darkTheme to custom theme
+    prefState['appearance.darkTheme'] = 'catppuccin-mocha'
+    themeChangedHandler?.()
+
+    await vi.waitFor(() => {
+      expect(theme.activeThemeId.value).toBe('catppuccin-mocha')
+    })
+    expect(theme.systemDarkThemeId.value).toBe('catppuccin-mocha')
+    expect(theme.editorThemeName.value).toBe('oceanic-next masscode-custom')
+    expect(styleText).toContain('#1e1e2e')
+    expect(invokeMock.mock.calls.filter(([ch]) => ch === 'theme:sync')).toHaveLength(0)
+  })
+
+  it('disables localStorage cross-window listener in useColorMode', async () => {
+    await import('../useTheme')
+
+    expect(useColorModeMock).toHaveBeenCalledWith({
+      listenToStorageChanges: false,
+    })
+  })
+
+  it('serializes startup theme load with an early theme:changed event', async () => {
+    prefState['appearance.theme'] = 'light'
+
+    let resolveFirstList!: (value: ThemeListItem[]) => void
+    const firstListPromise = new Promise<ThemeListItem[]>((resolve) => {
+      resolveFirstList = resolve
+    })
+    let listCallCount = 0
+
+    invokeMock.mockImplementation(async (channel: string, payload: unknown) => {
+      if (channel === 'theme:list') {
+        listCallCount += 1
+        if (listCallCount === 1) {
+          return firstListPromise
+        }
+        return installedList
+      }
+      if (channel === 'theme:get') {
+        return themeFiles[String(payload)] ?? null
+      }
+      return null
+    })
+
+    const { useTheme } = await import('../useTheme')
+    const theme = useTheme()
+
+    // Early theme:changed arrives while initial theme:list is still pending
+    prefState['appearance.theme'] = 'catppuccin-mocha'
+    themeChangedHandler?.()
+
+    expect(listCallCount).toBe(1)
+
+    resolveFirstList(installedList)
+
+    await vi.waitFor(() => {
+      expect(theme.currentThemeId.value).toBe('catppuccin-mocha')
+      expect(theme.editorThemeName.value).toBe('oceanic-next masscode-custom')
+    })
+
+    expect(listCallCount).toBe(2)
+    expect(theme.resolvedThemeType.value).toBe('dark')
+    expect(theme.isDark.value).toBe(true)
+    expect(styleText).toContain('#1e1e2e')
   })
 })

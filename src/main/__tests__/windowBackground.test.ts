@@ -1,4 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   resolveWindowBackgroundColor,
   WINDOW_BACKGROUND_DARK,
@@ -27,10 +30,17 @@ vi.mock('../store', () => ({
 }))
 
 describe('resolveWindowBackgroundColor', () => {
+  let themesDir: string
+
   beforeEach(() => {
     vi.clearAllMocks()
     mockState.shouldUseDarkColors = false
     mockState.preferencesGet.mockReturnValue('auto')
+    themesDir = mkdtempSync(path.join(tmpdir(), 'masscode-bg-themes-'))
+  })
+
+  afterEach(() => {
+    rmSync(themesDir, { recursive: true, force: true })
   })
 
   it('returns dark background when theme is dark regardless of OS theme', () => {
@@ -70,5 +80,42 @@ describe('resolveWindowBackgroundColor', () => {
     mockState.preferencesGet.mockReturnValueOnce('')
     mockState.shouldUseDarkColors = false
     expect(resolveWindowBackgroundColor()).toBe(WINDOW_BACKGROUND_LIGHT)
+  })
+
+  it('uses custom dark theme type regardless of OS light mode', () => {
+    writeFileSync(
+      path.join(themesDir, 'catppuccin-mocha.json'),
+      JSON.stringify({ name: 'Mocha', type: 'dark' }),
+    )
+    mockState.preferencesGet.mockReturnValue('catppuccin-mocha')
+    mockState.shouldUseDarkColors = false
+
+    expect(resolveWindowBackgroundColor(themesDir)).toBe(WINDOW_BACKGROUND_DARK)
+  })
+
+  it('uses custom light theme type regardless of OS dark mode', () => {
+    writeFileSync(
+      path.join(themesDir, 'catppuccin-latte.json'),
+      JSON.stringify({ name: 'Latte', type: 'light' }),
+    )
+    mockState.preferencesGet.mockReturnValue('catppuccin-latte')
+    mockState.shouldUseDarkColors = true
+
+    expect(resolveWindowBackgroundColor(themesDir)).toBe(WINDOW_BACKGROUND_LIGHT)
+  })
+
+  it('falls back to OS color mode when custom theme file is missing, invalid, or unsafe', () => {
+    mockState.shouldUseDarkColors = true
+
+    mockState.preferencesGet.mockReturnValue('missing-theme')
+    expect(resolveWindowBackgroundColor(themesDir)).toBe(WINDOW_BACKGROUND_DARK)
+
+    writeFileSync(path.join(themesDir, 'broken.json'), '{not-json')
+    mockState.preferencesGet.mockReturnValue('broken')
+    expect(resolveWindowBackgroundColor(themesDir)).toBe(WINDOW_BACKGROUND_DARK)
+
+    mockState.shouldUseDarkColors = false
+    mockState.preferencesGet.mockReturnValue('../evil')
+    expect(resolveWindowBackgroundColor(themesDir)).toBe(WINDOW_BACKGROUND_LIGHT)
   })
 })

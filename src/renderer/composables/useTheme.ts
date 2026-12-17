@@ -39,7 +39,7 @@ const storedDarkThemeId = String(
   store.preferences.get('appearance.darkTheme') || 'dark',
 )
 
-const colorMode = useColorMode()
+const colorMode = useColorMode({ listenToStorageChanges: false })
 const colorModeStore = colorMode.store
 const currentThemeId = ref(storedThemeId)
 const systemLightThemeId = ref(storedLightThemeId)
@@ -55,12 +55,29 @@ let isInitialized = false
 let isThemeReloadInProgress = false
 let hasPendingThemeReload = false
 
+function notifyThemeSync(): void {
+  void Promise.resolve(ipc.invoke('theme:sync', null)).catch(() => {})
+}
+
+function syncPreferencesFromStore(): void {
+  currentThemeId.value = String(
+    store.preferences.get('appearance.theme') || 'auto',
+  )
+  systemLightThemeId.value = String(
+    store.preferences.get('appearance.lightTheme') || 'light',
+  )
+  systemDarkThemeId.value = String(
+    store.preferences.get('appearance.darkTheme') || 'dark',
+  )
+}
+
 function persistThemePreference(id: string): void {
   if (store.preferences.get('appearance.theme') === id) {
     return
   }
 
   store.preferences.set('appearance.theme', id)
+  notifyThemeSync()
 }
 
 function persistSystemSlotPreference(type: ThemeType, id: string): void {
@@ -72,6 +89,7 @@ function persistSystemSlotPreference(type: ThemeType, id: string): void {
   }
 
   store.preferences.set(key, id)
+  notifyThemeSync()
 }
 
 function isBuiltInTheme(id: string): id is BuiltInThemeId {
@@ -206,10 +224,12 @@ function reconcileSystemSlots(): void {
   }
 }
 
-async function applySystemTheme(): Promise<void> {
+async function applySystemTheme(persist = true): Promise<void> {
   colorModeStore.value = 'auto'
   currentThemeId.value = 'auto'
-  persistThemePreference('auto')
+  if (persist) {
+    persistThemePreference('auto')
+  }
 
   const systemType = getSystemThemeType()
   resolvedThemeType.value = systemType
@@ -239,7 +259,7 @@ async function applySystemTheme(): Promise<void> {
   applyCustomThemeStyle(theme)
 }
 
-function applyFixedBuiltInTheme(id: 'light' | 'dark'): void {
+function applyFixedBuiltInTheme(id: 'light' | 'dark', persist = true): void {
   currentCustomTheme.value = null
   activeCustomThemeId.value = null
   removeCustomThemeStyle()
@@ -248,10 +268,12 @@ function applyFixedBuiltInTheme(id: 'light' | 'dark'): void {
   resolvedThemeType.value = id
   currentThemeId.value = id
 
-  persistThemePreference(id)
+  if (persist) {
+    persistThemePreference(id)
+  }
 }
 
-async function applyCustomTheme(id: string): Promise<boolean> {
+async function applyCustomTheme(id: string, persist = true): Promise<boolean> {
   const theme = await ipc.invoke<string, ThemeFile | null>('theme:get', id)
 
   if (!theme) {
@@ -265,7 +287,9 @@ async function applyCustomTheme(id: string): Promise<boolean> {
   currentThemeId.value = id
 
   applyCustomThemeStyle(theme)
-  persistThemePreference(id)
+  if (persist) {
+    persistThemePreference(id)
+  }
 
   return true
 }
@@ -336,17 +360,23 @@ async function loadCustomThemes(): Promise<void> {
 }
 
 async function handleThemesChanged(): Promise<void> {
+  syncPreferencesFromStore()
   await loadCustomThemes()
+  if (hasPendingThemeReload) {
+    return
+  }
+
   reconcileSystemSlots()
 
   const selectedId = currentThemeId.value
 
   if (selectedId === 'auto') {
-    await applySystemTheme()
+    await applySystemTheme(false)
     return
   }
 
-  if (isBuiltInTheme(selectedId)) {
+  if (selectedId === 'light' || selectedId === 'dark') {
+    applyFixedBuiltInTheme(selectedId, false)
     return
   }
 
@@ -357,7 +387,10 @@ async function handleThemesChanged(): Promise<void> {
     return
   }
 
-  await setTheme(selectedId)
+  const isApplied = await applyCustomTheme(selectedId, false)
+  if (!isApplied) {
+    await fallbackToAuto()
+  }
 }
 
 async function processThemeReloadQueue(): Promise<void> {
@@ -403,10 +436,8 @@ const activeThemeId = computed(() => {
   return currentThemeId.value
 })
 
-async function initTheme(): Promise<void> {
-  await loadCustomThemes()
-  reconcileSystemSlots()
-  await setTheme(currentThemeId.value)
+function initTheme(): Promise<void> {
+  return processThemeReloadQueue()
 }
 
 function onThemeChanged() {

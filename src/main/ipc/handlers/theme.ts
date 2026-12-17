@@ -451,7 +451,9 @@ function scheduleThemeChanged(): void {
 
   themeWatcherTimer = setTimeout(() => {
     BrowserWindow.getAllWindows().forEach((window) => {
-      window.webContents.send('theme:changed')
+      if (!window.isDestroyed()) {
+        window.webContents.send('theme:changed')
+      }
     })
   }, THEME_CHANGED_DEBOUNCE_MS)
 }
@@ -526,6 +528,17 @@ export function startThemeWatcher(): void {
 }
 
 export function registerThemeHandlers() {
+  ipcMain.handle<null, void>('theme:sync', async (event) => {
+    BrowserWindow.getAllWindows().forEach((window) => {
+      if (
+        !window.isDestroyed()
+        && window.webContents.id !== event.sender.id
+      ) {
+        window.webContents.send('theme:changed')
+      }
+    })
+  })
+
   ipcMain.handle<null, ThemeListItem[]>('theme:list', async () => {
     startThemeWatcher()
     return listThemes()

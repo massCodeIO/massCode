@@ -100,6 +100,7 @@ type ThemeAction =
   | 'open-dir'
   | 'create-template'
   | 'changed'
+  | 'sync'
   | 'community-list'
   | 'community-install'
   | 'community-uninstall'

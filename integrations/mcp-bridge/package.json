@@ -1,9 +1,9 @@
 {
   "name": "@masscode/mcp-bridge",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local stdio-to-loopback MCP bridge for the massCode desktop app",
-  "mcpName": "io.github.masscodeio/masscode",
+  "mcpName": "io.github.massCodeIO/masscode",
   "author": {
     "name": "Anton Reshetov",
     "url": "https://github.com/antonreshetov"

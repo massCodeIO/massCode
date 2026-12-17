@@ -1,7 +1,7 @@
 import type { AddressInfo } from 'node:net'
 import { Buffer } from 'node:buffer'
 import { execFile } from 'node:child_process'
-import { accessSync, constants, existsSync } from 'node:fs'
+import { accessSync, constants, existsSync, readFileSync } from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
 import process from 'node:process'
@@ -493,7 +493,9 @@ describe('built CLI smoke check', () => {
     }
     const help = await execFileAsync('node', [cliPath, '--help'])
     expect(help.stdout).toContain('MASSCODE_INTEGRATION_TOKEN')
+    const pkgPath = path.resolve(process.cwd(), 'integrations/mcp-bridge/package.json')
+    const { version: expectedVersion } = JSON.parse(readFileSync(pkgPath, 'utf8')) as { version: string }
     const version = await execFileAsync('node', [cliPath, '--version'])
-    expect(version.stdout.trim()).toBe('0.1.0')
+    expect(version.stdout.trim()).toBe(expectedVersion)
   })
 })

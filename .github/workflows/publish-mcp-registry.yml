@@ -1,0 +1,32 @@
+name: Publish MCP Registry
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Publish to Official MCP Registry
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install mcp-publisher
+        run: |
+          tmp_dir=$(mktemp -d)
+          curl -fsSL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.34/mcp-publisher_linux_amd64.tar.gz -o "$tmp_dir/mcp-publisher.tar.gz"
+          tar -xzf "$tmp_dir/mcp-publisher.tar.gz" -C "$tmp_dir"
+          bin_path=$(find "$tmp_dir" -type f -name mcp-publisher | head -n 1)
+          install -m 0755 "$bin_path" /usr/local/bin/mcp-publisher
+          rm -rf "$tmp_dir"
+
+      - name: Authenticate and publish server.json
+        working-directory: integrations/mcp-bridge
+        run: |
+          mcp-publisher login github-oidc
+          mcp-publisher publish

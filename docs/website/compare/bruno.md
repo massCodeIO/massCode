@@ -42,7 +42,7 @@ massCode is the stronger choice when you want local API testing inside your full
 
 - **Requests alongside the rest of your project context.** Keep API examples near [snippets](/documentation/code/library), [notes](/documentation/notes/), and [tasks](/documentation/notes/tasks), with calculations, drawings, and developer tools available in the same app. Link directly from Notes to any saved endpoint with `[[internal links]]`.
 - **A shared Markdown Vault.** HTTP requests use the same [local storage](/documentation/storage) and folder-based backup or sync workflow as the rest of your massCode content.
-- **Built-in BYOK AI Assistant and local MCP server.** Use your own cloud API key or local models (Ollama, LM Studio) in [AI Assistant](/documentation/ai) to run collections with confirmation and document failures in Notes, or connect Claude Code, Cursor, Codex, and VS Code Copilot through the built-in local [MCP server](/documentation/mcp/).
+- **Built-in BYOK AI Assistant and local MCP server.** Use your own cloud API key or local models (Ollama, LM Studio) in [AI Assistant](/documentation/ai) to run collections with confirmation and document failures in Notes, or connect Antigravity, Claude Code, Codex, Cursor, VS Code Copilot, and any other MCP-compatible client through the built-in local [MCP server](/documentation/mcp/).
 - **Code ready to reuse.** Generate [request snippets](/documentation/http/requests#code-generation) for cURL, JavaScript, Python, and other clients (29 generators across 20 languages), then keep useful code in your snippet library.
 
 <img class="screenshot" :src="withBase('/http-overview.png')" alt="massCode HTTP space showing collections, environments, and response inspection">

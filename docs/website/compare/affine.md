@@ -42,7 +42,7 @@ massCode is the stronger choice when you want plain Markdown files on disk paire
 - **Plain `.md` files with zero database lock-in.** Every snippet, note, task, and saved HTTP request in massCode is stored as a readable `.md` file inside your [Markdown Vault](/documentation/storage), alongside `.excalidraw` drawings. Any text editor, grep tool, or Git repository can read your library directly.
 - **Dedicated developer spaces in one app.** Alongside [Notes](/documentation/notes/) (Editor, Live Preview, and Preview modes, editable tables, [Mermaid](/documentation/notes/mermaid), [Mindmap](/documentation/notes/mindmap), [Presentation mode](/documentation/notes/presentation), HTML/PDF/static-site export, and [Tasks](/documentation/notes/tasks)), massCode includes multi-fragment [Code snippets](/documentation/code/library) (160+ syntax languages), an [HTTP / GraphQL / WebSocket client](/documentation/http/), a [Math notebook](/documentation/math/) (159 fiat and 21 cryptocurrencies), [Excalidraw Drawings](/documentation/drawings/), and 26 built-in [dev tools](/documentation/tools/) across 5 categories.
 - **Cross-space links between notes, code, and endpoints.** [Internal links](/documentation/notes/internal-links) let you link from a note straight to a snippet in Code or a saved request in HTTP, drop planned `[[...]]` placeholders for items you have not created yet, and explore relationships in the [Notes Graph](/documentation/notes/dashboard).
-- **BYOK AI Assistant and local MCP server.** Connect your own cloud API key or local models (Ollama, LM Studio) in [AI Assistant](/documentation/ai) across Code, Notes, and HTTP. Turn on the built-in local [MCP server](/documentation/mcp/) so Claude Code, Cursor, Codex, or VS Code Copilot can read, create, and optionally update items safely via Trash instead of permanent deletion.
+- **BYOK AI Assistant and local MCP server.** Connect your own cloud API key or local models (Ollama, LM Studio) in [AI Assistant](/documentation/ai) across Code, Notes, and HTTP. Turn on the built-in local [MCP server](/documentation/mcp/) so Antigravity, Claude Code, Codex, Cursor, VS Code Copilot, or any other MCP-compatible client can read, create, and optionally update items safely via Trash instead of permanent deletion.
 - **Pure AGPL v3 desktop app with no paid tiers.** The full application is free and open source under [AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE), with no cloud upsells, seat caps, or source-available backend licensing.
 
 <img class="screenshot" :src="withBase('/notes-drawings.png')" alt="massCode Notes editor with an embedded Excalidraw diagram">
@@ -93,7 +93,7 @@ Not directly. Export your notes from AFFiNE as Markdown first, import those `.md
 
 ### Can AI coding tools access my massCode notes locally?
 
-Yes. massCode includes an opt-in local [MCP server](/documentation/mcp/) that connects Claude Code, Cursor, Codex, and VS Code Copilot to your Code snippets, Notes (with `[[internal links]]`), and HTTP requests.
+Yes. massCode includes an opt-in local [MCP server](/documentation/mcp/) that connects Antigravity, Claude Code, Codex, Cursor, VS Code Copilot, and any other MCP-compatible client to your Code snippets, Notes (with `[[internal links]]`), and HTTP requests.
 
 ## Try massCode
 

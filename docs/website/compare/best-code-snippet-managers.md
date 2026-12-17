@@ -75,7 +75,7 @@ For a reproducible evaluation, use the [sample workflow](/compare/#try-a-small-w
 - **Storage:** Local `.md` files you can read, edit, and back up without the app
 - **Account:** None required
 - **Search:** Full-text across snippets and notes (HTTP requests by name and URL), plus optional offline [semantic search](/documentation/search#search-by-meaning)
-- **AI & MCP:** Optional BYOK / local [AI Assistant](/documentation/ai) and built-in local [MCP server](/documentation/mcp/) for Claude Code, Cursor, Codex, and VS Code Copilot
+- **AI & MCP:** Optional BYOK / local [AI Assistant](/documentation/ai) and built-in local [MCP server](/documentation/mcp/) for Antigravity, Claude Code, Codex, Cursor, VS Code Copilot, and any other MCP-compatible client
 - **Imports:** VS Code snippets JSON, Raycast snippets JSON, SnippetsLab JSON, public GitHub Gist URLs, and Obsidian markdown folders
 - **Sync:** Bring your own — iCloud, Dropbox, Google Drive, Syncthing, or [Git](/documentation/sync)
 

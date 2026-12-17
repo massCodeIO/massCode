@@ -85,6 +85,26 @@ http_headers = { Authorization = "Bearer YOUR_TOKEN" }
 
 Keep your token in user-level local configuration rather than a shared repository. In Codex, if you prefer not to keep the token in `config.toml`, use `bearer_token_env_var = "MASSCODE_API_TOKEN"` (or `codex mcp add masscode --url http://127.0.0.1:4321/mcp --bearer-token-env-var MASSCODE_API_TOKEN`) instead of `http_headers`.
 
+### Using stdio Clients & MCP Registries
+
+Clients that expect a local `stdio` server instead of Streamable HTTP (such as **Antigravity**, **Claude Desktop**, **Codex**, **Cursor**, **VS Code Copilot**, or any stdio-based MCP host) can connect through `@masscode/mcp-bridge` using `npx`. Keep the massCode desktop app running on the same computer with **Enable API integrations** and **Enable MCP access** turned on in **Preferences → API**.
+
+```json
+{
+  "mcpServers": {
+    "masscode": {
+      "command": "npx",
+      "args": ["-y", "@masscode/mcp-bridge"],
+      "env": {
+        "MASSCODE_INTEGRATION_TOKEN": "YOUR_TOKEN"
+      }
+    }
+  }
+}
+```
+
+If you changed the API port in **Preferences → API**, add `"MASSCODE_MCP_URL": "http://127.0.0.1:YOUR_PORT/mcp"` under `"env"`. The bridge only connects to loopback URLs (`127.0.0.1` or `localhost` on `/mcp`), rejects HTTP redirects, and reads your token strictly from environment variables.
+
 ## 3. Verify the Connection
 
 Start a chat in your connected agent and send one read-only prompt:

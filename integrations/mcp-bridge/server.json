@@ -1,0 +1,37 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.masscodeio/masscode",
+  "description": "Local stdio-to-loopback MCP bridge for the massCode Markdown developer workspace.",
+  "repository": {
+    "url": "https://github.com/massCodeIO/massCode",
+    "source": "github",
+    "subfolder": "integrations/mcp-bridge"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@masscode/mcp-bridge",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "MASSCODE_INTEGRATION_TOKEN",
+          "description": "Integration API token generated in massCode Preferences -> API.",
+          "isRequired": true,
+          "format": "string",
+          "isSecret": true
+        },
+        {
+          "name": "MASSCODE_MCP_URL",
+          "description": "Loopback MCP server URL exposed by the running massCode desktop app.",
+          "isRequired": false,
+          "format": "string",
+          "default": "http://127.0.0.1:4321/mcp"
+        }
+      ]
+    }
+  ]
+}

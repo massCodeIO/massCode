@@ -5,6 +5,7 @@ External clients that connect massCode to other tools live here.
 Examples:
 
 - `clipper/`
+- `mcp-bridge/`
 - `raycast/`
 - `cli/`
 - `vscode/`

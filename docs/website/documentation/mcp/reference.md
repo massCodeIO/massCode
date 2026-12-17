@@ -176,6 +176,7 @@ MCP supports `none`, `json`, `graphql`, `text`, and `form-urlencoded` request bo
 ## Troubleshooting
 
 - **Cannot connect:** keep massCode running and verify the port and **Server URL** in **Preferences → API**. The client must run on the same computer; a remote container cannot reach your desktop through its own loopback address.
+- **stdio bridge (`@masscode/mcp-bridge`):** make sure `MASSCODE_INTEGRATION_TOKEN` is set in the server `env` block and keep massCode open locally. If you pass `MASSCODE_MCP_URL`, it must use `http://` on a loopback host (`127.0.0.1` or `localhost`) targeting `/mcp`.
 - **Access denied:** enable both API integrations and MCP access, and check that the client uses the latest token.
 - **Editing disabled:** `EDITING_DISABLED` means **Allow MCP to modify existing items** is off. Enable it in **Preferences → API** to update or move items, rename, move, or delete folders, move items to Trash, or restore them.
 - **Invalid name:** check the `reason` in `INVALID_NAME` and see [Item Names](#item-names).

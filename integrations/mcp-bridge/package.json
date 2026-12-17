@@ -1,0 +1,50 @@
+{
+  "name": "@masscode/mcp-bridge",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Local stdio-to-loopback MCP bridge for the massCode desktop app",
+  "mcpName": "io.github.masscodeio/masscode",
+  "author": {
+    "name": "Anton Reshetov",
+    "url": "https://github.com/antonreshetov"
+  },
+  "license": "AGPL-3.0-only",
+  "homepage": "https://masscode.io/documentation/mcp/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/massCodeIO/massCode.git",
+    "directory": "integrations/mcp-bridge"
+  },
+  "bugs": "https://github.com/massCodeIO/massCode/issues",
+  "keywords": [
+    "masscode",
+    "mcp",
+    "model-context-protocol",
+    "stdio",
+    "bridge",
+    "snippets",
+    "notes",
+    "http-client"
+  ],
+  "bin": {
+    "masscode-mcp": "./dist/cli.js"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "dist",
+    "server.json"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/chmod-cli.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.8",
+    "typescript": "^5.7.3"
+  }
+}

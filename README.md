@@ -75,7 +75,7 @@ Connect **Claude Code**, **Cursor**, **Codex**, or **VS Code Copilot** directly 
 - **Shared local memory across repos** — search and read snippets, Markdown notes, and their `[[wiki-links]]` directly from your agent session.
 - **Live API toolbox** — create, preview, and run saved HTTP requests with your active environment and execution history, while secret values and cookies stay stored separately from the synced vault.
 - **Capture & organize safely** — save solutions back into folders with tags, protect updates with revision checks, keep modifications opt-in, and rely on Trash instead of permanent deletion.
-- **100% local-first** — the MCP server listens only on `127.0.0.1` (`4321` by default) with Bearer token auth, while snippets, notes, and saved requests stay plain `.md` files on disk (Git / iCloud / Syncthing friendly).
+- **100% local-first** — the MCP server listens only on `127.0.0.1` (`4321` by default) with Bearer token auth, while snippets, notes, and saved requests stay plain `.md` files on disk (Git / iCloud / Syncthing friendly). For `stdio` MCP clients and registries (Antigravity, Claude Desktop, Codex, Cursor, VS Code Copilot, and others), use the `@masscode/mcp-bridge` package (`npx -y @masscode/mcp-bridge`).
 
 See [MCP Quickstart](https://masscode.io/documentation/mcp/) · [MCP Workflows](https://masscode.io/documentation/mcp/workflows.html) · [MCP Reference](https://masscode.io/documentation/mcp/reference.html).
 

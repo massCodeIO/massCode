@@ -113,7 +113,7 @@ For sweeping reorganizations across dozens of folders, use the built-in massCode
 
 ## Teach Your Agent When to Use massCode
 
-Add a short block like this to your global `~/.claude/CLAUDE.md`, `AGENTS.md`, or Cursor User Rules so your agent knows when to reach for massCode automatically:
+Add a short block like this to your agent's global instructions (such as `AGENTS.md`, `~/.claude/CLAUDE.md`, or Cursor User Rules) so your agent knows when to reach for massCode automatically:
 
 ```markdown
 ## massCode Workspace (MCP)

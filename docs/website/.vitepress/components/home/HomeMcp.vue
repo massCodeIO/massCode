@@ -22,8 +22,9 @@ import HomeCard from './HomeCard.vue'
         Connect your coding agent.
       </h2>
       <p>
-        Using Claude Code, Cursor, Codex, or VS Code Copilot? Connect your agent
-        directly to your local Markdown vault via MCP.
+        Using Antigravity, Claude Code, Codex, Cursor, VS Code Copilot, or another
+        MCP-compatible client? Connect your agent directly to your local Markdown
+        vault via MCP.
       </p>
     </header>
     <HomeCard

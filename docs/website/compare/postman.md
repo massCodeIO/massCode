@@ -45,7 +45,7 @@ massCode is the stronger choice when you want local API testing without sign-in 
 
 - **API work next to implementation context.** Keep requests alongside [snippets](/documentation/code/library), [notes](/documentation/notes/), and [tasks](/documentation/notes/tasks). An endpoint, its response example, and the work it relates to can live in one app and link together via `[[internal links]]`.
 - **Local collections without an account.** Requests are readable Markdown files with YAML frontmatter in your [vault](/documentation/storage), whereas Postman's Native Git mode requires sign-in and its no-account lightweight client omits collections and environments.
-- **Built-in BYOK AI Assistant and local MCP server.** Use your own cloud API key or local models (Ollama, LM Studio) in [AI Assistant](/documentation/ai) to run collections with confirmation and document results in Notes, or connect Claude Code, Cursor, Codex, and VS Code Copilot via the built-in local [MCP server](/documentation/mcp/).
+- **Built-in BYOK AI Assistant and local MCP server.** Use your own cloud API key or local models (Ollama, LM Studio) in [AI Assistant](/documentation/ai) to run collections with confirmation and document results in Notes, or connect Antigravity, Claude Code, Codex, Cursor, VS Code Copilot, and any other MCP-compatible client via the built-in local [MCP server](/documentation/mcp/).
 - **Free and open source.** massCode uses [AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE), with no paid feature tier or per-seat pricing.
 
 <img class="screenshot" :src="withBase('/http-assertions.png')" alt="massCode HTTP Client response assertions and test results">

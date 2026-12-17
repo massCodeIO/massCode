@@ -1,11 +1,11 @@
 ---
 title: MCP Quickstart
-description: "Connect Claude Code, Cursor, Codex, or VS Code Copilot to your local massCode Markdown vault via MCP to work with snippets, notes, and saved HTTP requests."
+description: "Connect Antigravity, Claude Code, Codex, Cursor, VS Code Copilot, or any other MCP-compatible client to your local massCode Markdown vault via MCP to work with snippets, notes, and saved HTTP requests."
 ---
 
 # MCP Quickstart
 
-Connect **Claude Code**, **Cursor**, **Codex**, or **VS Code Copilot** to your local massCode workspace through Model Context Protocol (MCP).
+Connect **Antigravity**, **Claude Code**, **Codex**, **Cursor**, **VS Code Copilot**, or any other MCP-compatible client to your local massCode workspace through Model Context Protocol (MCP).
 
 massCode stores your **code snippets**, **Markdown notes** (with internal `[[...]]` links), and **saved HTTP requests** as local `.md` files in your Markdown Vault, with collection settings kept alongside them in `.state.yaml`. The built-in MCP server connects your coding agent directly to those three spaces across every repository on your computer—without moving your data to a cloud service:
 
@@ -26,11 +26,19 @@ Keep massCode running while your agent uses MCP. Changing the API port requires 
 
 Copy the **Server URL** from **Preferences → API**. If it differs from the URL below, use yours.
 
+Any Streamable HTTP MCP client can connect directly to the Server URL with `Authorization: Bearer YOUR_TOKEN`; for **Antigravity**, **Claude Desktop**, and other `stdio`-based clients, see [Using stdio Clients & MCP Registries](#using-stdio-clients-mcp-registries) below.
+
 ::: code-group
 
 ```sh [Claude Code]
 claude mcp add --transport http --scope user masscode http://127.0.0.1:4321/mcp \
   --header "Authorization: Bearer YOUR_TOKEN"
+```
+
+```toml [Codex]
+[mcp_servers.masscode]
+url = "http://127.0.0.1:4321/mcp"
+http_headers = { Authorization = "Bearer YOUR_TOKEN" }
 ```
 
 ```json [Cursor]
@@ -44,12 +52,6 @@ claude mcp add --transport http --scope user masscode http://127.0.0.1:4321/mcp 
     }
   }
 }
-```
-
-```toml [Codex]
-[mcp_servers.masscode]
-url = "http://127.0.0.1:4321/mcp"
-http_headers = { Authorization = "Bearer YOUR_TOKEN" }
 ```
 
 ```json [VS Code Copilot]
@@ -79,8 +81,8 @@ http_headers = { Authorization = "Bearer YOUR_TOKEN" }
 | Client | Where to put it & check status | Reference |
 | --- | --- | --- |
 | **Claude Code** | Run in your terminal (`--scope user` makes massCode available in every project). Open Claude Code and run `/mcp` to check the connection. | [Claude Code MCP guide](https://code.claude.com/docs/en/mcp) |
-| **Cursor** | Merge into `~/.cursor/mcp.json`, replace `YOUR_TOKEN`, then check the server in Cursor's MCP settings. | [Cursor MCP guide](https://cursor.com/help/customization/mcp) |
 | **Codex** | Add to `~/.codex/config.toml`, keep the `Bearer ` prefix (including its space), restart Codex, open a new local task, and run `/mcp` in the CLI. | [Codex MCP guide](https://developers.openai.com/codex/mcp) |
+| **Cursor** | Merge into `~/.cursor/mcp.json`, replace `YOUR_TOKEN`, then check the server in Cursor's MCP settings. | [Cursor MCP guide](https://cursor.com/help/customization/mcp) |
 | **VS Code Copilot** | Run **MCP: Open User Configuration** from the Command Palette, merge the config, start the server, enter your token when prompted, and use Copilot agent mode. | [VS Code MCP reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) |
 
 Keep your token in user-level local configuration rather than a shared repository. In Codex, if you prefer not to keep the token in `config.toml`, use `bearer_token_env_var = "MASSCODE_API_TOKEN"` (or `codex mcp add masscode --url http://127.0.0.1:4321/mcp --bearer-token-env-var MASSCODE_API_TOKEN`) instead of `http_headers`.
@@ -126,5 +128,5 @@ The MCP server runs locally, but any content your agent reads—including snippe
 
 ## Next Steps
 
-- See **[MCP Workflows](/documentation/mcp/workflows)** for practical cross-space examples combining snippets, linked notes, and HTTP requests, plus a ready-to-use `CLAUDE.md` / `AGENTS.md` rule snippet.
+- See **[MCP Workflows](/documentation/mcp/workflows)** for practical cross-space examples combining snippets, linked notes, and HTTP requests, plus a ready-to-use `AGENTS.md` / `CLAUDE.md` rule snippet.
 - See **[MCP Reference](/documentation/mcp/reference)** for all 24 tools, naming rules, revision handling, limits, and troubleshooting.

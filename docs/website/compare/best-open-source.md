@@ -35,7 +35,7 @@ A pure snippet manager is enough for many people. But the day-to-day workflow of
 - **Account required:** None
 - **Platforms:** macOS, Windows, Linux
 - **Scope:** [Code](/documentation/code/library), [Notes](/documentation/notes/), [HTTP](/documentation/http/), [Math](/documentation/math/), [Drawings](/documentation/drawings/), and [Tools](/documentation/tools/) in one app
-- **AI & MCP:** Optional BYOK / local [AI Assistant](/documentation/ai) and built-in local [MCP server](/documentation/mcp/) exposing your snippets, linked notes, and saved HTTP requests to Claude Code, Cursor, Codex, and VS Code Copilot
+- **AI & MCP:** Optional BYOK / local [AI Assistant](/documentation/ai) and built-in local [MCP server](/documentation/mcp/) exposing your snippets, linked notes, and saved HTTP requests to Antigravity, Claude Code, Codex, Cursor, VS Code Copilot, and any other MCP-compatible client
 - **Imports:** VS Code snippets JSON, Raycast snippets JSON, SnippetsLab JSON, public GitHub Gist URLs, and Obsidian markdown folders
 - **Sync:** Bring your own — [iCloud, Dropbox, Google Drive, Syncthing, or Git](/documentation/sync)
 - **Active development:** Continuously released on [GitHub Releases](https://github.com/massCodeIO/massCode/releases)

@@ -83,7 +83,7 @@ massCode collects no telemetry and tracks no users. That is a core product princ
 
 ## Recent milestones
 
-- **massCode v6 (current: v6.4)** expanded the workspace with Drawings (Excalidraw), a BYOK AI Assistant, a built-in local MCP server (`127.0.0.1`) for Antigravity, Claude Code, Cursor, Codex, and Copilot, a full HTTP Client (cURL import, SSE, GraphQL schema introspection, OAuth 2.0, AWS Signature v4, WebSocket, Folder Runner, and JS scripts), 26 built-in DevTools, and the community Themes registry (`masscode-themes`).
+- **massCode v6 (current: v6.4)** expanded the workspace with Drawings (Excalidraw), a BYOK AI Assistant, a built-in local MCP server (`127.0.0.1`) for Antigravity, Claude Code, Codex, Cursor, VS Code Copilot, and any other MCP-compatible client, a full HTTP Client (cURL import, SSE, GraphQL schema introspection, OAuth 2.0, AWS Signature v4, WebSocket, Folder Runner, and JS scripts), 26 built-in DevTools, and the community Themes registry (`masscode-themes`).
 - **massCode v5** introduced the plain-file Markdown Vault storage architecture and the multi-space workspace model.
 - Independent solo maintenance with a consistent public release cadence since 2019 across GitHub Discussions, issues, and pull requests.
 

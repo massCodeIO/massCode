@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Free, open-source, and stored locally as plain <code>.md</code> files you own — with a built-in local MCP server for Claude Code, Cursor, Codex, and VS Code Copilot.
+  Free, open-source, and stored locally as plain <code>.md</code> files you own — with a built-in local MCP server for Antigravity, Claude Code, Codex, Cursor, VS Code Copilot, and any other MCP-compatible client.
 </p>
 
 <p align="center">
@@ -70,7 +70,7 @@
 
 ## Local-First Workspace for AI Agents (MCP)
 
-Connect **Claude Code**, **Cursor**, **Codex**, or **VS Code Copilot** directly to your local massCode vault through the built-in MCP server. Your coding agent gets shared local context across every repository without moving your workspace to a cloud service:
+Connect **Antigravity**, **Claude Code**, **Codex**, **Cursor**, **VS Code Copilot**, or any other MCP-compatible client directly to your local massCode vault through the built-in MCP server. Your coding agent gets shared local context across every repository without moving your workspace to a cloud service:
 
 - **Shared local memory across repos** — search and read snippets, Markdown notes, and their `[[wiki-links]]` directly from your agent session.
 - **Live API toolbox** — create, preview, and run saved HTTP requests with your active environment and execution history, while secret values and cookies stay stored separately from the synced vault.

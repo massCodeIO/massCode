@@ -76,7 +76,7 @@ Build HTTP and GraphQL workflows, exchange WebSocket messages, and share authent
 - Local-first [Markdown Vault](/documentation/storage) — your data stays as plain `.md` files on disk
 - Cross-platform: macOS, Windows, Linux
 - More than snippets: [Code](/documentation/code/library), [Notes](/documentation/notes/), [Tasks](/documentation/notes/tasks), [HTTP](/documentation/http/), [Math](/documentation/math/), [Drawings](/documentation/drawings/), [Tools](/documentation/tools/)
-- Built-in BYOK / local [AI Assistant](/documentation/ai) and local [MCP server](/documentation/mcp/) for Claude Code, Cursor, Codex, and VS Code Copilot (Code, Notes, and HTTP)
+- Built-in BYOK / local [AI Assistant](/documentation/ai) and local [MCP server](/documentation/mcp/) for Antigravity, Claude Code, Codex, Cursor, VS Code Copilot, and any other MCP-compatible client (Code, Notes, and HTTP)
 - Offline [semantic search](/documentation/search#search-by-meaning) powered by a local model (macOS Apple Silicon, Windows, Linux)
 - Built-in imports for VS Code, Raycast, SnippetsLab, GitHub Gists, and Obsidian, plus [API collections from OpenAPI, Postman, and Bruno](/documentation/http/importing)
 - Sync via any service you already trust — iCloud, Dropbox, Google Drive, Syncthing, or [Git](/documentation/sync)

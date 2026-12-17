@@ -51,7 +51,7 @@ massCode is a free, cross-platform developer workspace for code snippets, markdo
 
 ## What massCode is
 
-massCode helps developers organize, find, and reuse technical knowledge across one desktop app: Code Snippets, Markdown Notes, an HTTP Client, a Math Notebook, Drawings (powered by Excalidraw), 19 built-in DevTools, an optional BYOK AI Assistant, and a built-in local MCP server.
+massCode helps developers organize, find, and reuse technical knowledge across one desktop app: Code Snippets, Markdown Notes, an HTTP Client, a Math Notebook, Drawings (powered by Excalidraw), 26 built-in DevTools, an optional BYOK AI Assistant, and a built-in local MCP server.
 
 Unlike cloud-based alternatives, massCode stores user content locally as plain Markdown files. Developers keep ownership of their data, can sync it with the tools they already trust, and avoid being tied to a proprietary backend.
 
@@ -73,7 +73,7 @@ Unlike cloud-based alternatives, massCode stores user content locally as plain M
 | Years in active development | <strong>{{ activeDevelopmentYears }}</strong>, since 2019 |
 | Platforms | macOS (Apple Silicon & Intel), Windows, Linux |
 | Core spaces | Code, Notes, HTTP, Drawings, Math — stored in a local Markdown Vault |
-| Built-in capabilities | 19 offline DevTools, BYOK AI assistant, local MCP server |
+| Built-in capabilities | 26 offline DevTools, BYOK AI assistant, local MCP server |
 | Companion ecosystem | VS Code extension, Raycast extension, Chrome Web Clipper, community Themes registry |
 | Telemetry / tracking | **None, by design** |
 
@@ -83,7 +83,7 @@ massCode collects no telemetry and tracks no users. That is a core product princ
 
 ## Recent milestones
 
-- **massCode v6 (current: v6.4)** expanded the workspace with Drawings (Excalidraw), a BYOK AI Assistant, a built-in local MCP server (`127.0.0.1`) for Antigravity, Claude Code, Cursor, Codex, and Copilot, a full HTTP Client (cURL import, SSE, GraphQL schema introspection, OAuth 2.0, AWS Signature v4, WebSocket, Folder Runner, and JS scripts), 19 built-in DevTools, and the community Themes registry (`masscode-themes`).
+- **massCode v6 (current: v6.4)** expanded the workspace with Drawings (Excalidraw), a BYOK AI Assistant, a built-in local MCP server (`127.0.0.1`) for Antigravity, Claude Code, Cursor, Codex, and Copilot, a full HTTP Client (cURL import, SSE, GraphQL schema introspection, OAuth 2.0, AWS Signature v4, WebSocket, Folder Runner, and JS scripts), 26 built-in DevTools, and the community Themes registry (`masscode-themes`).
 - **massCode v5** introduced the plain-file Markdown Vault storage architecture and the multi-space workspace model.
 - Independent solo maintenance with a consistent public release cadence since 2019 across GitHub Discussions, issues, and pull requests.
 

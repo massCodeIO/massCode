@@ -16,9 +16,12 @@ interface Props {
   error?: string
   scrollTop?: number
   scrollLeft?: number
+  language?: 'json' | 'plain'
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  language: 'json',
+})
 
 const emit = defineEmits<{
   paste: []
@@ -91,7 +94,7 @@ function createEditorState(doc: string): EditorState {
     indentUnit.of('  '),
     keymap.of([indentWithTab, ...defaultKeymap, ...historyKeymap]),
     placeholder(props.placeholder ?? ''),
-    json(),
+    ...(props.language === 'json' ? [json()] : []),
     EditorView.updateListener.of((update) => {
       if (!update.docChanged || isApplyingExternalValue)
         return
@@ -165,7 +168,7 @@ watch(model, (value) => {
 })
 
 watch(
-  () => props.placeholder,
+  () => [props.placeholder, props.language],
   () => {
     if (!view)
       return

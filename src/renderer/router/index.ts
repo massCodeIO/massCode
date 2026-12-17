@@ -28,17 +28,24 @@ export const RouterName = {
   devtoolsJsonToYaml: 'devtools/json-to-yaml',
   devtoolsJsonToToml: 'devtools/json-to-toml',
   devtoolsJsonToXml: 'devtools/json-to-xml',
+  devtoolsJsonFormatter: 'devtools/json-formatter',
+  devtoolsTimestampConverter: 'devtools/timestamp-converter',
+  devtoolsCronParser: 'devtools/cron-parser',
   devtoolsHash: 'devtools/hash',
   devtoolsHmac: 'devtools/hmac',
   devtoolsPassword: 'devtools/password',
   devtoolsUuid: 'devtools/uuid',
+  devtoolsJwtDecoder: 'devtools/jwt-decoder',
   devtoolsUrlParser: 'devtools/url-parser',
   devtoolsSlugify: 'devtools/slugify',
   devtoolsUrlEncoder: 'devtools/url-encoder',
+  devtoolsHtmlEntities: 'devtools/html-entities',
+  devtoolsRegexTester: 'devtools/regex-tester',
   devtoolsColorConverter: 'devtools/color-converter',
   devtoolsJsonGenerator: 'devtools/json-generator',
   devtoolsLoremIpsumGenerator: 'devtools/lorem-ipsum-generator',
   devtoolsJsonDiff: 'devtools/json-diff',
+  devtoolsTextDiff: 'devtools/text-diff',
   mathNotebook: 'math-notebook',
   httpSpace: 'http-space',
   drawingsSpace: 'drawings-space',
@@ -203,6 +210,24 @@ const routes = [
           import('@/components/devtools/converters/JsonToXml.vue'),
       },
       {
+        path: 'json-formatter',
+        name: RouterName.devtoolsJsonFormatter,
+        component: () =>
+          import('@/components/devtools/converters/JsonFormatter.vue'),
+      },
+      {
+        path: 'timestamp-converter',
+        name: RouterName.devtoolsTimestampConverter,
+        component: () =>
+          import('@/components/devtools/converters/TimestampConverter.vue'),
+      },
+      {
+        path: 'cron-parser',
+        name: RouterName.devtoolsCronParser,
+        component: () =>
+          import('@/components/devtools/converters/CronParser.vue'),
+      },
+      {
         path: 'hash',
         name: RouterName.devtoolsHash,
         component: () => import('@/components/devtools/crypto/Hash.vue'),
@@ -223,6 +248,11 @@ const routes = [
         component: () => import('@/components/devtools/crypto/Uuid.vue'),
       },
       {
+        path: 'jwt-decoder',
+        name: RouterName.devtoolsJwtDecoder,
+        component: () => import('@/components/devtools/crypto/JwtDecoder.vue'),
+      },
+      {
         path: 'url-parser',
         name: RouterName.devtoolsUrlParser,
         component: () => import('@/components/devtools/web/UrlParser.vue'),
@@ -236,6 +266,16 @@ const routes = [
         path: 'url-encoder',
         name: RouterName.devtoolsUrlEncoder,
         component: () => import('@/components/devtools/web/UrlEncoder.vue'),
+      },
+      {
+        path: 'html-entities',
+        name: RouterName.devtoolsHtmlEntities,
+        component: () => import('@/components/devtools/web/HtmlEntities.vue'),
+      },
+      {
+        path: 'regex-tester',
+        name: RouterName.devtoolsRegexTester,
+        component: () => import('@/components/devtools/web/RegexTester.vue'),
       },
       {
         path: 'color-converter',
@@ -259,6 +299,11 @@ const routes = [
         path: 'compare/json-diff',
         name: RouterName.devtoolsJsonDiff,
         component: () => import('@/components/devtools/compare/JsonDiff.vue'),
+      },
+      {
+        path: 'compare/text-diff',
+        name: RouterName.devtoolsTextDiff,
+        component: () => import('@/components/devtools/compare/TextDiff.vue'),
       },
     ],
   },

@@ -85,11 +85,11 @@ function syncRightEditorScroll(position: { top: number, left: number }) {
       :description="description"
     />
 
-    <div class="flex shrink-0 flex-wrap items-center gap-4">
+    <div class="flex min-h-7 shrink-0 flex-wrap items-center gap-4">
       <label
         v-for="button in filterButtons"
         :key="button.key"
-        class="flex cursor-pointer items-center gap-2"
+        class="flex items-center gap-2"
       >
         <Checkbox
           :model-value="filters[button.key]"

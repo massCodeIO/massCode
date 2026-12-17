@@ -154,6 +154,98 @@
     "colorConverter": {
       "label": "Конвертер цветов",
       "description": "Конвертация цветов между различными форматами"
+    },
+    "cronParser": {
+      "label": "Cron парсер",
+      "description": "Расшифровка cron-выражений и расчёт следующих срабатываний",
+      "expression": "Cron-выражение",
+      "expressionPlaceholder": "*/15 * * * *",
+      "presets": "Пресеты",
+      "timezone": "Часовой пояс",
+      "timezoneLocal": "Локальный",
+      "timezoneUtc": "UTC",
+      "runCount": "Количество запусков",
+      "summary": "Описание расписания",
+      "breakdown": "Разбор по полям",
+      "nextRuns": "Ближайшие срабатывания",
+      "noUpcomingRuns": "В ближайшие 5 лет подходящих срабатываний не найдено",
+      "copyAll": "Копировать все",
+      "fields": {
+        "minute": "Минута",
+        "hour": "Час",
+        "dayOfMonth": "День месяца",
+        "month": "Месяц",
+        "dayOfWeek": "День недели"
+      },
+      "presetItems": {
+        "everyMinute": "Каждую минуту",
+        "every15Minutes": "Каждые 15 мин",
+        "hourly": "Каждый час",
+        "dailyMidnight": "Ежедневно 00:00",
+        "weekdays9am": "Будни 09:00",
+        "weeklyMonday": "Понедельник 09:00",
+        "monthlyFirst": "1-е число месяца"
+      },
+      "errors": {
+        "invalidFieldCount": "Cron-выражение должно содержать 5 полей через пробел (минута час день месяц день_недели)",
+        "invalidField": "Некорректный синтаксис в поле «{{field}}»",
+        "invalidStep": "Некорректный шаг в поле «{{field}}»",
+        "invalidRange": "Некорректный диапазон в поле «{{field}}»",
+        "outOfBounds": "Значение вне допустимых границ в поле «{{field}}»"
+      }
+    },
+    "timestampConverter": {
+      "label": "Конвертер Timestamp",
+      "description": "Конвертация Unix timestamp и строк даты между Local, UTC и относительным временем",
+      "input": "Timestamp или дата",
+      "placeholder": "1700000000 или 2026-12-17T07:30:00Z",
+      "now": "Сейчас",
+      "unit": "Единицы ввода",
+      "units": {
+        "auto": "Авто",
+        "seconds": "Секунды",
+        "milliseconds": "Миллисекунды"
+      },
+      "detected": "Определено",
+      "detectedTypes": {
+        "seconds": "Unix (секунды)",
+        "milliseconds": "Unix (миллисекунды)",
+        "date": "Строка даты"
+      },
+      "fields": {
+        "unixSeconds": "Unix (секунды)",
+        "unixMilliseconds": "Unix (миллисекунды)",
+        "isoUtc": "ISO 8601",
+        "local": "Локальное",
+        "utc": "UTC",
+        "relative": "Относительно"
+      },
+      "errors": {
+        "invalidTimestamp": "Введите корректный Unix timestamp или строку даты"
+      }
+    },
+    "jsonFormatter": {
+      "label": "JSON Форматтер",
+      "description": "Форматирование, минификация, сортировка ключей и экранирование JSON",
+      "modes": {
+        "pretty": "Формат",
+        "minify": "Минифицировать",
+        "escape": "Экранировать",
+        "unescape": "Разэкранировать"
+      },
+      "indent": "Отступ",
+      "indents": {
+        "spaces2": "2 пробела",
+        "spaces4": "4 пробела",
+        "tab": "Табуляция"
+      },
+      "sortKeys": "Сортировать ключи",
+      "placeholder": "Вставьте JSON или экранированную JSON-строку",
+      "empty": "Результат появится здесь",
+      "errors": {
+        "invalidJson": "Невалидный JSON",
+        "invalidEscapedString": "Некорректная экранированная строка JSON"
+      }
     }
   },
   "crypto": {
@@ -173,6 +265,42 @@
     "uuid": {
       "label": "UUID Генератор",
       "description": "Генерация универсального уникального идентификатора (UUID)"
+    },
+    "jwtDecoder": {
+      "label": "JWT Декодер",
+      "description": "Локальный разбор Header, Payload, Signature и временных меток JWT",
+      "sample": "Пример токена",
+      "placeholder": "Вставьте JWT-токен (eyJ...)",
+      "header": "Header",
+      "payload": "Payload",
+      "signature": "Signature",
+      "claims": "Claims",
+      "algorithm": "Алгоритм",
+      "type": "Тип",
+      "status": {
+        "valid": "Активен (не истёк)",
+        "expired": "Истёк",
+        "notYetValid": "Ещё не активен",
+        "noExpiry": "Без срока действия"
+      },
+      "timestamps": {
+        "title": "Временные метки",
+        "claim": "Поле",
+        "local": "Локальное",
+        "utc": "UTC",
+        "relative": "Относительно",
+        "iat": "Выдан (iat)",
+        "exp": "Истекает (exp)",
+        "nbf": "Действует с (nbf)"
+      },
+      "noVerificationNote": "Декодируется локально в памяти. Подпись отображается как есть и криптографически не проверяется.",
+      "empty": "Вставьте JWT-токен выше, чтобы просмотреть header, payload и временные метки",
+      "errors": {
+        "invalidFormat": "JWT должен состоять из 3 частей, разделённых точкой (header.payload.signature)",
+        "invalidBase64": "Некорректная кодировка Base64URL в сегменте JWT",
+        "invalidHeaderJson": "Header JWT не является валидным JSON-объектом",
+        "invalidPayloadJson": "Payload JWT не является валидным JSON-объектом"
+      }
     }
   },
   "web": {
@@ -192,6 +320,50 @@
     "slugify": {
       "label": "Slugify",
       "description": "Преобразование текста в URL-совместимый slug"
+    },
+    "regexTester": {
+      "label": "RegEx Тестер",
+      "description": "Проверка регулярных выражений с подсветкой совпадений и группами захвата",
+      "pattern": "Шаблон",
+      "patternPlaceholder": "Введите регулярное выражение",
+      "flags": "Флаги",
+      "presets": "Пресеты",
+      "testString": "Тестовая строка",
+      "testStringPlaceholder": "Введите текст для проверки",
+      "highlightedMatches": "Подсветка совпадений",
+      "matches": "Совпадения",
+      "matchCount": "Совпадений: {{count}}",
+      "noMatches": "Совпадений не найдено",
+      "truncated": "Показаны первые {{max}} совпадений",
+      "groups": "Группы",
+      "namedGroups": "Именованные группы",
+      "position": "Индекс {{start}}–{{end}}",
+      "copyMatches": "Копировать совпадения",
+      "presetItems": {
+        "email": "Email",
+        "url": "URL",
+        "ipv4": "IPv4",
+        "uuid": "UUID",
+        "date": "ISO Дата",
+        "hexColor": "Hex-цвет"
+      },
+      "flagDescriptions": {
+        "g": "Global: искать все совпадения",
+        "i": "Игнорировать регистр",
+        "m": "Multiline: ^ и $ на границах строк",
+        "s": "DotAll: точка совпадает с переносом строки",
+        "u": "Режим Unicode"
+      }
+    },
+    "htmlEntities": {
+      "label": "HTML Entities",
+      "description": "Кодирование и декодирование HTML-сущностей",
+      "modes": {
+        "encode": "Кодировать",
+        "decode": "Декодировать"
+      },
+      "encodeNonAscii": "Кодировать не-ASCII символы",
+      "placeholder": "Введите HTML или текст с сущностями"
     }
   },
   "compare": {
@@ -211,6 +383,34 @@
         "invalidJson": "Невалидный JSON",
         "diffFailed": "Не удалось вычислить diff"
       }
+    },
+    "textDiff": {
+      "label": "Text Diff",
+      "description": "Сравнение двух текстовых фрагментов рядом или построчно",
+      "original": "Исходный",
+      "modified": "Изменённый",
+      "originalPlaceholder": "Вставьте исходный текст",
+      "modifiedPlaceholder": "Вставьте изменённый текст",
+      "modes": {
+        "sideBySide": "Рядом",
+        "inline": "В одну колонку"
+      },
+      "options": {
+        "ignoreWhitespace": "Игнорировать пробелы",
+        "ignoreCase": "Игнорировать регистр",
+        "collapseUnchanged": "Скрывать неизменённое"
+      },
+      "swap": "Поменять местами",
+      "clear": "Очистить",
+      "stats": {
+        "added": "+{{count}} добавлено",
+        "removed": "-{{count}} удалено"
+      },
+      "identical": "Тексты совпадают",
+      "empty": "Вставьте текст в любое из полей для сравнения",
+      "lineEndingsChanged": "Различаются переносы строк ({{before}} → {{after}})",
+      "unchangedLines": "Неизменённых строк: $",
+      "expand": "Развернуть"
     }
   },
   "form": {

@@ -31,7 +31,7 @@ Build HTTP and GraphQL workflows, exchange WebSocket messages, and share authent
 
 ## Developer tools and math notebooks
 
-- [massCode vs DevToys](/compare/devtoys) — 19 everyday utilities inside a broader developer workspace vs a dedicated 30+ tool offline toolbox with CLI and extensions
+- [massCode vs DevToys](/compare/devtoys) — 26 everyday utilities inside a broader developer workspace vs a dedicated 30+ tool offline toolbox with CLI and extensions
 - [massCode vs Soulver](/compare/soulver) — free cross-platform Math Notebook inside a developer workspace vs Apple-only native prose calculator with Shortcuts and CLI
 
 ## Task managers

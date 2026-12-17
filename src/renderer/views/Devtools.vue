@@ -51,8 +51,20 @@ const convertersNav = [
     name: RouterName.devtoolsJsonToXml,
   },
   {
+    label: i18n.t('devtools:converters.jsonFormatter.label'),
+    name: RouterName.devtoolsJsonFormatter,
+  },
+  {
+    label: i18n.t('devtools:converters.timestampConverter.label'),
+    name: RouterName.devtoolsTimestampConverter,
+  },
+  {
     label: i18n.t('devtools:converters.colorConverter.label'),
     name: RouterName.devtoolsColorConverter,
+  },
+  {
+    label: i18n.t('devtools:converters.cronParser.label'),
+    name: RouterName.devtoolsCronParser,
   },
 ]
 
@@ -73,6 +85,10 @@ const cryptoNav = [
     label: i18n.t('devtools:crypto.uuid.label'),
     name: RouterName.devtoolsUuid,
   },
+  {
+    label: i18n.t('devtools:crypto.jwtDecoder.label'),
+    name: RouterName.devtoolsJwtDecoder,
+  },
 ]
 
 const webNav = [
@@ -87,6 +103,14 @@ const webNav = [
   {
     label: i18n.t('devtools:web.slugify.label'),
     name: RouterName.devtoolsSlugify,
+  },
+  {
+    label: i18n.t('devtools:web.htmlEntities.label'),
+    name: RouterName.devtoolsHtmlEntities,
+  },
+  {
+    label: i18n.t('devtools:web.regexTester.label'),
+    name: RouterName.devtoolsRegexTester,
   },
 ]
 
@@ -115,6 +139,10 @@ const compareNav = [
   {
     label: i18n.t('devtools:compare.jsonDiff.label'),
     name: RouterName.devtoolsJsonDiff,
+  },
+  {
+    label: i18n.t('devtools:compare.textDiff.label'),
+    name: RouterName.devtoolsTextDiff,
   },
 ]
 </script>

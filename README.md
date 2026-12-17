@@ -63,7 +63,7 @@
 | Lightweight dev docs & wikis | **Notes & Tasks** | Live Preview, `[[wiki-links]]`, Today/Upcoming tasks, graph, Mermaid |
 | Everyday API collections | **HTTP Client** | REST, GraphQL, SSE & WebSocket, envs, OS-keychain secrets, assertions, JS tests, Folder Runner |
 | Ad-hoc architecture sketches | **Drawings** | Built-in Excalidraw canvas embedded directly in notes |
-| Scratchpad math & converters | **Math & Dev Tools** | Natural-language calculations, live currencies/units, plus 19 offline encoders, generators & JSON Diff |
+| Scratchpad math & converters | **Math & Dev Tools** | Natural-language calculations, live currencies/units, plus 26 offline encoders, formatters, testers & diffs |
 | Copy-pasting context to AI | **MCP + BYOK AI** | Built-in local MCP server for coding agents + optional BYOK / local-model AI assistant |
 
 ---
@@ -141,12 +141,12 @@ Sketch diagrams, wireframes, and whiteboard ideas on an [Excalidraw](https://exc
 
 ### Developer Tools
 
-Built-in offline utilities (19 tools across 5 categories) for the small tasks that usually send you to a browser tab:
+Built-in offline utilities (26 tools across 5 categories) for the small tasks that usually send you to a browser tab:
 
-- **Compare:** JSON Diff
-- **Converters:** Case Converter, Text ⇄ Unicode, Text ⇄ ASCII Binary, Line Break Normalizer, Base64, JSON ⇄ TOML/XML/YAML, Color Converter
-- **Crypto & Security:** Hash Generator, HMAC Generator, Password Generator, UUID Generator
-- **Web:** URL Parser, URL Encoder/Decoder, Slugify
+- **Compare:** JSON Diff, Text Diff
+- **Converters:** Case Converter, Text ⇄ Unicode, Text ⇄ ASCII Binary, Line Break Normalizer, Base64, JSON ⇄ TOML/XML/YAML, JSON Formatter, Timestamp Converter, Color Converter, Cron Expression Parser
+- **Crypto & Security:** Hash Generator, HMAC Generator, Password Generator, UUID Generator, JWT Decoder
+- **Web:** URL Parser, URL Encoder/Decoder, Slugify, HTML Entities, RegEx Tester
 - **Generators:** JSON Generator, Lorem Ipsum
 
 ### Command Palette & Search

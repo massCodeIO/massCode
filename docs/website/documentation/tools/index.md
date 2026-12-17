@@ -15,6 +15,10 @@ The available tools are grouped by category:
 
 Compare two JSON documents side by side with validation, filters, and a tree diff for nested changes.
 
+### Text Diff
+
+Compare two plain text blocks side by side or inline with optional whitespace and case ignoring, collapsed unchanged sections, and line-ending change detection.
+
 ## Text tools
 
 ### Case Converter
@@ -28,6 +32,18 @@ Turn free-form text into a URL-friendly slug.
 ### URL Parser
 
 Split a URL into its protocol, host, path, query, and hash parts.
+
+### RegEx Tester
+
+Test regular expressions with live match highlighting, flags (`g`, `i`, `m`, `s`, `u`), positional and named capture groups, and built-in presets.
+
+### Cron Expression Parser
+
+Explain 5-field cron expressions and macros (`@daily`, `@hourly`, `@weekly`, and more) in plain English and preview upcoming runs in local time or UTC.
+
+### Timestamp Converter
+
+Convert Unix timestamps (seconds or milliseconds) and ISO/date strings across Local, UTC, ISO 8601, and relative time.
 
 ### Line Break Normalizer
 
@@ -51,15 +67,27 @@ Generate random passwords with configurable character sets.
 
 Create unique identifiers for fixtures, payloads, and test data.
 
+### JWT Decoder
+
+Decode JWT headers, payloads, signatures, and timestamp claims (`iat`, `exp`, `nbf`) locally with expiration status indicators.
+
 ## Encoders & Decoders
 
 ### URL
 
 Encode or decode URL strings safely.
 
+### HTML Entities
+
+Encode or decode HTML character entities, with optional escaping for non-ASCII characters.
+
 ### Base64
 
 Convert plain text to and from Base64.
+
+### JSON Formatter
+
+Format, minify, sort keys recursively, escape, or unescape JSON strings.
 
 ### JSON ⇄ TOML/XML/YAML
 

@@ -154,6 +154,98 @@
     "colorConverter": {
       "label": "Color Converter",
       "description": "Convert color between different formats"
+    },
+    "cronParser": {
+      "label": "Cron Expression Parser",
+      "description": "Explain cron expressions in plain English and preview upcoming runs",
+      "expression": "Cron Expression",
+      "expressionPlaceholder": "*/15 * * * *",
+      "presets": "Presets",
+      "timezone": "Timezone",
+      "timezoneLocal": "Local",
+      "timezoneUtc": "UTC",
+      "runCount": "Upcoming Runs",
+      "summary": "Human-Readable Summary",
+      "breakdown": "Field Breakdown",
+      "nextRuns": "Next Scheduled Runs",
+      "noUpcomingRuns": "No matching runs found within the next 5 years",
+      "copyAll": "Copy All",
+      "fields": {
+        "minute": "Minute",
+        "hour": "Hour",
+        "dayOfMonth": "Day of Month",
+        "month": "Month",
+        "dayOfWeek": "Day of Week"
+      },
+      "presetItems": {
+        "everyMinute": "Every minute",
+        "every15Minutes": "Every 15 min",
+        "hourly": "Hourly",
+        "dailyMidnight": "Daily 00:00",
+        "weekdays9am": "Weekdays 09:00",
+        "weeklyMonday": "Mondays 09:00",
+        "monthlyFirst": "Monthly 1st"
+      },
+      "errors": {
+        "invalidFieldCount": "Cron expression must have 5 space-separated fields (minute hour day month weekday)",
+        "invalidField": "Invalid syntax in field \"{{field}}\"",
+        "invalidStep": "Invalid step value in field \"{{field}}\"",
+        "invalidRange": "Invalid range in field \"{{field}}\"",
+        "outOfBounds": "Value out of range in field \"{{field}}\""
+      }
+    },
+    "timestampConverter": {
+      "label": "Timestamp Converter",
+      "description": "Convert Unix timestamps and ISO/date strings across Local, UTC, and relative time",
+      "input": "Timestamp or Date",
+      "placeholder": "1700000000 or 2026-12-17T07:30:00Z",
+      "now": "Now",
+      "unit": "Input Unit",
+      "units": {
+        "auto": "Auto",
+        "seconds": "Seconds",
+        "milliseconds": "Milliseconds"
+      },
+      "detected": "Detected",
+      "detectedTypes": {
+        "seconds": "Unix seconds",
+        "milliseconds": "Unix milliseconds",
+        "date": "Date string"
+      },
+      "fields": {
+        "unixSeconds": "Unix (seconds)",
+        "unixMilliseconds": "Unix (milliseconds)",
+        "isoUtc": "ISO 8601",
+        "local": "Local",
+        "utc": "UTC",
+        "relative": "Relative"
+      },
+      "errors": {
+        "invalidTimestamp": "Enter a valid Unix timestamp or date string"
+      }
+    },
+    "jsonFormatter": {
+      "label": "JSON Formatter",
+      "description": "Format, minify, sort keys, escape, or unescape JSON payloads",
+      "modes": {
+        "pretty": "Pretty",
+        "minify": "Minify",
+        "escape": "Escape",
+        "unescape": "Unescape"
+      },
+      "indent": "Indent",
+      "indents": {
+        "spaces2": "2 spaces",
+        "spaces4": "4 spaces",
+        "tab": "Tab"
+      },
+      "sortKeys": "Sort keys",
+      "placeholder": "Paste JSON or an escaped JSON string",
+      "empty": "Formatted output will appear here",
+      "errors": {
+        "invalidJson": "Invalid JSON",
+        "invalidEscapedString": "Invalid escaped JSON string"
+      }
     }
   },
   "crypto": {
@@ -173,6 +265,42 @@
     "uuid": {
       "label": "UUID Generator",
       "description": "Generate a universal unique identifier (UUID)"
+    },
+    "jwtDecoder": {
+      "label": "JWT Decoder",
+      "description": "Decode JWT header, payload, signature, and timestamp claims locally",
+      "sample": "Load Sample",
+      "placeholder": "Paste a JWT token (eyJ...)",
+      "header": "Header",
+      "payload": "Payload",
+      "signature": "Signature",
+      "claims": "Claims",
+      "algorithm": "Algorithm",
+      "type": "Type",
+      "status": {
+        "valid": "Valid (not expired)",
+        "expired": "Expired",
+        "notYetValid": "Not yet valid",
+        "noExpiry": "No expiry claim"
+      },
+      "timestamps": {
+        "title": "Timestamps",
+        "claim": "Claim",
+        "local": "Local",
+        "utc": "UTC",
+        "relative": "Relative",
+        "iat": "Issued At (iat)",
+        "exp": "Expires At (exp)",
+        "nbf": "Not Before (nbf)"
+      },
+      "noVerificationNote": "Decoded locally in memory. Signature is displayed as-is and is not cryptographically verified.",
+      "empty": "Paste a JWT token above to inspect its header, payload, and timestamps",
+      "errors": {
+        "invalidFormat": "JWT must contain 3 dot-separated segments (header.payload.signature)",
+        "invalidBase64": "Invalid Base64URL encoding in JWT segment",
+        "invalidHeaderJson": "JWT header is not a valid JSON object",
+        "invalidPayloadJson": "JWT payload is not a valid JSON object"
+      }
     }
   },
   "web": {
@@ -192,6 +320,50 @@
     "slugify": {
       "label": "Slugify",
       "description": "Convert text to a URL-friendly slug"
+    },
+    "regexTester": {
+      "label": "RegEx Tester",
+      "description": "Test regular expressions with live match highlighting and capture groups",
+      "pattern": "Pattern",
+      "patternPlaceholder": "Enter a regular expression pattern",
+      "flags": "Flags",
+      "presets": "Presets",
+      "testString": "Test String",
+      "testStringPlaceholder": "Enter text to test against the pattern",
+      "highlightedMatches": "Highlighted Matches",
+      "matches": "Matches",
+      "matchCount": "{{count}} match(es)",
+      "noMatches": "No matches found",
+      "truncated": "Showing first {{max}} matches",
+      "groups": "Groups",
+      "namedGroups": "Named Groups",
+      "position": "Index {{start}}–{{end}}",
+      "copyMatches": "Copy Matches",
+      "presetItems": {
+        "email": "Email",
+        "url": "URL",
+        "ipv4": "IPv4",
+        "uuid": "UUID",
+        "date": "ISO Date",
+        "hexColor": "Hex Color"
+      },
+      "flagDescriptions": {
+        "g": "Global: find all matches",
+        "i": "Ignore case",
+        "m": "Multiline: ^ and $ match line boundaries",
+        "s": "DotAll: . matches newlines",
+        "u": "Unicode mode"
+      }
+    },
+    "htmlEntities": {
+      "label": "HTML Entities",
+      "description": "Encode or decode HTML character entities",
+      "modes": {
+        "encode": "Encode",
+        "decode": "Decode"
+      },
+      "encodeNonAscii": "Encode non-ASCII characters",
+      "placeholder": "Enter HTML or entity-encoded text"
     }
   },
   "compare": {
@@ -211,6 +383,34 @@
         "invalidJson": "Invalid JSON",
         "diffFailed": "Failed to compute diff"
       }
+    },
+    "textDiff": {
+      "label": "Text Diff",
+      "description": "Compare two plain text blocks side by side or inline",
+      "original": "Original",
+      "modified": "Modified",
+      "originalPlaceholder": "Paste original text",
+      "modifiedPlaceholder": "Paste modified text",
+      "modes": {
+        "sideBySide": "Side by Side",
+        "inline": "Inline"
+      },
+      "options": {
+        "ignoreWhitespace": "Ignore whitespace",
+        "ignoreCase": "Ignore case",
+        "collapseUnchanged": "Collapse unchanged"
+      },
+      "swap": "Swap",
+      "clear": "Clear",
+      "stats": {
+        "added": "+{{count}} added",
+        "removed": "-{{count}} removed"
+      },
+      "identical": "Texts are identical",
+      "empty": "Paste text into either field to compare differences",
+      "lineEndingsChanged": "Line endings differ ({{before}} → {{after}})",
+      "unchangedLines": "$ unchanged lines",
+      "expand": "Expand"
     }
   },
   "form": {

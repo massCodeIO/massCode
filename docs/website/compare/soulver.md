@@ -11,7 +11,7 @@ description: "Compare massCode Math Notebook and Soulver 4: a free cross-platfor
 [Soulver](https://soulver.app/) and massCode's [Math Notebook](/documentation/math/) share the same core interaction: type human-readable math lines and see live results alongside each line instead of pecking at a single-line calculator. The difference is what surrounds that scratchpad—a paid, Apple-exclusive native calculator versus a free module inside a cross-platform developer workspace.
 
 - **Soulver** (Soulver 4 released June 2026, alongside Soulver 3) is a proprietary native Swift notepad calculator built exclusively for macOS, iPadOS, and iOS. It specializes in flexible free-prose English parsing, `#tag` stats, sheetbooks/folders/tabs, Finder Quick Look, Spotlight, Apple Shortcuts, an official Alfred workflow, an agent-friendly CLI (`soulver-cli`), and optional Data Services for live stocks, weather, and Wolfram|Alpha / AI (`= ?`).
-- **massCode** includes [Math Notebook](/documentation/math/) free inside an open-source ([AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE)) desktop workspace for macOS, Windows, and Linux. Built around a natural-language math engine, it sits directly beside [Code snippets](/documentation/code/library), [Markdown notes](/documentation/notes/) and [Tasks](/documentation/notes/tasks), an [HTTP / GraphQL / WebSocket client](/documentation/http/), [Excalidraw Drawings](/documentation/drawings/), and [19 built-in DevTools](/documentation/tools/).
+- **massCode** includes [Math Notebook](/documentation/math/) free inside an open-source ([AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE)) desktop workspace for macOS, Windows, and Linux. Built around a natural-language math engine, it sits directly beside [Code snippets](/documentation/code/library), [Markdown notes](/documentation/notes/) and [Tasks](/documentation/notes/tasks), an [HTTP / GraphQL / WebSocket client](/documentation/http/), [Excalidraw Drawings](/documentation/drawings/), and [26 built-in DevTools](/documentation/tools/).
 
 [Try massCode](/download/): run currency, unit, CSS, date, and finance calculations in the same app where you keep snippets, notes, and API requests.
 
@@ -30,7 +30,7 @@ description: "Compare massCode Math Notebook and Soulver 4: a free cross-platfor
 | Organization & storage | Flat sheet list stored inside your local [Markdown Vault](/documentation/storage) | Sheetbooks, nested folders, tabs, iCloud sync |
 | System integrations & CLI | Desktop workspace only; no Apple Shortcuts, Quick Look, Spotlight, or Math CLI | Finder Quick Look, Spotlight, Apple Shortcuts, official Alfred workflow, `soulver-cli` |
 | AI & MCP | App includes BYOK/local [AI Assistant](/documentation/ai) and local [MCP server](/documentation/mcp/) for Code, Notes, and HTTP only (Math is not exposed) | `soulver-cli` for terminal/agent workflows; `= ?` Knowledge Assistant via Data Services |
-| Other workspaces | Code snippets, Notes, Tasks, HTTP client, Excalidraw Drawings, 19 DevTools | Calculator-focused |
+| Other workspaces | Code snippets, Notes, Tasks, HTTP client, Excalidraw Drawings, 26 DevTools | Calculator-focused |
 
 Sources: [Soulver overview and pricing](https://soulver.app/), [Soulver documentation](https://documentation.soulver.app/), and [Soulver-CLI on GitHub](https://github.com/soulverteam/Soulver-CLI), checked December 11, 2026.
 
@@ -39,7 +39,7 @@ Sources: [Soulver overview and pricing](https://soulver.app/), [Soulver document
 massCode is the stronger choice when you want capable developer math on macOS, Windows, or Linux without paying $59 for a separate Apple-only app.
 
 - **Free, open source, and cross-platform.** Math Notebook is included free under [AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE) on macOS, Windows, and Linux—no license purchase, upgrade fee, or Apple-only lock-in.
-- **Calculations right next to code, notes, and APIs.** Keep project sizing, payload math, CSS unit calculations, or timestamp checks one click from [Code snippets](/documentation/code/library), [Notes](/documentation/notes/), [Tasks](/documentation/notes/tasks), [HTTP / GraphQL / WebSocket requests](/documentation/http/), [Drawings](/documentation/drawings/), and [19 built-in DevTools](/documentation/tools/).
+- **Calculations right next to code, notes, and APIs.** Keep project sizing, payload math, CSS unit calculations, or timestamp checks one click from [Code snippets](/documentation/code/library), [Notes](/documentation/notes/), [Tasks](/documentation/notes/tasks), [HTTP / GraphQL / WebSocket requests](/documentation/http/), [Drawings](/documentation/drawings/), and [26 built-in DevTools](/documentation/tools/).
 - **Rich developer and everyday math syntax.** Math Notebook covers arithmetic, word operators, percentages/change/fractions, scales (`k`, `M`, `B`, `T`), variables & `prev`, `sum`/`total`/`average`/`avg`/`median`/`count` aggregates, CSS units (`px`/`pt`/`em` with configurable `ppi` and `em`), general units and 130+ cooking densities, 159 fiat currencies and 21 cryptocurrencies with live rates, offline caching, and custom exchange rates (`50 EUR in USD at 1.05 USD/EUR`), date/timezone/workdays/Unix/timecode math, hex/bin/oct & bitwise operations, and finance formulas (compound interest, ROI, loan repayments).
 - **Synced with your existing vault.** Math sheets live inside your [Markdown Vault](/documentation/storage), so iCloud, Dropbox, Google Drive, OneDrive, Syncthing, or Git backs them up alongside the rest of your workspace.
 
@@ -93,7 +93,7 @@ Math Notebook stores its flat list of sheets inside `math/.state.yaml` in your [
 
 ## Try massCode
 
-[Download massCode](/download/) to try Math Notebook alongside code snippets, Markdown notes, HTTP requests, Excalidraw drawings, and 19 built-in developer tools.
+[Download massCode](/download/) to try Math Notebook alongside code snippets, Markdown notes, HTTP requests, Excalidraw drawings, and 26 built-in developer tools.
 
 ## Related comparisons
 

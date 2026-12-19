@@ -616,4 +616,19 @@ describe('provisional notes state during cloud hydration', () => {
     expect(result).toBe(cache)
     expect(cache.state.notes).toHaveLength(0)
   })
+
+  it('returns the same cache without rewriting state when a note file is unchanged', () => {
+    const paths = createNotesPaths()
+    fs.writeFileSync(
+      path.join(paths.notesRoot, 'Unchanged.md'),
+      '---\nid: 7\nname: Unchanged\n---\nhello\n',
+      'utf8',
+    )
+    const cache = syncNotesRuntimeWithDisk(paths)
+    const stateBefore = fs.readFileSync(paths.statePath, 'utf8')
+    const result = syncNoteFileWithDisk(paths, 'Unchanged.md')
+
+    expect(result).toBe(cache)
+    expect(fs.readFileSync(paths.statePath, 'utf8')).toBe(stateBefore)
+  })
 })

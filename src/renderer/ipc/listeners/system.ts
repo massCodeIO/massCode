@@ -83,6 +83,7 @@ const STORAGE_SYNC_DEBOUNCE_MS = 300
 
 let storageSyncDebounceTimer: ReturnType<typeof setTimeout> | null = null
 let firstPendingRefreshAt: number | null = null
+let pendingSyncedSpaces: Set<string> | 'all' | null = null
 
 async function refreshCodeSpace() {
   const selectedSnippetId = state.snippetId
@@ -93,7 +94,7 @@ async function refreshCodeSpace() {
   // pendingCloudDownload и наполняет контент уже показанных записей,
   // но их id не меняются, поэтому реактивность сама не сработает.
   await getSnippets()
-  await refreshSelectedSnippet()
+  await refreshSelectedSnippet(() => !hasBusyContentUpdates())
   await normalizeCodeSelectionState()
 
   if (!selectedSnippetId) {
@@ -110,13 +111,26 @@ async function refreshCodeSpace() {
 }
 
 async function refreshAfterStorageSync() {
+  const syncedSpaces = pendingSyncedSpaces ?? 'all'
+  pendingSyncedSpaces = null
+  const hasSpace = (space: string) =>
+    syncedSpaces === 'all' || syncedSpaces.has(space)
+
   const activeSpace = getActiveSpaceId()
-  isCodeSpaceInitialized.value = false
-  isNotesSpaceInitialized.value = false
-  isHttpSpaceInitialized.value = false
-  markDrawingsStale()
-  if (activeSpace !== 'math')
+  if (hasSpace('code'))
+    isCodeSpaceInitialized.value = false
+  if (hasSpace('notes'))
+    isNotesSpaceInitialized.value = false
+  if (hasSpace('http'))
+    isHttpSpaceInitialized.value = false
+  if (hasSpace('drawings'))
+    markDrawingsStale()
+  if (hasSpace('math') && activeSpace !== 'math')
     markMathStale()
+
+  if (!hasSpace(activeSpace ?? 'code')) {
+    return
+  }
 
   switch (activeSpace) {
     case 'math':
@@ -131,7 +145,7 @@ async function refreshAfterStorageSync() {
       // См. комментарий в refreshCodeSpace: список и контент открытой
       // заметки перезапрашиваются явно после облачной докачки.
       await getNotes()
-      await refreshSelectedNote()
+      await refreshSelectedNote(() => !hasBusyNoteContentUpdates())
       await normalizeNotesSelectionState()
 
       if (router.currentRoute.value.name === RouterName.notesDashboard) {
@@ -239,7 +253,22 @@ export function registerSystemListeners() {
     })
   })
 
-  ipc.on('system:storage-synced', () => {
+  ipc.on('system:storage-synced', (_, payload?: { spaces?: string[] }) => {
+    if (payload?.spaces && payload.spaces.length > 0) {
+      if (pendingSyncedSpaces !== 'all') {
+        if (pendingSyncedSpaces === null) {
+          pendingSyncedSpaces = new Set(payload.spaces)
+        }
+        else {
+          for (const space of payload.spaces) {
+            pendingSyncedSpaces.add(space)
+          }
+        }
+      }
+    }
+    else {
+      pendingSyncedSpaces = 'all'
+    }
     scheduleStorageSyncRefresh()
   })
 

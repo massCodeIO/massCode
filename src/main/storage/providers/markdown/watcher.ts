@@ -1,5 +1,6 @@
 import type { ChokidarOptions, FSWatcher } from 'chokidar'
 import type { NotesPaths, NotesRuntimeCache } from './notes/runtime'
+import type { StorageSyncedSpace } from './runtime/shared/vaultReconcile'
 import path from 'node:path'
 import { importEsm, log } from '../../../utils'
 import {
@@ -338,14 +339,20 @@ function scheduleStateSync(
         = shouldSyncHttp
           && (!previousHttpCache || nextHttpCache !== previousHttpCache)
 
-      if (
-        hasCodeChanges
-        || hasNotesChanges
-        || hasMathChanges
-        || hasHttpChanges
-        || hasDrawingsChanges
-      ) {
-        broadcastStorageSynced()
+      const changedSpaces: StorageSyncedSpace[] = []
+      if (hasCodeChanges)
+        changedSpaces.push('code')
+      if (hasNotesChanges)
+        changedSpaces.push('notes')
+      if (hasMathChanges)
+        changedSpaces.push('math')
+      if (hasHttpChanges)
+        changedSpaces.push('http')
+      if (hasDrawingsChanges)
+        changedSpaces.push('drawings')
+
+      if (changedSpaces.length > 0) {
+        broadcastStorageSynced(changedSpaces)
       }
     }
     catch (error) {
@@ -380,13 +387,16 @@ function scheduleCloudRefresh(
   cloudRefreshTimer = setTimeout(() => {
     cloudRefreshTimer = null
 
-    let changed = false
+    const changedSpaces: StorageSyncedSpace[] = []
     let remaining = 0
 
     try {
       const codeResult = refreshPendingSnippetFiles(paths)
       const notesResult = refreshPendingNoteFiles(notesPaths)
-      changed = codeResult.changed || notesResult.changed
+      if (codeResult.changed)
+        changedSpaces.push('code')
+      if (notesResult.changed)
+        changedSpaces.push('notes')
       remaining = codeResult.remaining + notesResult.remaining
 
       // HTTP не хранит pending-флаг на записях (пропущенный файл просто
@@ -409,7 +419,7 @@ function scheduleCloudRefresh(
 
       if (hasReadyHttpFile) {
         syncHttpRuntimeWithDisk(httpPaths)
-        changed = true
+        changedSpaces.push('http')
       }
       remaining += remainingHttp
     }
@@ -417,8 +427,8 @@ function scheduleCloudRefresh(
       log('storage:markdown:cloud-refresh', error)
     }
 
-    if (changed) {
-      broadcastStorageSynced()
+    if (changedSpaces.length > 0) {
+      broadcastStorageSynced(changedSpaces)
     }
 
     if (remaining > 0) {

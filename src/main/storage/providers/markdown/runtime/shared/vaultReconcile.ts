@@ -17,12 +17,30 @@ import { log } from '../../../../../utils'
 
 const SKIP_WALK_DIR_NAMES = new Set(['.git', 'node_modules'])
 
-export function broadcastStorageSynced(): void {
+export type StorageSyncedSpace
+  = | 'code'
+    | 'notes'
+    | 'http'
+    | 'math'
+    | 'drawings'
+
+export interface StorageSyncedPayload {
+  spaces?: StorageSyncedSpace[]
+}
+
+export function broadcastStorageSynced(spaces?: StorageSyncedSpace[]): void {
   scheduleDockBadgeRefresh()
 
   try {
+    const payload: StorageSyncedPayload | undefined
+      = spaces && spaces.length > 0 ? { spaces } : undefined
     BrowserWindow.getAllWindows().forEach((window) => {
-      window.webContents.send('system:storage-synced')
+      if (payload) {
+        window.webContents.send('system:storage-synced', payload)
+      }
+      else {
+        window.webContents.send('system:storage-synced')
+      }
     })
   }
   catch {

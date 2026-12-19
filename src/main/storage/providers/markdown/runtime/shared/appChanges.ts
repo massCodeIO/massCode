@@ -9,7 +9,7 @@ import fs from 'fs-extra'
 // app's own fs operation: an external edit of the same file inside the TTL
 // window changes the signature, so it is re-synced instead of being treated
 // as an echo.
-const RECENT_APP_CHANGE_TTL_MS = 2500
+const RECENT_APP_CHANGE_TTL_MS = 10_000
 
 interface RecentAppFileChange {
   timestamp: number

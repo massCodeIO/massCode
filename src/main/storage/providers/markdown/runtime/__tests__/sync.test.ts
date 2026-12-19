@@ -5,7 +5,11 @@ import fs from 'fs-extra'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { stateContentCacheByPath } from '../cache'
 import { listEntryFirst } from '../shared/__tests__/listEntryFirst'
-import { resetRuntimeCache, syncRuntimeWithDisk } from '../sync'
+import {
+  resetRuntimeCache,
+  syncRuntimeWithDisk,
+  syncSnippetFileWithDisk,
+} from '../sync'
 
 vi.mock('electron', () => ({
   app: {
@@ -236,5 +240,16 @@ describe('snippet id allocation on full sync', () => {
     expect(Number.isInteger(created.id)).toBe(true)
     expect(created.id).toBeGreaterThan(5)
     expect(Number.isFinite(cache.state.counters.snippetId)).toBe(true)
+  })
+
+  it('returns the same cache without rewriting state when a snippet file is unchanged', () => {
+    const paths = createPaths()
+    writeSnippetFixture(paths, 'unchanged.md', 7)
+    const cache = syncRuntimeWithDisk(paths)
+    const stateBefore = fs.readFileSync(paths.statePath, 'utf8')
+    const result = syncSnippetFileWithDisk(paths, 'unchanged.md')
+
+    expect(result).toBe(cache)
+    expect(fs.readFileSync(paths.statePath, 'utf8')).toBe(stateBefore)
   })
 })

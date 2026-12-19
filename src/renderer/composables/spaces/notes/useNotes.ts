@@ -142,6 +142,32 @@ const selectedNotes = computed(() => {
   return source.filter(n => targetIds.has(n.id))
 })
 
+function isSameNumberArray(a: number[], b: number[]): boolean {
+  if (a.length !== b.length)
+    return false
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i])
+      return false
+  }
+  return true
+}
+
+function isSameNoteFullRecord(a: NoteFullRecord, b: NoteFullRecord): boolean {
+  return (
+    a.id === b.id
+    && a.name === b.name
+    && a.description === b.description
+    && a.content === b.content
+    && a.folderId === b.folderId
+    && a.isFavorites === b.isFavorites
+    && a.isDeleted === b.isDeleted
+    && Boolean(a.pendingCloudDownload) === Boolean(b.pendingCloudDownload)
+    && a.updatedAt === b.updatedAt
+    && isSameNumberArray(a.tags, b.tags)
+    && JSON.stringify(a.properties) === JSON.stringify(b.properties)
+  )
+}
+
 export async function refreshSelectedNote(canApply?: () => boolean) {
   const noteId = notesState.noteId
   const requestToken = ++selectedNoteRequestToken
@@ -178,6 +204,15 @@ export async function refreshSelectedNote(canApply?: () => boolean) {
         return false
       }
       const record = data as NoteFullRecord
+      if (
+        canApply
+        && selectedNoteRecord.value
+        && isSameNoteFullRecord(selectedNoteRecord.value, record)
+      ) {
+        selectedNoteRecordStatus.value = 'ready'
+        finishBenchmark()
+        return true
+      }
       selectedNoteRecord.value = record
       displayedNoteRecord.value = record
       selectedNoteRecordStatus.value = 'ready'

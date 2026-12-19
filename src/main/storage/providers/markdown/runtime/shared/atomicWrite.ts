@@ -20,15 +20,37 @@ function isWindowsLockedRename(error: unknown): boolean {
 
 // rename поверх симлинка заменил бы саму ссылку обычным файлом, поэтому
 // временный файл кладётся рядом с реальной целью.
-function resolveWriteTarget(absolutePath: string): string {
+function resolveWriteTarget(
+  absolutePath: string,
+  allowedRoot?: string,
+): string {
   try {
-    return fs.lstatSync(absolutePath).isSymbolicLink()
-      ? fs.realpathSync(absolutePath)
-      : absolutePath
+    if (!fs.lstatSync(absolutePath).isSymbolicLink()) {
+      return absolutePath
+    }
   }
   catch {
     return absolutePath
   }
+
+  const resolvedTarget = fs.realpathSync(absolutePath)
+  const boundary = allowedRoot ?? path.dirname(absolutePath)
+  let resolvedBoundary: string
+  try {
+    resolvedBoundary = fs.realpathSync(boundary)
+  }
+  catch {
+    resolvedBoundary = path.resolve(boundary)
+  }
+
+  if (
+    resolvedTarget !== resolvedBoundary
+    && !resolvedTarget.startsWith(`${resolvedBoundary}${path.sep}`)
+  ) {
+    throw new Error('Refusing to write through symlink outside allowed directory')
+  }
+
+  return resolvedTarget
 }
 
 function getExistingMode(absolutePath: string): number | null {
@@ -47,11 +69,16 @@ function getExistingMode(absolutePath: string): number | null {
 // Имя временного файла скрытое и не заканчивается на `.md`, поэтому скан
 // vault его не подхватит, а watcher не увидит: chokidar с awaitWriteFinish
 // не эмитит add для файла, исчезнувшего до стабилизации.
+export interface WriteFileAtomicOptions {
+  allowedRoot?: string
+}
+
 export function writeFileAtomicSync(
   absolutePath: string,
   content: string,
+  options?: WriteFileAtomicOptions,
 ): void {
-  const targetPath = resolveWriteTarget(absolutePath)
+  const targetPath = resolveWriteTarget(absolutePath, options?.allowedRoot)
   const tempPath = path.join(
     path.dirname(targetPath),
     `.${path.basename(targetPath)}.${randomBytes(8).toString('hex')}.tmp`,

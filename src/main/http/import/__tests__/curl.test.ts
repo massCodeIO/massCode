@@ -157,7 +157,7 @@ curl 'https://api.example.com/v1/orders?expand=items&tag=a%20b' \\
       body: null,
       bodyType: 'multipart',
       formData: [
-        { key: 'file', type: 'file', value: '/tmp/my file.txt' },
+        { key: 'file', type: 'file', value: '' },
         { key: 'title', type: 'text', value: 'hello' },
         { key: 'literal', type: 'text', value: '@not-file' },
       ],
@@ -169,11 +169,17 @@ curl 'https://api.example.com/v1/orders?expand=items&tag=a%20b' \\
       }),
     )
 
+    expect(multipart.warnings).toContainEqual(
+      expect.objectContaining({
+        message: 'Local file path on multipart field "file" was cleared; reselect file before sending',
+      }),
+    )
+
     const binary = parseCurlCommandList(
       `curl --data-binary @/tmp/payload.bin https://api.example.com/bin`,
     )
     expect(binary.requests[0]).toMatchObject({
-      body: '/tmp/payload.bin',
+      body: '',
       bodyType: 'binary',
       method: 'POST',
     })
@@ -307,13 +313,13 @@ curl -XPOST --url=https://other.example.com/items -A 'massCode/1.0' -e 'https://
 
     const jsonFile = parseCurlCommandList('curl --json @/tmp/payload.json https://api.example.com/json')
     expect(jsonFile.requests[0]).toMatchObject({
-      body: '/tmp/payload.json',
+      body: '',
       bodyType: 'binary',
       method: 'POST',
     })
     expect(jsonFile.warnings).toContainEqual(
       expect.objectContaining({
-        message: 'Local file body path imported as binary; verify path before sending',
+        message: 'Local file body path was cleared; reselect file before sending',
       }),
     )
 

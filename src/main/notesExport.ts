@@ -49,6 +49,33 @@ const markdown = new MarkdownIt({
   typographer: false,
 })
 
+const ALLOWED_EXPORT_LINK_SCHEMES = new Set(['http:', 'https:', 'mailto:'])
+const ALLOWED_INTERNAL_MEDIA_PREFIXES = [
+  'masscode://notes-asset/',
+  'masscode://drawing/',
+]
+const HAS_SCHEME_RE = /^[a-z][a-z0-9+.-]*:/i
+
+markdown.validateLink = (url: string) => {
+  const trimmed = url.trim()
+  if (!trimmed || trimmed.startsWith('#')) {
+    return true
+  }
+  const lower = trimmed.toLowerCase()
+  if (ALLOWED_INTERNAL_MEDIA_PREFIXES.some(prefix => lower.startsWith(prefix))) {
+    return true
+  }
+  if (!HAS_SCHEME_RE.test(trimmed)) {
+    return !trimmed.startsWith('//')
+  }
+  try {
+    return ALLOWED_EXPORT_LINK_SCHEMES.has(new URL(trimmed).protocol)
+  }
+  catch {
+    return false
+  }
+}
+
 function warn(
   warnings: NoteExportWarnings | undefined,
   key: keyof NoteExportWarnings,
@@ -501,11 +528,17 @@ export function isSafeDrawingSvg(svg: string): boolean {
   }
 
   return !(
-    /<(?:script|foreignObject)\b/i.test(svg)
+    /<(?:[\w-]+:)?(?:script|foreignObject|iframe|object|embed|animate|set|animateTransform)\b/i.test(
+      svg,
+    )
     || /\bon[a-z]+\s*=/i.test(svg)
-    || /javascript\s*:/i.test(svg)
-    || /\b(?:href|src)\s*=\s*["']\s*https?:/i.test(svg)
-    || /url\([^)]*https?:/i.test(svg)
+    || /(?:javascript|vbscript|data)\s*:/i.test(svg)
+    || /&#/.test(svg)
+    || /\bxlink:href\s*=\s*["']\s*(?!#)/i.test(svg)
+    || /\b(?:href|src)\s*=\s*["']\s*(?!#)/i.test(svg)
+    || /url\([^)]*(?:https?:|data:|javascript:|vbscript:)/i.test(svg)
+    || /@import/i.test(svg)
+    || /expression\s*\(/i.test(svg)
   )
 }
 
@@ -646,10 +679,13 @@ async function exportPdf(destinationPath: string, html: string): Promise<void> {
       show: false,
       webPreferences: {
         contextIsolation: true,
+        javascript: false,
         nodeIntegration: false,
         sandbox: true,
       },
     })
+    pdfWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+    pdfWindow.webContents.on('will-navigate', event => event.preventDefault())
     await pdfWindow.loadFile(htmlPath)
     const pdf = await pdfWindow.webContents.printToPDF({
       preferCSSPageSize: true,

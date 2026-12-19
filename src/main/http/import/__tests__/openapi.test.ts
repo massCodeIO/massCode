@@ -184,3 +184,70 @@ components:
     expect(result.warnings).toEqual([])
   })
 })
+
+describe('parseOpenApiFiles security hardening', () => {
+  it('survives circular YAML schema references without stack overflow', () => {
+    const result = parseOpenApiFiles([
+      {
+        name: 'circular.yaml',
+        content: `
+openapi: 3.0.0
+info:
+  title: Circular
+  version: 1.0.0
+paths:
+  /loop:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema: &node
+              type: object
+              properties:
+                self: *node
+      responses:
+        '200':
+          description: ok
+`,
+      },
+    ])
+
+    expect(result.collections).toHaveLength(0)
+    expect(result.warnings).toContainEqual(
+      expect.objectContaining({
+        message: 'Invalid OpenAPI file skipped',
+      }),
+    )
+  })
+
+  it('ignores prototype-chain $ref segments and YAML merge prototype pollution', () => {
+    const result = parseOpenApiFiles([
+      {
+        name: 'proto.yaml',
+        content: `
+openapi: 3.0.0
+info:
+  title: Proto
+  version: 1.0.0
+paths:
+  /test:
+    post:
+      requestBody:
+        $ref: '#/paths/__proto__/constructor'
+      parameters:
+        - name: x
+          in: query
+          <<:
+            __proto__:
+              polluted: yes
+      responses:
+        '200':
+          description: ok
+`,
+      },
+    ])
+
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined()
+    expect(result.collections).toHaveLength(1)
+  })
+})

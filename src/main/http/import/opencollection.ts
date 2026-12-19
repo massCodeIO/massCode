@@ -290,11 +290,23 @@ function parseBody(
           entry =>
             entry.disabled !== true && asString(entry.name ?? entry.key),
         )
-        .map(entry => ({
-          key: asString(entry.name ?? entry.key),
-          type: asString(entry.type) === 'file' ? 'file' : 'text',
-          value: asString(entry.value),
-        })),
+        .map((entry) => {
+          const isFile = asString(entry.type) === 'file'
+          const rawValue = asString(entry.value)
+          const key = asString(entry.name ?? entry.key)
+          if (isFile && rawValue) {
+            addWarning(
+              warnings,
+              source,
+              `Local file path on multipart field "${key}" was cleared; reselect file before sending`,
+            )
+          }
+          return {
+            key,
+            type: isFile ? 'file' : 'text',
+            value: isFile ? '' : rawValue,
+          }
+        }),
     }
   }
 

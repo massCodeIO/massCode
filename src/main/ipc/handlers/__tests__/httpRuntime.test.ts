@@ -3,9 +3,19 @@ import { EventEmitter } from 'node:events'
 import { Readable } from 'node:stream'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetHttpSession } from '../../../http/runtime/session'
+import { setTrustedIpcContext } from '../../trustedSender'
 import { registerHttpHandlers } from '../http'
 
-const event = { sender: Object.assign(new EventEmitter(), { id: 1 }) }
+const mainFrame = { url: 'http://localhost:5177/' }
+const sender = Object.assign(new EventEmitter(), { id: 1, mainFrame })
+const event = { sender, senderFrame: mainFrame }
+
+beforeEach(() => {
+  setTrustedIpcContext({
+    getMainWebContents: () => sender as any,
+    rendererUrl: 'http://localhost:5177',
+  })
+})
 
 const mocks = vi.hoisted(() => ({
   handle: vi.fn(),
@@ -337,11 +347,11 @@ describe('hTTP runtime execution', () => {
     await expect(execute(event, payload)).rejects.toThrow(
       'HTTP_REQUEST_RUNNING',
     )
-    getHandler('spaces:http:clear-session')()
+    getHandler('spaces:http:clear-session')(event)
     resolve(response('{"token":"stale"}'))
     expect((await pending).discarded).toBe(true)
     expect(mocks.history).not.toHaveBeenCalled()
-    expect(getHandler('spaces:http:session-names')()).toEqual([])
+    expect(getHandler('spaces:http:session-names')(event)).toEqual([])
   })
   it('does not append history to a changed vault', async () => {
     let resolve!: (value: ReturnType<typeof response>) => void

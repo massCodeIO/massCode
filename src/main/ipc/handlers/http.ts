@@ -6,7 +6,6 @@ import type {
   HttpSecretPayload,
   HttpSecretSetPayload,
 } from '../../types/http'
-import { ipcMain } from 'electron'
 import {
   deleteEnvironmentSecretHandler,
   setEnvironmentSecretHandler,
@@ -29,6 +28,7 @@ import {
 } from '../../http/secrets'
 import { useHttpStorage } from '../../storage'
 import { getVaultPath } from '../../storage/providers/markdown/runtime/paths'
+import { handleTrustedIpc } from '../trustedSender'
 import { registerHttpRunnerHandlers } from './httpRunner'
 import { registerHttpWebSocketHandlers } from './httpWebSocket'
 
@@ -41,24 +41,30 @@ export {
 } from '../../http/runtime/execute'
 
 export function registerHttpHandlers(): void {
+  const mainOnly = { mainWindowOnly: true } as const
   const activeIntrospections = new Map<number, AbortController>()
   const activeOAuth2Flows = new Map<number, AbortController>()
-  ipcMain.handle('spaces:http:history-snapshot', (_, id: number) => {
-    if (!Number.isSafeInteger(id) || id <= 0)
-      return null
-    return useHttpStorage().history.getSnapshot(id)
-  })
-  ipcMain.handle(
+  handleTrustedIpc(
+    'spaces:http:history-snapshot',
+    (_, id: number) => {
+      if (!Number.isSafeInteger(id) || id <= 0)
+        return null
+      return useHttpStorage().history.getSnapshot(id)
+    },
+    mainOnly,
+  )
+  handleTrustedIpc(
     'spaces:http:cancel',
     (event, options?: { mode?: 'cancel' | 'stop' }) =>
       cancelOwnedHttpExecution(
         event.sender.id,
         options?.mode === 'stop' ? 'stop' : 'cancel',
       ),
+    mainOnly,
   )
   registerHttpRunnerHandlers()
   registerHttpWebSocketHandlers()
-  ipcMain.handle(
+  handleTrustedIpc(
     'spaces:http:execute',
     async (event, payload: HttpExecutePayload) => {
       return executeOwnedHttpRequest(
@@ -72,9 +78,10 @@ export function registerHttpHandlers(): void {
         },
       )
     },
+    mainOnly,
   )
 
-  ipcMain.handle(
+  handleTrustedIpc(
     'spaces:http:graphql-introspect',
     async (event, payload: HttpGraphqlIntrospectPayload) => {
       const senderId = event.sender.id
@@ -98,22 +105,28 @@ export function registerHttpHandlers(): void {
           activeIntrospections.delete(senderId)
       }
     },
+    mainOnly,
   )
 
-  ipcMain.handle('spaces:http:clear-session', () => {
-    resetHttpSession()
-    return []
-  })
-  ipcMain.handle(
+  handleTrustedIpc(
+    'spaces:http:clear-session',
+    () => {
+      resetHttpSession()
+      return []
+    },
+    mainOnly,
+  )
+  handleTrustedIpc(
     'spaces:http:session-names',
     () =>
       getHttpSession(
         getVaultPath(),
         useHttpStorage().environments.getActiveEnvironmentId(),
       ).names,
+    mainOnly,
   )
 
-  ipcMain.handle(
+  handleTrustedIpc(
     'spaces:http:oauth2-fetch',
     async (event, payload: HttpOAuth2TokenRequestPayload) => {
       const senderId = event.sender.id
@@ -137,19 +150,24 @@ export function registerHttpHandlers(): void {
           activeOAuth2Flows.delete(senderId)
       }
     },
+    mainOnly,
   )
 
-  ipcMain.handle('spaces:http:oauth2-cancel', (event) => {
-    const senderId = event.sender.id
-    const controller = activeOAuth2Flows.get(senderId)
-    if (!controller)
-      return false
-    controller.abort()
-    activeOAuth2Flows.delete(senderId)
-    return true
-  })
+  handleTrustedIpc(
+    'spaces:http:oauth2-cancel',
+    (event) => {
+      const senderId = event.sender.id
+      const controller = activeOAuth2Flows.get(senderId)
+      if (!controller)
+        return false
+      controller.abort()
+      activeOAuth2Flows.delete(senderId)
+      return true
+    },
+    mainOnly,
+  )
 
-  ipcMain.handle(
+  handleTrustedIpc(
     'spaces:http:oauth2-status',
     (_, payload: HttpOAuth2StatusPayload) =>
       getOAuth2TokenStatus(
@@ -158,9 +176,10 @@ export function registerHttpHandlers(): void {
         payload.tokenVariable,
         { requestId: payload.requestId, folderId: payload.folderId },
       ),
+    mainOnly,
   )
 
-  ipcMain.handle(
+  handleTrustedIpc(
     'spaces:http:oauth2-clear',
     (_, payload: HttpOAuth2StatusPayload) =>
       clearOAuth2Token(
@@ -169,25 +188,37 @@ export function registerHttpHandlers(): void {
         payload.tokenVariable,
         { requestId: payload.requestId, folderId: payload.folderId },
       ),
+    mainOnly,
   )
 
-  ipcMain.handle('spaces:http:secrets-status', () => ({
-    available: isSecretsEncryptionAvailable(),
-  }))
+  handleTrustedIpc(
+    'spaces:http:secrets-status',
+    () => ({
+      available: isSecretsEncryptionAvailable(),
+    }),
+    mainOnly,
+  )
 
-  ipcMain.handle('spaces:http:set-secret', (_, payload: HttpSecretSetPayload) =>
-    setEnvironmentSecretHandler(payload))
+  handleTrustedIpc(
+    'spaces:http:set-secret',
+    (_, payload: HttpSecretSetPayload) => setEnvironmentSecretHandler(payload),
+    mainOnly,
+  )
 
-  ipcMain.handle('spaces:http:delete-secret', (_, payload: HttpSecretPayload) =>
-    deleteEnvironmentSecretHandler(payload))
+  handleTrustedIpc(
+    'spaces:http:delete-secret',
+    (_, payload: HttpSecretPayload) => deleteEnvironmentSecretHandler(payload),
+    mainOnly,
+  )
 
-  ipcMain.handle(
+  handleTrustedIpc(
     'spaces:http:unprotect-secret',
     (_, payload: HttpSecretPayload) =>
       unprotectEnvironmentSecretHandler(payload),
+    mainOnly,
   )
 
-  ipcMain.handle(
+  handleTrustedIpc(
     'spaces:http:reveal-secret',
     (_, payload: HttpSecretPayload) => {
       const env = useHttpStorage()
@@ -201,5 +232,6 @@ export function registerHttpHandlers(): void {
           )
         : null
     },
+    mainOnly,
   )
 }

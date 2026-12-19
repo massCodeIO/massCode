@@ -58,6 +58,62 @@ export function getHttpItem(id: number, checkContentSize = true) {
   return { type: 'http_request' as const, ...item }
 }
 
+const PLACEHOLDER_RE = /^\{\{[^{}]+\}\}$/
+const REDACTED_VALUE = '••••••••'
+
+function redactSecretField(value: string | undefined): string | undefined {
+  if (typeof value !== 'string') {
+    return value
+  }
+  const trimmed = value.trim()
+  if (!trimmed || PLACEHOLDER_RE.test(trimmed)) {
+    return value
+  }
+  return REDACTED_VALUE
+}
+
+export function redactHttpAuth(auth: HttpItem['auth']): HttpItem['auth'] {
+  if (!auth || typeof auth !== 'object') {
+    return auth
+  }
+
+  return {
+    ...auth,
+    ...(auth.token !== undefined ? { token: redactSecretField(auth.token) } : {}),
+    ...(auth.password !== undefined
+      ? { password: redactSecretField(auth.password) }
+      : {}),
+    ...(auth.value !== undefined ? { value: redactSecretField(auth.value) } : {}),
+    ...(auth.oauth2
+      ? {
+          oauth2: {
+            ...auth.oauth2,
+            ...(auth.oauth2.clientSecret !== undefined
+              ? { clientSecret: redactSecretField(auth.oauth2.clientSecret) }
+              : {}),
+          },
+        }
+      : {}),
+    ...(auth.awsSigV4
+      ? {
+          awsSigV4: {
+            ...auth.awsSigV4,
+            secretAccessKey:
+              redactSecretField(auth.awsSigV4.secretAccessKey) ?? '',
+            ...(auth.awsSigV4.sessionToken !== undefined
+              ? { sessionToken: redactSecretField(auth.awsSigV4.sessionToken) }
+              : {}),
+          },
+        }
+      : {}),
+  }
+}
+
+export function getRedactedHttpItem(id: number, checkContentSize = true) {
+  const item = getHttpItem(id, checkContentSize)
+  return { ...item, auth: redactHttpAuth(item.auth) }
+}
+
 export function mcpHttpRuntime(
   runtime: ReturnType<typeof getHttpItem>['runtime'],
 ) {

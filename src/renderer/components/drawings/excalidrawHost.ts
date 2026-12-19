@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react'
 import type { Root } from 'react-dom/client'
 import type { DrawingViewportState } from '~/main/store/types'
+import { ipc } from '@/electron'
 import {
   Button,
   CaptureUpdateAction,
@@ -12,6 +13,7 @@ import {
 } from '@excalidraw/excalidraw'
 import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
+import { stripUnsafeDrawingElements } from './drawingSecurity'
 import '@excalidraw/excalidraw/index.css'
 
 type ExcalidrawProps = ComponentProps<typeof Excalidraw>
@@ -100,6 +102,7 @@ export function parseSceneContent(
   }
 
   const scene = restore(data, null, null)
+  scene.elements = stripUnsafeDrawingElements(scene.elements)
   // The canvas background is transparent so the app background shows
   // through and the drawing surface matches the active app theme.
   scene.appState.viewBackgroundColor = 'transparent'
@@ -327,8 +330,16 @@ export function mountExcalidraw(
               options.onChange('viewport')
             }
           },
+          onLinkOpen: (element, event) => {
+            event.preventDefault()
+            const link = element.link?.trim()
+            if (link && /^https?:\/\//i.test(link)) {
+              void ipc.invoke('system:open-external', link)
+            }
+          },
           theme,
           UIOptions: UI_OPTIONS,
+          validateEmbeddable: () => false,
         },
         renderFitToContentFooter(),
       ),

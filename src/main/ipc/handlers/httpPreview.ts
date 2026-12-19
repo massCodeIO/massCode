@@ -1,10 +1,11 @@
 import type { HttpSnippetPayload } from '../../../shared/httpPreview'
-import { ipcMain } from 'electron'
 import { generateHttpSnippet } from '../../http/preview'
+import { handleTrustedIpc } from '../trustedSender'
 
 export function registerHttpPreviewHandlers() {
-  ipcMain.handle(
+  handleTrustedIpc(
     'spaces:http:generate-code',
     (_, payload: HttpSnippetPayload) => generateHttpSnippet(payload),
+    { mainWindowOnly: true },
   )
 }

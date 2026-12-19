@@ -119,6 +119,26 @@ describe('writeFileAtomicSync', () => {
     expect(listEntries()).toEqual(['Link.md', 'Real.md'])
   })
 
+  it.skipIf(isWindows)('refuses to write through a symlink escaping the allowed directory', () => {
+    const outsideDir = fs.mkdtempSync(
+      path.join(os.tmpdir(), 'masscode-atomic-outside-'),
+    )
+    try {
+      const outsidePath = path.join(outsideDir, 'target.txt')
+      const linkPath = path.join(tempDir, 'Escape.md')
+      fs.writeFileSync(outsidePath, 'secret')
+      fs.symlinkSync(outsidePath, linkPath)
+
+      expect(() => writeFileAtomicSync(linkPath, 'overwritten')).toThrow(
+        'Refusing to write through symlink outside allowed directory',
+      )
+      expect(fs.readFileSync(outsidePath, 'utf8')).toBe('secret')
+    }
+    finally {
+      fs.removeSync(outsideDir)
+    }
+  })
+
   describe('on Windows', () => {
     const originalPlatform = process.platform
 

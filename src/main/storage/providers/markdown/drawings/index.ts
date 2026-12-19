@@ -180,6 +180,15 @@ export async function readDrawing(
 ): Promise<string | null> {
   const filePath = getDrawingFilePath(vaultPath, id)
 
+  try {
+    if (fs.lstatSync(filePath).isSymbolicLink()) {
+      return null
+    }
+  }
+  catch {
+    return null
+  }
+
   // Недокачанный рисунок не читается: чтение зависло бы в UV threadpool до
   // докачки. Файл поднимается в приоритет очереди, после докачки renderer
   // получит событие sync и перечитает рисунок.
@@ -203,6 +212,17 @@ export async function writeDrawing(
 ): Promise<{ updatedAt: number }> {
   ensureSpaceDirectory(vaultPath, DRAWINGS_SPACE_ID)
   const filePath = getDrawingFilePath(vaultPath, id)
+
+  try {
+    if (fs.lstatSync(filePath).isSymbolicLink()) {
+      throw new Error('Refusing to write through drawing symlink')
+    }
+  }
+  catch (error) {
+    if ((error as NodeJS.ErrnoException)?.code !== 'ENOENT') {
+      throw error
+    }
+  }
 
   // Запись в недокачанный рисунок затёрла бы облачное содержимое.
   if (getFileAvailability(filePath).isCloudPlaceholder) {

@@ -42,6 +42,7 @@ describe('api network initialization', () => {
 
     expect(context.createApiApp).toHaveBeenCalledWith(
       {
+        enableSwagger: false,
         port: 4321,
         sessionToken: 'session-token',
         version: '5.10.0',

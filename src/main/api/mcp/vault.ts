@@ -14,7 +14,7 @@ import { NOTES_LINK_GUIDANCE } from '../../ai/instructions'
 import { useHttpStorage, useNotesStorage, useStorage } from '../../storage'
 import { PartialCreateError } from '../../storage/partialCreateError'
 import { createInternalLinkResolver } from '../../storage/providers/markdown/notes/runtime/internalLinkResolver'
-import { getHttpItem } from './httpItems'
+import { getHttpItem, getRedactedHttpItem } from './httpItems'
 import {
   CONTENT_LIMIT,
   failure,
@@ -610,7 +610,9 @@ export function registerVaultTools(server: McpServer) {
     },
     ({ type, id }) =>
       safely(() =>
-        type === 'http_request' ? getHttpItem(id) : getVaultItem(type, id),
+        type === 'http_request'
+          ? getRedactedHttpItem(id)
+          : getVaultItem(type, id),
       ),
   )
 

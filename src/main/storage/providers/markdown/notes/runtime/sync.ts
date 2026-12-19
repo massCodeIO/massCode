@@ -21,6 +21,7 @@ import {
 } from '../../runtime/shared/folderSync'
 import { isCloudFileNotDownloadedError } from '../../runtime/shared/guardedRead'
 import { normalizeDirectoryPath, toPosixPath } from '../../runtime/shared/path'
+import { resolveVaultFilePath } from '../../runtime/shared/pathContainment'
 import { createVaultReconciler } from '../../runtime/shared/vaultReconcile'
 import {
   cancelNotesAssetsMigration,
@@ -90,7 +91,9 @@ function readNoteIdFromFrontmatter(
       return null
     }
 
-    const fm = yaml.load(match[1]) as { id?: unknown } | null
+    const fm = yaml.load(match[1], { schema: yaml.JSON_SCHEMA }) as {
+      id?: unknown
+    } | null
     return fm && typeof fm.id === 'number' && fm.id ? fm.id : null
   }
   catch {
@@ -528,10 +531,10 @@ export function syncNoteFileWithDisk(
     if (noteId) {
       const ownerEntry = state.notes.find(entry => entry.id === noteId)
 
-      if (
-        ownerEntry
-        && !fs.pathExistsSync(path.join(paths.notesRoot, ownerEntry.filePath))
-      ) {
+      const ownerPath = ownerEntry
+        ? resolveVaultFilePath(paths.notesRoot, ownerEntry.filePath)
+        : null
+      if (ownerEntry && (!ownerPath || !fs.pathExistsSync(ownerPath))) {
         ownerEntry.filePath = normalizedFilePath
         noteIndexItem = ownerEntry
       }

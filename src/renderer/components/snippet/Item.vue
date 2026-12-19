@@ -11,6 +11,7 @@ import { LibraryFilter } from '@/composables/types'
 import { useDateFormat } from '@/composables/useDateFormat'
 import { i18n, ipc } from '@/electron'
 import { isMac } from '@/utils'
+import { createDragGhostElement } from '@/utils/dragGhost'
 import { useClipboard } from '@vueuse/core'
 import { CloudDownload } from 'lucide-vue-next'
 import { api } from '~/renderer/services/api'
@@ -199,23 +200,10 @@ function onDragStart(event: DragEvent) {
 
   event.dataTransfer?.setData('snippetIds', JSON.stringify(ids))
 
-  const el = document.createElement('div')
-
-  if (selectedSnippetIds.value.length > 1) {
-    el.className
-      = 'fixed left-[-100%] text-foreground truncate max-w-[200px] flex items-center'
-    el.id = 'ghost'
-    el.innerHTML = `
-      <span class="rounded-full bg-primary text-white px-2 py-0.5 text-xs ml-3">
-        ${selectedSnippetIds.value.length}
-      </span>
-    `
-  }
-  else {
-    el.className = 'fixed left-[-100%] text-foreground truncate max-w-[200px]'
-    el.id = 'ghost'
-    el.innerHTML = props.snippet.name
-  }
+  const el = createDragGhostElement(
+    props.snippet.name,
+    selectedSnippetIds.value.length,
+  )
 
   document.body.appendChild(el)
   event.dataTransfer?.setDragImage(el, 0, 0)

@@ -32,7 +32,7 @@ export function readYamlObjectFile<T>(filePath: string): T | null {
 
   try {
     const source = fs.readFileSync(filePath, 'utf8')
-    const parsed = yaml.load(source)
+    const parsed = yaml.load(source, { schema: yaml.JSON_SCHEMA })
 
     if (!parsed || typeof parsed !== 'object') {
       return null

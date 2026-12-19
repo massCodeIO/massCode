@@ -55,9 +55,13 @@ function parseFrontmatter(content: string): {
     return { content, ignoredKeys: [], invalid: false, tags: [] }
   }
 
+  if (match[1].length > 64 * 1024) {
+    return { content, ignoredKeys: [], invalid: true, tags: [] }
+  }
+
   let parsed: unknown
   try {
-    parsed = yaml.load(match[1])
+    parsed = yaml.load(match[1], { schema: yaml.JSON_SCHEMA })
   }
   catch {
     return { content, ignoredKeys: [], invalid: true, tags: [] }

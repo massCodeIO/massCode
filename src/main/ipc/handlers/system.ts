@@ -2,7 +2,7 @@ import type { RuntimeInfo } from '../../types/ipc'
 import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
-import { app, BrowserWindow, clipboard, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, clipboard, shell } from 'electron'
 import {
   moveIndexVault,
   warmSemanticIndex,
@@ -53,6 +53,7 @@ import {
   installDownloadedUpdate,
 } from '../../updates'
 import { log } from '../../utils'
+import { handleTrustedIpc, isAllowedExternalUrl } from '../trustedSender'
 
 function setVaultPathAndRestartWatcher(vaultPath: string): void {
   const previousVaultPath = store.preferences.get('storage.vaultPath') as
@@ -153,7 +154,9 @@ function moveVaultAndRestartWatcher(
 }
 
 export function registerSystemHandlers() {
-  ipcMain.handle(
+  const mainOnly = { mainWindowOnly: true } as const
+
+  handleTrustedIpc(
     'system:runtime-info',
     (): RuntimeInfo => ({
       electron: process.versions.electron,
@@ -164,66 +167,101 @@ export function registerSystemHandlers() {
     }),
   )
 
-  ipcMain.handle('system:check-for-updates', event =>
-    checkForUpdatesFromMenu(BrowserWindow.fromWebContents(event.sender)))
+  handleTrustedIpc(
+    'system:check-for-updates',
+    event =>
+      checkForUpdatesFromMenu(BrowserWindow.fromWebContents(event.sender)),
+    mainOnly,
+  )
 
-  ipcMain.handle('system:clipboard-write-text', (_, value: string) => {
+  handleTrustedIpc('system:clipboard-write-text', (_, value: string) => {
     if (typeof value !== 'string')
       throw new Error(i18n.t('messages:error.copyFailed'))
 
     clipboard.writeText(value)
   })
 
-  ipcMain.handle('system:tasks-cleanup', (_, payload: { vault: string }) =>
-    runTasksCleanupWithUndo(payload.vault))
-  ipcMain.handle('system:tasks-cleanup-undo', (_, payload: { id: string }) =>
-    undoTasksCleanup(payload.id))
-  ipcMain.handle('system:activate-license', (_, payload: { key: string }) => {
-    return activateLicense(payload.key)
-  })
+  handleTrustedIpc(
+    'system:tasks-cleanup',
+    (_, payload: { vault: string }) => runTasksCleanupWithUndo(payload.vault),
+    mainOnly,
+  )
+  handleTrustedIpc(
+    'system:tasks-cleanup-undo',
+    (_, payload: { id: string }) => undoTasksCleanup(payload.id),
+    mainOnly,
+  )
+  handleTrustedIpc(
+    'system:activate-license',
+    (_, payload: { key: string }) => {
+      return activateLicense(payload.key)
+    },
+    mainOnly,
+  )
 
   // Текущий статус фоновой докачки облачных плейсхолдеров: renderer
   // запрашивает его при старте, дальше обновления приходят событием
   // system:cloud-download-progress.
-  ipcMain.handle('system:cloud-download-status', () => {
-    return getCloudDownloadStatus()
-  })
+  handleTrustedIpc(
+    'system:cloud-download-status',
+    () => {
+      return getCloudDownloadStatus()
+    },
+    mainOnly,
+  )
 
-  ipcMain.handle('system:install-update', () => installDownloadedUpdate())
+  handleTrustedIpc(
+    'system:install-update',
+    () => installDownloadedUpdate(),
+    mainOnly,
+  )
 
-  ipcMain.handle('system:api-token-generate', () => {
-    return generateIntegrationToken()
-  })
+  handleTrustedIpc(
+    'system:api-token-generate',
+    () => {
+      return generateIntegrationToken()
+    },
+    mainOnly,
+  )
 
-  ipcMain.handle('system:api-token-revoke', () => {
-    revokeIntegrationToken()
-    return true
-  })
+  handleTrustedIpc(
+    'system:api-token-revoke',
+    () => {
+      revokeIntegrationToken()
+      return true
+    },
+    mainOnly,
+  )
 
-  ipcMain.handle('system:currency-rates', () => {
+  handleTrustedIpc('system:currency-rates', () => {
     return getCurrencyRates()
   })
 
-  ipcMain.handle('system:currency-rates-refresh', () => {
+  handleTrustedIpc('system:currency-rates-refresh', () => {
     return refreshFiatRatesForced()
   })
 
-  ipcMain.handle('system:crypto-rates-refresh', () => {
+  handleTrustedIpc('system:crypto-rates-refresh', () => {
     return refreshCryptoRatesForced()
   })
 
-  ipcMain.handle('system:refresh-dock-badge', () => {
-    return refreshDockBadge()
-  })
+  handleTrustedIpc(
+    'system:refresh-dock-badge',
+    () => {
+      return refreshDockBadge()
+    },
+    mainOnly,
+  )
 
-  ipcMain.handle(
+  handleTrustedIpc(
     'system:get-directory-state',
     (_, payload: { path: string }) => {
       return getDirectoryState(payload.path)
     },
+    mainOnly,
   )
 
-  ipcMain.handle(
+  handleTrustedIpc(
     'system:set-vault-path',
     (_, payload: { vaultPath: string, expectedVault?: string }) => {
       if (
@@ -241,9 +279,10 @@ export function registerSystemHandlers() {
 
       return { vaultPath: payload.vaultPath }
     },
+    mainOnly,
   )
 
-  ipcMain.handle(
+  handleTrustedIpc(
     'system:move-vault',
     (_, payload: { targetPath: string, expectedVault?: string }) => {
       const sourcePath = getVaultPath()
@@ -262,20 +301,32 @@ export function registerSystemHandlers() {
 
       return { vaultPath: payload.targetPath }
     },
+    mainOnly,
   )
 
-  ipcMain.handle('system:reload', () => {
-    return requestLifecycleAction(() => {
-      app.relaunch()
-      app.quit()
-    })
-  })
+  handleTrustedIpc(
+    'system:reload',
+    () => {
+      return requestLifecycleAction(() => {
+        app.relaunch()
+        app.quit()
+      })
+    },
+    mainOnly,
+  )
 
-  ipcMain.handle('system:open-external', (_, url: string) => {
-    shell.openExternal(url)
-  })
+  handleTrustedIpc(
+    'system:open-external',
+    async (_, url: string) => {
+      if (!isAllowedExternalUrl(url)) {
+        throw new Error('Blocked external URL scheme')
+      }
+      await shell.openExternal(url.trim())
+    },
+    mainOnly,
+  )
 
-  ipcMain.handle(
+  handleTrustedIpc(
     'system:show-snippet-in-file-manager',
     (_, snippetId: number) => {
       if (!Number.isFinite(snippetId) || snippetId <= 0) {
@@ -295,28 +346,33 @@ export function registerSystemHandlers() {
 
       return true
     },
+    mainOnly,
   )
 
-  ipcMain.handle('system:show-note-in-file-manager', (_, noteId: number) => {
-    if (!Number.isFinite(noteId) || noteId <= 0) {
-      return false
-    }
+  handleTrustedIpc(
+    'system:show-note-in-file-manager',
+    (_, noteId: number) => {
+      if (!Number.isFinite(noteId) || noteId <= 0) {
+        return false
+      }
 
-    const notesPaths = getNotesPaths(getVaultPath())
-    const cache = getNotesRuntimeCache(notesPaths)
-    const note = findNoteById(cache.notes, noteId)
+      const notesPaths = getNotesPaths(getVaultPath())
+      const cache = getNotesRuntimeCache(notesPaths)
+      const note = findNoteById(cache.notes, noteId)
 
-    if (!note) {
-      return false
-    }
+      if (!note) {
+        return false
+      }
 
-    const noteAbsolutePath = path.join(notesPaths.notesRoot, note.filePath)
-    shell.showItemInFolder(noteAbsolutePath)
+      const noteAbsolutePath = path.join(notesPaths.notesRoot, note.filePath)
+      shell.showItemInFolder(noteAbsolutePath)
 
-    return true
-  })
+      return true
+    },
+    mainOnly,
+  )
 
-  ipcMain.handle(
+  handleTrustedIpc(
     'system:show-http-request-in-file-manager',
     (_, requestId: number) => {
       if (!Number.isFinite(requestId) || requestId <= 0) {
@@ -339,9 +395,10 @@ export function registerSystemHandlers() {
 
       return true
     },
+    mainOnly,
   )
 
-  ipcMain.handle(
+  handleTrustedIpc(
     'system:show-notes-folder-in-file-manager',
     (_, folderId: number) => {
       if (!Number.isFinite(folderId) || folderId <= 0) {
@@ -364,5 +421,6 @@ export function registerSystemHandlers() {
 
       return true
     },
+    mainOnly,
   )
 }

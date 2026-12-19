@@ -15,6 +15,7 @@ import {
 } from '@/composables'
 import { useDateFormat } from '@/composables/useDateFormat'
 import { i18n } from '@/electron'
+import { createDragGhostElement } from '@/utils/dragGhost'
 import { isPast, isToday, isValid, parseISO } from 'date-fns'
 import { CalendarClock, CloudDownload, Flag } from 'lucide-vue-next'
 import { getTaskPriorityFlagClass } from './taskPriorityStyle'
@@ -168,23 +169,7 @@ function onDragStart(event: DragEvent) {
 
   event.dataTransfer?.setData('noteIds', JSON.stringify(ids))
 
-  const el = document.createElement('div')
-
-  if (selectedNoteIds.value.length > 1) {
-    el.className
-      = 'fixed left-[-100%] text-foreground truncate max-w-[200px] flex items-center'
-    el.id = 'ghost'
-    el.innerHTML = `
-      <span class="rounded-full bg-primary text-white px-2 py-0.5 text-xs ml-3">
-        ${selectedNoteIds.value.length}
-      </span>
-    `
-  }
-  else {
-    el.className = 'fixed left-[-100%] text-foreground truncate max-w-[200px]'
-    el.id = 'ghost'
-    el.innerHTML = props.note.name
-  }
+  const el = createDragGhostElement(props.note.name, selectedNoteIds.value.length)
 
   document.body.appendChild(el)
   event.dataTransfer?.setDragImage(el, 0, 0)

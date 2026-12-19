@@ -1,5 +1,4 @@
 import type { MathNotebookChange, MathNotebookStore } from '../../store/types'
-import { ipcMain } from 'electron'
 import {
   createDrawing,
   deleteDrawing,
@@ -20,6 +19,7 @@ import {
   writeSpaceStateImmediate,
 } from '../../storage/providers/markdown/runtime/spaceState'
 import { store } from '../../store'
+import { handleTrustedIpc } from '../trustedSender'
 
 // Ответ math:read c облачным плейсхолдером вместо state: renderer получает
 // пустой store с флагом pending и ретраит чтение после докачки.
@@ -46,89 +46,107 @@ function readMathState(statePath: string): MathNotebookStore {
 }
 
 export function registerSpacesHandlers() {
-  ipcMain.handle('spaces:math:read', () => {
-    const vaultPath = getVaultPath()
-    if (!vaultPath) {
-      return {
-        sheets: [],
-        activeSheetId: null,
-      } satisfies MathNotebookStore
-    }
+  const mainOnly = { mainWindowOnly: true } as const
 
-    ensureSpaceDirectory(vaultPath, 'math')
-    const statePath = getSpaceStatePath(vaultPath, 'math')
-
-    try {
-      return readMathState(statePath)
-    }
-    catch (error) {
-      if (!isCloudFileNotDownloadedError(error)) {
-        throw error
+  handleTrustedIpc(
+    'spaces:math:read',
+    () => {
+      const vaultPath = getVaultPath()
+      if (!vaultPath) {
+        return {
+          sheets: [],
+          activeSheetId: null,
+        } satisfies MathNotebookStore
       }
 
-      // .state.yaml ещё не докачан из облака: guarded-чтение уже поставило
-      // его в приоритетную докачку, renderer ретраит по флагу pending.
-      return {
-        sheets: [],
-        activeSheetId: null,
-        pending: true,
-      } satisfies MathNotebookReadResult
-    }
-  })
+      ensureSpaceDirectory(vaultPath, 'math')
+      const statePath = getSpaceStatePath(vaultPath, 'math')
 
-  ipcMain.handle('spaces:math:write', (_, changes: MathNotebookChange[]) => {
-    const vaultPath = getVaultPath()
-
-    ensureSpaceDirectory(vaultPath, 'math')
-    const statePath = getSpaceStatePath(vaultPath, 'math')
-    const state = readMathState(statePath)
-
-    for (const change of changes) {
-      switch (change.type) {
-        case 'create':
-          if (!state.sheets.some(sheet => sheet.id === change.sheet.id))
-            state.sheets.push(change.sheet)
-          break
-        case 'edit': {
-          const sheet = state.sheets.find(sheet => sheet.id === change.id)
-          if (sheet)
-            Object.assign(sheet, change.fields)
-          break
+      try {
+        return readMathState(statePath)
+      }
+      catch (error) {
+        if (!isCloudFileNotDownloadedError(error)) {
+          throw error
         }
-        case 'delete':
-          state.sheets = state.sheets.filter(sheet => sheet.id !== change.id)
-          break
-        case 'select':
-          state.activeSheetId = change.id
-          break
+
+        // .state.yaml ещё не докачан из облака: guarded-чтение уже поставило
+        // его в приоритетную докачку, renderer ретраит по флагу pending.
+        return {
+          sheets: [],
+          activeSheetId: null,
+          pending: true,
+        } satisfies MathNotebookReadResult
       }
-    }
+    },
+    mainOnly,
+  )
 
-    if (!state.sheets.some(sheet => sheet.id === state.activeSheetId))
-      state.activeSheetId = state.sheets[0]?.id ?? null
+  handleTrustedIpc(
+    'spaces:math:write',
+    (_, changes: MathNotebookChange[]) => {
+      const vaultPath = getVaultPath()
 
-    writeSpaceStateImmediate(statePath, state)
-  })
+      ensureSpaceDirectory(vaultPath, 'math')
+      const statePath = getSpaceStatePath(vaultPath, 'math')
+      const state = readMathState(statePath)
 
-  ipcMain.handle('spaces:drawings:list', () => {
-    const vaultPath = getVaultPath()
-    if (!vaultPath) {
-      return []
-    }
+      for (const change of changes) {
+        switch (change.type) {
+          case 'create':
+            if (!state.sheets.some(sheet => sheet.id === change.sheet.id))
+              state.sheets.push(change.sheet)
+            break
+          case 'edit': {
+            const sheet = state.sheets.find(sheet => sheet.id === change.id)
+            if (sheet)
+              Object.assign(sheet, change.fields)
+            break
+          }
+          case 'delete':
+            state.sheets = state.sheets.filter(sheet => sheet.id !== change.id)
+            break
+          case 'select':
+            state.activeSheetId = change.id
+            break
+        }
+      }
 
-    return listDrawings(vaultPath)
-  })
+      if (!state.sheets.some(sheet => sheet.id === state.activeSheetId))
+        state.activeSheetId = state.sheets[0]?.id ?? null
 
-  ipcMain.handle('spaces:drawings:read', (_, payload: { id: string }) => {
-    const vaultPath = getVaultPath()
-    if (!vaultPath) {
-      return null
-    }
+      writeSpaceStateImmediate(statePath, state)
+    },
+    mainOnly,
+  )
 
-    return readDrawing(vaultPath, payload.id)
-  })
+  handleTrustedIpc(
+    'spaces:drawings:list',
+    () => {
+      const vaultPath = getVaultPath()
+      if (!vaultPath) {
+        return []
+      }
 
-  ipcMain.handle(
+      return listDrawings(vaultPath)
+    },
+    mainOnly,
+  )
+
+  handleTrustedIpc(
+    'spaces:drawings:read',
+    (_, payload: { id: string }) => {
+      const vaultPath = getVaultPath()
+      if (!vaultPath) {
+        return null
+      }
+
+      return readDrawing(vaultPath, payload.id)
+    },
+    mainOnly,
+  )
+
+  handleTrustedIpc(
     'spaces:drawings:write',
     (_, payload: { id: string, content: string }) => {
       const vaultPath = getVaultPath()
@@ -138,9 +156,10 @@ export function registerSpacesHandlers() {
 
       return writeDrawing(vaultPath, payload.id, payload.content)
     },
+    mainOnly,
   )
 
-  ipcMain.handle(
+  handleTrustedIpc(
     'spaces:drawings:create',
     (_, payload: { name?: string | null } | null) => {
       const vaultPath = getVaultPath()
@@ -150,9 +169,10 @@ export function registerSpacesHandlers() {
 
       return createDrawing(vaultPath, payload?.name)
     },
+    mainOnly,
   )
 
-  ipcMain.handle(
+  handleTrustedIpc(
     'spaces:drawings:rename',
     (_, payload: { id: string, name: string }) => {
       const vaultPath = getVaultPath()
@@ -162,23 +182,32 @@ export function registerSpacesHandlers() {
 
       return renameDrawing(vaultPath, payload.id, payload.name)
     },
+    mainOnly,
   )
 
-  ipcMain.handle('spaces:drawings:duplicate', (_, payload: { id: string }) => {
-    const vaultPath = getVaultPath()
-    if (!vaultPath) {
-      return null
-    }
+  handleTrustedIpc(
+    'spaces:drawings:duplicate',
+    (_, payload: { id: string }) => {
+      const vaultPath = getVaultPath()
+      if (!vaultPath) {
+        return null
+      }
 
-    return duplicateDrawing(vaultPath, payload.id)
-  })
+      return duplicateDrawing(vaultPath, payload.id)
+    },
+    mainOnly,
+  )
 
-  ipcMain.handle('spaces:drawings:delete', (_, payload: { id: string }) => {
-    const vaultPath = getVaultPath()
-    if (!vaultPath) {
-      return { deleted: false }
-    }
+  handleTrustedIpc(
+    'spaces:drawings:delete',
+    (_, payload: { id: string }) => {
+      const vaultPath = getVaultPath()
+      if (!vaultPath) {
+        return { deleted: false }
+      }
 
-    return deleteDrawing(vaultPath, payload.id)
-  })
+      return deleteDrawing(vaultPath, payload.id)
+    },
+    mainOnly,
+  )
 }

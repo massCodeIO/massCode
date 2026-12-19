@@ -2,7 +2,7 @@ import type { Event as ElectronEvent } from 'electron'
 /* eslint-disable node/prefer-global/process */
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { app, BrowserWindow, Menu, protocol, screen } from 'electron'
+import { app, BrowserWindow, Menu, protocol, screen, session } from 'electron'
 import { registerAiHandlers } from './ai/ipc'
 import { stopBuiltinModel } from './ai/semantic/builtin'
 import { warmSemanticIndex } from './ai/semantic/vectorIndex'
@@ -24,6 +24,10 @@ import { registerHttpCookieHandlers } from './ipc/handlers/httpCookies'
 import { registerHttpScriptHandlers } from './ipc/handlers/httpScripts'
 import { registerHttpTerminalHandlers } from './ipc/handlers/httpTerminal'
 import { startThemeWatcher, stopThemeWatcher } from './ipc/handlers/theme'
+import {
+  normalizeRendererUrl,
+  setTrustedIpcContext,
+} from './ipc/trustedSender'
 import { validateStoredLicense } from './license'
 import { configureLifecycle, requestLifecycleAction } from './lifecycle'
 import { createMainMenu } from './menu/main'
@@ -176,6 +180,23 @@ function createWindow(sessionToken: string) {
         path.join(__dirname, '../../build/renderer/index.html'),
       ).toString()
 
+  setTrustedIpcContext({
+    getMainWebContents: () =>
+      mainWindow && !mainWindow.isDestroyed() ? mainWindow.webContents : null,
+    rendererUrl,
+  })
+
+  const expectedRendererUrl = normalizeRendererUrl(rendererUrl)
+  mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  mainWindow.webContents.on('will-navigate', (event, url) => {
+    if (
+      !expectedRendererUrl
+      || normalizeRendererUrl(url) !== expectedRendererUrl
+    ) {
+      event.preventDefault()
+    }
+  })
+
   registerAiHandlers(mainWindow.webContents, rendererUrl)
   registerBenchmark(mainWindow.webContents, rendererUrl)
   registerHttpCookieHandlers(mainWindow.webContents, rendererUrl)
@@ -225,14 +246,40 @@ if (!gotTheLock) {
   app.quit()
 }
 else {
+  app.on('web-contents-created', (_, contents) => {
+    contents.on('will-attach-webview', event => event.preventDefault())
+    contents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  })
+
   app.whenReady().then(async () => {
+    session.defaultSession.setPermissionRequestHandler(
+      (_, permission, callback) => {
+        callback(
+          permission === 'clipboard-read'
+          || permission === 'clipboard-sanitized-write',
+        )
+      },
+    )
+    session.defaultSession.setPermissionCheckHandler((_, permission) => {
+      return (
+        permission === 'clipboard-read'
+        || permission === 'clipboard-sanitized-write'
+      )
+    })
+
     const apiSessionToken = resolveApiSessionToken(
       isDev && !app.isPackaged,
       process.env.MASSCODE_API_TOKEN,
     )
 
     protocol.handle('masscode', async (request) => {
-      const url = new URL(request.url)
+      let url: URL
+      try {
+        url = new URL(request.url)
+      }
+      catch {
+        return new Response('Bad Request', { status: 400 })
+      }
 
       if (url.hostname === 'notes-asset') {
         const paths = getNotesPaths(getVaultPath())
@@ -342,31 +389,37 @@ else {
   })
 
   app.on('second-instance', (_, argv) => {
-    if (mainWindow) {
+    if (mainWindow && !mainWindow.isDestroyed()) {
       mainWindow.isMinimized() ? mainWindow.restore() : mainWindow.focus()
     }
 
     if (process.platform !== 'darwin') {
       const url = argv.find(i => i.startsWith('masscode://'))
-      if (url && handleOAuth2DeepLink(url))
+      if (!url)
         return
-      BrowserWindow.getFocusedWindow()?.webContents.send(
-        'system:deep-link',
-        url,
-      )
+      if (handleOAuth2DeepLink(url))
+        return
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('system:deep-link', url)
+      }
     }
   })
 
-  app.on('open-url', (_, url) => {
+  app.on('open-url', (event, url) => {
+    event.preventDefault()
+    if (!url || !url.startsWith('masscode://'))
+      return
     if (handleOAuth2DeepLink(url)) {
-      if (mainWindow) {
+      if (mainWindow && !mainWindow.isDestroyed()) {
         if (mainWindow.isMinimized())
           mainWindow.restore()
         mainWindow.focus()
       }
       return
     }
-    BrowserWindow.getFocusedWindow()?.webContents.send('system:deep-link', url)
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('system:deep-link', url)
+    }
   })
 
   process.on('uncaughtException', (err) => {

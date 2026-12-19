@@ -7,6 +7,7 @@ import {
   beginHttpExecution,
   finishHttpExecution,
 } from '../../http/runtime/session'
+import { getEnvironmentSecrets } from '../../http/secrets'
 import { useHttpStorage } from '../../storage'
 import { PartialCreateError } from '../../storage/partialCreateError'
 import { getHttpItem, httpMetadata, mcpHttpRuntime } from './httpItems'
@@ -65,6 +66,97 @@ function httpCollectionMetadata(
     parentId: folder.parentId,
     children: folder.children.map(httpCollectionMetadata),
   }
+}
+
+const BLOCKED_METADATA_HOSTS = new Set([
+  '169.254.169.254',
+  '169.254.170.2',
+  'metadata.google.internal',
+  'metadata.goog',
+  'fd00:ec2::254',
+  '[fd00:ec2::254]',
+  '100.100.100.200',
+])
+
+function isBlockedMetadataHost(rawUrl: string): boolean {
+  try {
+    const hostname = new URL(rawUrl).hostname.toLowerCase()
+    return BLOCKED_METADATA_HOSTS.has(hostname)
+  }
+  catch {
+    return false
+  }
+}
+
+function getActiveEnvironmentSecretValues(environmentId: number | null): string[] {
+  if (environmentId == null) {
+    return []
+  }
+
+  try {
+    const env = useHttpStorage()
+      .environments
+      .getEnvironments()
+      .find(item => item.id === environmentId)
+    if (!env) {
+      return []
+    }
+    const secrets = getEnvironmentSecrets(env.secretStorageId ?? String(env.id))
+    return Object.values(secrets).filter(
+      value => typeof value === 'string' && value.length >= 4,
+    )
+  }
+  catch {
+    return []
+  }
+}
+
+function redactSecretValues(text: string, secretValues: string[]): string {
+  let output = text
+  for (const secret of secretValues) {
+    if (output.includes(secret)) {
+      output = output.replaceAll(secret, '••••••••')
+    }
+    const encoded = encodeURIComponent(secret)
+    if (encoded !== secret && output.includes(encoded)) {
+      output = output.replaceAll(encoded, '••••••••')
+    }
+  }
+  return output
+}
+
+function redactResponseSecrets<
+  T extends { body?: unknown, headers?: Record<string, string | string[]> | Array<{ key: string, value: string }> },
+>(response: T, secretValues: string[]): T {
+  if (!secretValues.length) {
+    return response
+  }
+
+  const next = { ...response }
+  if (typeof next.body === 'string') {
+    next.body = redactSecretValues(next.body, secretValues)
+  }
+  if (Array.isArray(next.headers)) {
+    next.headers = next.headers.map(entry => ({
+      ...entry,
+      value:
+        typeof entry.value === 'string'
+          ? redactSecretValues(entry.value, secretValues)
+          : entry.value,
+    }))
+  }
+  else if (next.headers && typeof next.headers === 'object') {
+    const headers: Record<string, string | string[]> = {}
+    for (const [key, value] of Object.entries(next.headers)) {
+      headers[key] = Array.isArray(value)
+        ? value.map(item => redactSecretValues(item, secretValues))
+        : typeof value === 'string'
+          ? redactSecretValues(value, secretValues)
+          : value
+    }
+    next.headers = headers
+  }
+  return next
 }
 
 export function registerHttpTools(server: McpServer) {
@@ -280,6 +372,15 @@ export function registerHttpTools(server: McpServer) {
             'Send requests that upload local files from the massCode app.',
           )
         }
+        if (isBlockedMetadataHost(item.url)) {
+          return failure(
+            'BLOCKED_HOST',
+            'Requests to cloud metadata endpoints are blocked.',
+          )
+        }
+        const environmentId
+          = useHttpStorage().environments.getActiveEnvironmentId()
+        const secretValues = getActiveEnvironmentSecretValues(environmentId)
         const runtime = mcpHttpRuntime(item.runtime)
         const controller = new AbortController()
         const abort = () => controller.abort()
@@ -292,19 +393,22 @@ export function registerHttpTools(server: McpServer) {
             {
               request: item,
               requestId: id,
-              environmentId:
-                useHttpStorage().environments.getActiveEnvironmentId(),
+              environmentId,
               runtime,
             },
             undefined,
             controller.signal,
           )
+          const sanitizedResponse = redactResponseSecrets(
+            response,
+            secretValues,
+          )
           const output = result(
             {
               type: 'http_request',
               id,
-              ...response,
-              historyId: response.historyId ?? null,
+              ...sanitizedResponse,
+              historyId: sanitizedResponse.historyId ?? null,
             },
             'The request was sent, but the result exceeds 2 MiB. Inspect HTTP history in massCode; do not resend automatically.',
           )

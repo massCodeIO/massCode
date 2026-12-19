@@ -54,13 +54,18 @@ export function registerHttpTerminalHandlers(
   // A reload reconnects to existing sessions. Navigation away from our renderer
   // terminates processes instead of letting untrusted content inherit them.
   owner.on('will-navigate', (_event, url) => {
-    const current = new URL(rendererUrl)
-    const next = new URL(url)
-    current.hash = ''
-    current.search = ''
-    next.hash = ''
-    next.search = ''
-    if (current.toString() !== next.toString())
+    try {
+      const current = new URL(rendererUrl)
+      const next = new URL(url)
+      current.hash = ''
+      current.search = ''
+      next.hash = ''
+      next.search = ''
+      if (current.toString() !== next.toString())
+        manager.dispose()
+    }
+    catch {
       manager.dispose()
+    }
   })
 }

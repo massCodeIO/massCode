@@ -154,12 +154,26 @@ beforeEach(() => {
   i18nT.mockImplementation((key: string) => key)
 })
 
+const trustedMainFrame = { url: 'http://localhost:5177/' }
+const trustedSender = { id: 1, mainFrame: trustedMainFrame }
+const trustedEvent = { sender: trustedSender, senderFrame: trustedMainFrame }
+
+beforeEach(async () => {
+  const { setTrustedIpcContext } = await import('../../trustedSender')
+  setTrustedIpcContext({
+    getMainWebContents: () => trustedSender as any,
+    rendererUrl: 'http://localhost:5177',
+  })
+})
+
 describe('registerSystemHandlers', () => {
   it('returns versions and OS from the main process', async () => {
     const { registerSystemHandlers } = await import('../system')
     registerSystemHandlers()
 
-    expect(registeredHandlers.get('system:runtime-info')!()).toEqual({
+    expect(
+      registeredHandlers.get('system:runtime-info')!(trustedEvent),
+    ).toEqual({
       electron: process.versions.electron,
       chrome: process.versions.chrome,
       node: process.versions.node,
@@ -174,7 +188,7 @@ describe('registerSystemHandlers', () => {
       const { registerSystemHandlers } = await import('../system')
       registerSystemHandlers()
 
-      registeredHandlers.get('system:clipboard-write-text')!(undefined, value)
+      registeredHandlers.get('system:clipboard-write-text')!(trustedEvent, value)
 
       expect(writeText).toHaveBeenCalledExactlyOnceWith(value)
     },
@@ -188,7 +202,7 @@ describe('registerSystemHandlers', () => {
 
       expect(() =>
         registeredHandlers.get('system:clipboard-write-text')!(
-          undefined,
+          trustedEvent,
           value,
         ),
       ).toThrow('messages:error.copyFailed')
@@ -205,7 +219,7 @@ describe('registerSystemHandlers', () => {
 
     expect(() =>
       registeredHandlers.get('system:clipboard-write-text')!(
-        undefined,
+        trustedEvent,
         'hello',
       ),
     ).toThrow('Native write failed')
@@ -254,7 +268,7 @@ describe('registerSystemHandlers', () => {
       expect.any(Function),
     )
     expect(
-      registeredHandlers.get('system:refresh-dock-badge')?.(undefined),
+      registeredHandlers.get('system:refresh-dock-badge')?.(trustedEvent),
     ).toEqual({ applied: true, count: 3 })
     expect(refreshDockBadge).toHaveBeenCalledTimes(1)
   })
@@ -266,7 +280,7 @@ describe('registerSystemHandlers', () => {
     registerSystemHandlers()
 
     const result = registeredHandlers.get('system:get-directory-state')?.(
-      undefined,
+      trustedEvent,
       { path: '/target-vault' },
     )
 
@@ -279,7 +293,7 @@ describe('registerSystemHandlers', () => {
 
     registerSystemHandlers()
 
-    const result = registeredHandlers.get('system:move-vault')?.(undefined, {
+    const result = registeredHandlers.get('system:move-vault')?.(trustedEvent, {
       targetPath: '/next-vault',
     })
 
@@ -328,7 +342,7 @@ describe('registerSystemHandlers', () => {
     const { registerSystemHandlers } = await import('../system')
 
     registerSystemHandlers()
-    registeredHandlers.get('system:move-vault')?.(undefined, {
+    registeredHandlers.get('system:move-vault')?.(trustedEvent, {
       targetPath: '/next-vault',
     })
 
@@ -346,7 +360,7 @@ describe('registerSystemHandlers', () => {
     const { registerSystemHandlers } = await import('../system')
 
     registerSystemHandlers()
-    registeredHandlers.get('system:move-vault')?.(undefined, {
+    registeredHandlers.get('system:move-vault')?.(trustedEvent, {
       targetPath: '/next-vault',
     })
 
@@ -360,7 +374,7 @@ describe('registerSystemHandlers', () => {
     registerSystemHandlers()
 
     const result = registeredHandlers.get('system:set-vault-path')?.(
-      undefined,
+      trustedEvent,
       { vaultPath: '/next-vault' },
     )
 
@@ -394,7 +408,7 @@ describe('registerSystemHandlers', () => {
     registerSystemHandlers()
 
     expect(
-      registeredHandlers.get('system:set-vault-path')?.(undefined, {
+      registeredHandlers.get('system:set-vault-path')?.(trustedEvent, {
         vaultPath: '/next-vault',
       }),
     ).toEqual({ vaultPath: '/next-vault' })
@@ -411,7 +425,7 @@ describe('registerSystemHandlers', () => {
     registerSystemHandlers()
 
     expect(() =>
-      registeredHandlers.get('system:set-vault-path')?.(undefined, {
+      registeredHandlers.get('system:set-vault-path')?.(trustedEvent, {
         vaultPath: '   ',
       }),
     ).toThrow('Localized vault path required')
@@ -431,7 +445,7 @@ describe('registerSystemHandlers', () => {
     registerSystemHandlers()
 
     expect(() =>
-      registeredHandlers.get('system:set-vault-path')?.(undefined, {
+      registeredHandlers.get('system:set-vault-path')?.(trustedEvent, {
         vaultPath: '/next-vault',
       }),
     ).toThrow('watcher failed')
@@ -459,7 +473,7 @@ describe('registerSystemHandlers', () => {
     registerSystemHandlers()
 
     expect(() =>
-      registeredHandlers.get('system:set-vault-path')?.(undefined, {
+      registeredHandlers.get('system:set-vault-path')?.(trustedEvent, {
         vaultPath: '/next-vault',
       }),
     ).toThrow(switchError)
@@ -477,7 +491,7 @@ describe('registerSystemHandlers', () => {
 
     registerSystemHandlers()
 
-    const result = registeredHandlers.get('system:move-vault')?.(undefined, {
+    const result = registeredHandlers.get('system:move-vault')?.(trustedEvent, {
       targetPath: '/next-vault',
     })
 
@@ -506,7 +520,7 @@ describe('registerSystemHandlers', () => {
     registerSystemHandlers()
 
     expect(() =>
-      registeredHandlers.get('system:move-vault')?.(undefined, {
+      registeredHandlers.get('system:move-vault')?.(trustedEvent, {
         targetPath: '/next-vault',
       }),
     ).toThrow(startError)
@@ -529,7 +543,7 @@ describe('registerSystemHandlers', () => {
     registerSystemHandlers()
 
     expect(() =>
-      registeredHandlers.get('system:move-vault')?.(undefined, {
+      registeredHandlers.get('system:move-vault')?.(trustedEvent, {
         targetPath: '/next-vault',
       }),
     ).toThrow('move failed')
@@ -558,7 +572,7 @@ describe('registerSystemHandlers', () => {
     registerSystemHandlers()
 
     expect(() =>
-      registeredHandlers.get('system:move-vault')?.(undefined, {
+      registeredHandlers.get('system:move-vault')?.(trustedEvent, {
         targetPath: '/next-vault',
       }),
     ).toThrow(moveError)
@@ -579,7 +593,7 @@ describe('registerSystemHandlers', () => {
 
     const result = registeredHandlers.get(
       'system:show-snippet-in-file-manager',
-    )?.(undefined, 10)
+    )?.(trustedEvent, 10)
 
     expect(getPaths).toHaveBeenCalledWith('/current-vault')
     expect(getRuntimeCache).toHaveBeenCalledWith({
@@ -600,7 +614,7 @@ describe('registerSystemHandlers', () => {
 
     const result = registeredHandlers.get(
       'system:show-snippet-in-file-manager',
-    )?.(undefined, 404)
+    )?.(trustedEvent, 404)
 
     expect(showItemInFolder).not.toHaveBeenCalled()
     expect(result).toBe(false)

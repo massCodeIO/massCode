@@ -22,6 +22,9 @@ import tags from './routes/tags'
 import { isSessionTokenAuthorized } from './sessionAuth'
 
 const CAPTURE_PATHS = new Set(['/captures', '/captures/'])
+const MAX_CAPTURE_BODY_BYTES = 2 * 1024 * 1024
+const AUTH_FAILURE_WINDOW_MS = 60_000
+const AUTH_FAILURE_LIMIT = 60
 const SNIPPETS_PATH_RE = /^\/snippets\/?$/
 const SNIPPET_PATH_RE = /^\/snippets\/\d+\/?$/
 const CAPTURE_CORS_HEADERS = {
@@ -31,7 +34,9 @@ const CAPTURE_CORS_HEADERS = {
 }
 
 interface CreateApiAppOptions {
+  enableSwagger?: boolean
   port: number
+  rateLimit?: boolean
   sessionToken: string
   version: string
 }
@@ -75,58 +80,115 @@ function isIntegrationSnippetsRequest(
 }
 
 export function createApiApp(
-  { port, sessionToken, version }: CreateApiAppOptions,
+  {
+    enableSwagger = false,
+    port,
+    rateLimit = true,
+    sessionToken,
+    version,
+  }: CreateApiAppOptions,
   app = new Elysia(),
 ) {
-  return app
-    .guard({
-      as: 'global',
-      beforeHandle({ request, set }) {
-        const url = new URL(request.url)
+  let authFailures: number[] = []
 
-        if (!isAllowedHost(request.headers.get('host'), port)) {
-          set.status = 403
-          return { message: 'Forbidden request host' }
-        }
+  function recordAuthFailure(): boolean {
+    if (!rateLimit) {
+      return false
+    }
+    const now = Date.now()
+    authFailures = authFailures.filter(
+      timestamp => now - timestamp < AUTH_FAILURE_WINDOW_MS,
+    )
+    authFailures.push(now)
+    return authFailures.length > AUTH_FAILURE_LIMIT
+  }
 
-        if (url.pathname === '/mcp' || url.pathname === '/mcp/') {
-          return
-        }
+  function isRateLimited(): boolean {
+    if (!rateLimit) {
+      return false
+    }
+    const now = Date.now()
+    authFailures = authFailures.filter(
+      timestamp => now - timestamp < AUTH_FAILURE_WINDOW_MS,
+    )
+    return authFailures.length > AUTH_FAILURE_LIMIT
+  }
 
-        if (isCaptureRequest(request.method, url.pathname)) {
-          if (request.method === 'OPTIONS') {
-            return new Response(null, {
-              headers: CAPTURE_CORS_HEADERS,
-              status: 204,
-            })
-          }
+  let instance = app.onRequest(({ request, set }) => {
+    const url = new URL(request.url)
 
-          Object.assign(set.headers, CAPTURE_CORS_HEADERS)
-          return
-        }
+    if (!isAllowedHost(request.headers.get('host'), port)) {
+      return Response.json(
+        { message: 'Forbidden request host' },
+        { status: 403 },
+      )
+    }
 
-        if (isSwaggerRequest(request.method, url.pathname)) {
-          return
-        }
+    if (url.pathname === '/mcp' || url.pathname === '/mcp/') {
+      return
+    }
 
-        const authorization = request.headers.get('authorization') ?? undefined
+    if (isCaptureRequest(request.method, url.pathname)) {
+      if (request.method === 'OPTIONS') {
+        return new Response(null, {
+          headers: CAPTURE_CORS_HEADERS,
+          status: 204,
+        })
+      }
 
-        if (isSessionTokenAuthorized(authorization, sessionToken)) {
-          return
-        }
+      Object.assign(set.headers, CAPTURE_CORS_HEADERS)
+      const contentLength = Number(request.headers.get('content-length') ?? 0)
+      if (
+        Number.isFinite(contentLength)
+        && contentLength > MAX_CAPTURE_BODY_BYTES
+      ) {
+        return Response.json(
+          { message: 'Capture payload exceeds the 2 MiB limit' },
+          { headers: CAPTURE_CORS_HEADERS, status: 413 },
+        )
+      }
+      return
+    }
 
-        if (
-          isIntegrationSnippetsRequest(request.method, url.pathname)
-          && isIntegrationTokenAuthorized(authorization)
-        ) {
-          return
-        }
+    if (enableSwagger && isSwaggerRequest(request.method, url.pathname)) {
+      return
+    }
 
-        set.status = 401
-        return { message: 'Unauthorized request' }
-      },
-    })
-    .use(
+    if (isRateLimited()) {
+      return Response.json(
+        { message: 'Too many unauthorized requests' },
+        { status: 429 },
+      )
+    }
+
+    const authorization = request.headers.get('authorization') ?? undefined
+
+    if (isSessionTokenAuthorized(authorization, sessionToken)) {
+      return
+    }
+
+    if (
+      isIntegrationSnippetsRequest(request.method, url.pathname)
+      && isIntegrationTokenAuthorized(authorization)
+    ) {
+      return
+    }
+
+    if (recordAuthFailure()) {
+      return Response.json(
+        { message: 'Too many unauthorized requests' },
+        { status: 429 },
+      )
+    }
+
+    return Response.json(
+      { message: 'Unauthorized request' },
+      { status: 401 },
+    )
+  })
+
+  if (enableSwagger) {
+    instance = instance.use(
       swagger({
         documentation: {
           info: {
@@ -136,6 +198,9 @@ export function createApiApp(
         },
       }),
     )
+  }
+
+  return instance
     .use(createMcpRoute(port, version))
     .use(captures)
     .options('/captures', () => '', { detail: { hide: true } })

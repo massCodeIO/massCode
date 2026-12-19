@@ -13,6 +13,7 @@ import type {
   HttpImportWarning,
 } from './types'
 import yaml from 'js-yaml'
+import { validateImportTree } from './limits'
 import {
   addWarning,
   createEmptyRequestParts,
@@ -60,7 +61,11 @@ function isImportableFile(file: HttpImportFile): boolean {
 
 function readDocument(file: HttpImportFile, warnings: HttpImportWarning[]) {
   try {
-    return yaml.load(file.content) as unknown
+    const parsed = yaml.load(file.content, {
+      schema: yaml.JSON_SCHEMA,
+    }) as unknown
+    validateImportTree(parsed)
+    return parsed
   }
   catch {
     addWarning(warnings, file.name, 'Invalid OpenAPI file skipped')
@@ -84,6 +89,8 @@ function basename(path: string): string {
   return name.replace(/\.(?:json|ya?ml)$/i, '')
 }
 
+const UNSAFE_REF_SEGMENTS = new Set(['__proto__', 'constructor', 'prototype'])
+
 function resolveRef(root: UnknownRecord, value: unknown): unknown {
   if (!isRecord(value) || typeof value.$ref !== 'string')
     return value
@@ -97,7 +104,10 @@ function resolveRef(root: UnknownRecord, value: unknown): unknown {
       .reduce<unknown>((current, segment) => {
         if (!isRecord(current))
           return undefined
-        return current[segment.replace(/~1/g, '/').replace(/~0/g, '~')]
+        const key = segment.replace(/~1/g, '/').replace(/~0/g, '~')
+        if (UNSAFE_REF_SEGMENTS.has(key) || !Object.hasOwn(current, key))
+          return undefined
+        return current[key]
       }, root) ?? value
   )
 }
@@ -267,8 +277,14 @@ function pickMediaEntry(content: UnknownRecord): {
   return { media: firstEntry[1] as UnknownRecord, mediaType: firstEntry[0] }
 }
 
-function sampleFromSchema(schema: unknown): unknown {
-  if (!isRecord(schema))
+const MAX_SCHEMA_DEPTH = 16
+
+function sampleFromSchema(
+  schema: unknown,
+  depth = 0,
+  visited = new Set<unknown>(),
+): unknown {
+  if (!isRecord(schema) || depth >= MAX_SCHEMA_DEPTH || visited.has(schema))
     return ''
   if (schema.example !== undefined)
     return schema.example
@@ -277,18 +293,24 @@ function sampleFromSchema(schema: unknown): unknown {
   if (Array.isArray(schema.enum) && schema.enum.length > 0)
     return schema.enum[0]
 
-  if (schema.type === 'object' || isRecord(schema.properties)) {
-    const result: Record<string, unknown> = {}
-    if (isRecord(schema.properties)) {
-      for (const [key, property] of Object.entries(schema.properties)) {
-        result[key] = sampleFromSchema(property)
+  visited.add(schema)
+  try {
+    if (schema.type === 'object' || isRecord(schema.properties)) {
+      const result: Record<string, unknown> = {}
+      if (isRecord(schema.properties)) {
+        for (const [key, property] of Object.entries(schema.properties)) {
+          result[key] = sampleFromSchema(property, depth + 1, visited)
+        }
       }
+      return result
     }
-    return result
-  }
 
-  if (schema.type === 'array') {
-    return [sampleFromSchema(schema.items)]
+    if (schema.type === 'array') {
+      return [sampleFromSchema(schema.items, depth + 1, visited)]
+    }
+  }
+  finally {
+    visited.delete(schema)
   }
 
   if (schema.type === 'integer' || schema.type === 'number')

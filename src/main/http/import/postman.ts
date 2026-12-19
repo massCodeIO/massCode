@@ -252,16 +252,27 @@ function parseBody(
       bodyType: 'multipart',
       formData: asArray(rawBody.formdata)
         .filter(isRecord)
-        .map(entry => ({
-          enabled:
-            entry.disabled === true || entry.enabled === false
-              ? false
-              : undefined,
-          description: parseDescription(entry.description) || undefined,
-          key: asString(entry.key),
-          type: entry.type === 'file' ? 'file' : 'text',
-          value: asString(entry.src || entry.value),
-        })),
+        .map((entry) => {
+          const isFile = entry.type === 'file'
+          const rawValue = asString(entry.src || entry.value)
+          if (isFile && rawValue) {
+            addWarning(
+              warnings,
+              source,
+              `Local file path on multipart field "${asString(entry.key)}" was cleared; reselect file before sending`,
+            )
+          }
+          return {
+            enabled:
+              entry.disabled === true || entry.enabled === false
+                ? false
+                : undefined,
+            description: parseDescription(entry.description) || undefined,
+            key: asString(entry.key),
+            type: isFile ? 'file' : 'text',
+            value: isFile ? '' : rawValue,
+          }
+        }),
     }
   }
 
@@ -299,8 +310,16 @@ function parseBody(
   }
 
   if (mode === 'file') {
+    const filePath = isRecord(rawBody.file) ? asString(rawBody.file.src) : ''
+    if (filePath) {
+      addWarning(
+        warnings,
+        source,
+        'Local file body path was cleared; reselect file before sending',
+      )
+    }
     return {
-      body: isRecord(rawBody.file) ? asString(rawBody.file.src) : '',
+      body: '',
       bodyType: 'binary',
       formData: [],
     }

@@ -14,7 +14,7 @@ import type {
 } from '../../store/types/theme'
 import { homedir } from 'node:os'
 import path from 'node:path'
-import { BrowserWindow, ipcMain, shell } from 'electron'
+import { BrowserWindow, shell } from 'electron'
 import {
   ensureDirSync,
   existsSync,
@@ -31,6 +31,7 @@ import {
   createCommunityThemesService,
 } from '../../themes/community'
 import { importEsm, log } from '../../utils'
+import { handleTrustedIpc } from '../trustedSender'
 import '../../types'
 
 const THEMES_ROOT_DIR = path.join(homedir(), '.massCode')
@@ -528,7 +529,9 @@ export function startThemeWatcher(): void {
 }
 
 export function registerThemeHandlers() {
-  ipcMain.handle<null, void>('theme:sync', async (event) => {
+  const mainOnly = { mainWindowOnly: true } as const
+
+  handleTrustedIpc<null, void>('theme:sync', async (event) => {
     BrowserWindow.getAllWindows().forEach((window) => {
       if (
         !window.isDestroyed()
@@ -539,55 +542,67 @@ export function registerThemeHandlers() {
     })
   })
 
-  ipcMain.handle<null, ThemeListItem[]>('theme:list', async () => {
+  handleTrustedIpc<null, ThemeListItem[]>('theme:list', async () => {
     startThemeWatcher()
     return listThemes()
   })
 
-  ipcMain.handle<string, ThemeFile | null>('theme:get', async (_, payload) => {
+  handleTrustedIpc<string, ThemeFile | null>('theme:get', async (_, payload) => {
     startThemeWatcher()
     return getTheme(payload)
   })
 
-  ipcMain.handle('theme:open-dir', async () => {
-    startThemeWatcher()
-    await openThemesDir()
-  })
+  handleTrustedIpc(
+    'theme:open-dir',
+    async () => {
+      startThemeWatcher()
+      await openThemesDir()
+    },
+    mainOnly,
+  )
 
-  ipcMain.handle<null, string>('theme:create-template', async () => {
-    startThemeWatcher()
-    return createThemeTemplate()
-  })
+  handleTrustedIpc<null, string>(
+    'theme:create-template',
+    async () => {
+      startThemeWatcher()
+      return createThemeTemplate()
+    },
+    mainOnly,
+  )
 
-  ipcMain.handle<
-    CommunityThemeListPayload | null,
-    CommunityThemesCatalogResult
-  >('theme:community-list', async (_, payload) => {
-    startThemeWatcher()
-    return communityThemesService.fetchCommunityThemes(payload ?? {})
-  })
+  handleTrustedIpc<CommunityThemeListPayload | null, CommunityThemesCatalogResult>(
+    'theme:community-list',
+    async (_, payload) => {
+      startThemeWatcher()
+      return communityThemesService.fetchCommunityThemes(payload ?? {})
+    },
+    mainOnly,
+  )
 
-  ipcMain.handle<CommunityThemeInstallPayload, CommunityThemeInstallResult>(
+  handleTrustedIpc<CommunityThemeInstallPayload, CommunityThemeInstallResult>(
     'theme:community-install',
     async (_, payload) => {
       startThemeWatcher()
       return communityThemesService.installCommunityTheme(payload)
     },
+    mainOnly,
   )
 
-  ipcMain.handle<CommunityThemeUninstallPayload, CommunityThemeUninstallResult>(
+  handleTrustedIpc<CommunityThemeUninstallPayload, CommunityThemeUninstallResult>(
     'theme:community-uninstall',
     async (_, payload) => {
       startThemeWatcher()
       return communityThemesService.uninstallCommunityTheme(payload)
     },
+    mainOnly,
   )
 
-  ipcMain.handle<string, CommunityThemeSubmitResult>(
+  handleTrustedIpc<string, CommunityThemeSubmitResult>(
     'theme:community-prepare-submit',
     async (_, payload) => {
       startThemeWatcher()
       return communityThemesService.prepareCommunityThemeSubmission(payload)
     },
+    mainOnly,
   )
 }

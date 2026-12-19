@@ -5,15 +5,18 @@ import { saveRenderedArtifact } from '@/composables/useRenderedArtifactExport'
 import { i18n } from '@/electron'
 import domToImage from 'dom-to-image'
 import { FileDown, Maximize, Minus, Plus } from 'lucide-vue-next'
-import { Transformer } from 'markmap-lib'
 import { Markmap } from 'markmap-view'
+import {
+  createSafeMindmapTransformer,
+  transformSafeMindmap,
+} from './mindmapSecurity'
 
 const { selectedNote, selectedNoteRecordStatus } = useNotes()
 
 const mindmapRef = useTemplateRef('mindmapRef')
 const svgRef = useTemplateRef('svgRef')
 
-const transformer = new Transformer()
+const transformer = createSafeMindmapTransformer()
 
 let mm: Markmap | null = null
 
@@ -36,7 +39,10 @@ function update() {
     .then(async () => {
       if (revision !== renderRevision || !mm)
         return
-      const { root } = transformer.transform(snapshot.content || '# Empty')
+      const root = transformSafeMindmap<Parameters<Markmap['setData']>[0]>(
+        transformer,
+        snapshot.content || '# Empty',
+      )
       await mm.setData(root)
       await mm.fit()
       if (revision === renderRevision)

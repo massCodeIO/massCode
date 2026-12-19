@@ -1,9 +1,9 @@
 import type { EditorSettings } from '../../store/types'
 import type { PrettierOptions } from '../../types/ipc'
-import { ipcMain } from 'electron'
 import prettier from 'prettier'
 import { isCodeFormatterParser } from '../../../shared/codeFormatter'
 import { store } from '../../store'
+import { handleTrustedIpc } from '../trustedSender'
 
 export async function format(source: string, parser: string) {
   if (!isCodeFormatterParser(parser))
@@ -20,8 +20,12 @@ export async function format(source: string, parser: string) {
 }
 
 export function registerPrettierHandlers() {
-  ipcMain.handle<PrettierOptions>('prettier:format', (event, payload) => {
-    const { text, parser } = payload
-    return format(text, parser)
-  })
+  handleTrustedIpc<PrettierOptions>(
+    'prettier:format',
+    (event, payload) => {
+      const { text, parser } = payload
+      return format(text, parser)
+    },
+    { mainWindowOnly: true },
+  )
 }

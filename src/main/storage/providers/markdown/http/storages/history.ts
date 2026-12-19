@@ -80,7 +80,18 @@ export function createHttpHistoryStorage(): HttpHistoryStorage {
   function snapshotPath(entry: HttpHistoryRecord) {
     if (!entry.snapshotFile || !/^[a-f0-9-]+\.json$/.test(entry.snapshotFile))
       throw new Error('Invalid history snapshot')
-    return path.join(directory(entry.requestId), entry.snapshotFile)
+    const target = path.join(directory(entry.requestId), entry.snapshotFile)
+    try {
+      if (fs.lstatSync(target).isSymbolicLink()) {
+        throw new Error('Refusing symlink history snapshot')
+      }
+    }
+    catch (error) {
+      if ((error as NodeJS.ErrnoException)?.code !== 'ENOENT') {
+        throw error
+      }
+    }
+    return target
   }
 
   function readIndex(requestId: number | null): HttpHistoryRecord[] {
@@ -89,7 +100,9 @@ export function createHttpHistoryStorage(): HttpHistoryStorage {
     if (!fs.existsSync(file))
       return []
     const signature = indexSignature(file)
-    const entries = yaml.load(readVaultTextFileSync(file))
+    const entries = yaml.load(readVaultTextFileSync(file), {
+      schema: yaml.JSON_SCHEMA,
+    })
     if (!Array.isArray(entries))
       throw new Error('Invalid history index')
     const records = entries.map(entry =>

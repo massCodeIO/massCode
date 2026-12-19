@@ -406,48 +406,91 @@ function createHttpCapture(body: CaptureRequest): CaptureResponse {
   return { id, target: 'http' }
 }
 
-app.use(capturesDTO).post(
-  '/',
-  ({ body, headers, status }) => {
-    if (!isIntegrationTokenAuthorized(headers.authorization)) {
-      return status(401, { message: 'Unauthorized integration request' })
-    }
+const MAX_CAPTURE_BODY_BYTES = 2 * 1024 * 1024
 
-    const validationMessage = getCaptureValidationMessage(body)
-    if (validationMessage) {
-      return status(400, { message: validationMessage })
+app
+  .use(capturesDTO)
+  .onParse(async ({ request }, contentType) => {
+    if (!request.body) {
+      return undefined
     }
-
+    const reader = request.body.getReader()
+    const chunks: Uint8Array[] = []
+    let size = 0
     try {
-      const result
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) {
+          break
+        }
+        size += value.byteLength
+        if (size > MAX_CAPTURE_BODY_BYTES) {
+          void reader.cancel().catch(() => {})
+          throw Object.assign(
+            new Error('Capture payload exceeds the 2 MiB limit'),
+            { status: 413 },
+          )
+        }
+        chunks.push(value)
+      }
+    }
+    finally {
+      reader.releaseLock()
+    }
+    const merged = new Uint8Array(size)
+    let offset = 0
+    for (const chunk of chunks) {
+      merged.set(chunk, offset)
+      offset += chunk.byteLength
+    }
+    const text = new TextDecoder().decode(merged)
+    if (contentType?.includes('application/json')) {
+      return JSON.parse(text)
+    }
+    return text
+  })
+  .post(
+    '/',
+    ({ body, headers, status }) => {
+      if (!isIntegrationTokenAuthorized(headers.authorization)) {
+        return status(401, { message: 'Unauthorized integration request' })
+      }
+
+      const validationMessage = getCaptureValidationMessage(body)
+      if (validationMessage) {
+        return status(400, { message: validationMessage })
+      }
+
+      try {
+        const result
         = body.target === 'code'
           ? createCodeCapture(body)
           : body.target === 'notes'
             ? createNotesCapture(body)
             : createHttpCapture(body)
 
-      notifyStorageSynced()
+        notifyStorageSynced()
 
-      return result
-    }
-    catch (error) {
-      return mapStorageError(error)
-    }
-  },
-  {
-    body: 'captureRequest',
-    response: {
-      200: 'captureResponse',
-      400: commonMessageResponse,
-      401: commonMessageResponse,
-      404: commonMessageResponse,
-      409: commonMessageResponse,
-      500: commonMessageResponse,
+        return result
+      }
+      catch (error) {
+        return mapStorageError(error)
+      }
     },
-    detail: {
-      tags: ['Captures'],
+    {
+      body: 'captureRequest',
+      response: {
+        200: 'captureResponse',
+        400: commonMessageResponse,
+        401: commonMessageResponse,
+        404: commonMessageResponse,
+        409: commonMessageResponse,
+        500: commonMessageResponse,
+      },
+      detail: {
+        tags: ['Captures'],
+      },
     },
-  },
-)
+  )
 
 export default app

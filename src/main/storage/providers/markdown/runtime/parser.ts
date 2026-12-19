@@ -173,7 +173,7 @@ export function splitFrontmatter(source: string): {
     return { body: source, frontmatter: {}, hasFrontmatter: false }
   }
 
-  const parsed = yaml.load(match[1])
+  const parsed = yaml.load(match[1], { schema: yaml.JSON_SCHEMA })
 
   return {
     body: match[2] || '',

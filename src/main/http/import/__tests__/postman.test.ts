@@ -362,8 +362,13 @@ it('imports binary paths and API keys without discarding an explicit Authorizati
   ])
   expect(result.collections[0].requests[0]).toMatchObject({
     bodyType: 'binary',
-    body: '/local/file.bin',
+    body: '',
     auth: { type: 'apikey', key: 'X-Key', value: '{{token}}', in: 'header' },
     headers: [{ key: 'Authorization', value: 'custom' }],
   })
+  expect(result.warnings).toContainEqual(
+    expect.objectContaining({
+      message: 'Local file body path was cleared; reselect file before sending',
+    }),
+  )
 })

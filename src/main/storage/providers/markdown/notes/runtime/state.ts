@@ -1,4 +1,5 @@
 import type { NotesPaths, NotesState, NotesStateFile } from './types'
+import { isSafeRelativeVaultPath } from '../../runtime/shared/pathContainment'
 import { createStateAdapter } from '../../runtime/shared/stateAdapter'
 import {
   syncFolderIdByPathWithFolders,
@@ -69,7 +70,9 @@ const adapter = createStateAdapter<NotesState, NotesStateFile, NotesPaths>({
         : {}),
       folderUi: (raw.folderUi ?? {}) as NotesState['folderUi'],
       folders: legacyFolders,
-      notes: Array.isArray(raw.notes) ? raw.notes : [],
+      notes: Array.isArray(raw.notes)
+        ? raw.notes.filter(item => isSafeRelativeVaultPath(item?.filePath))
+        : [],
       tags: Array.isArray(raw.tags) ? raw.tags : [],
       version: typeof raw.version === 'number' ? raw.version : defaults.version,
     }

@@ -30,6 +30,7 @@ import {
   syncFoldersStateFromDiskAtRoot,
 } from './shared/folderSync'
 import { isCloudFileNotDownloadedError } from './shared/guardedRead'
+import { resolveVaultFilePath } from './shared/pathContainment'
 import { syncFolderUiWithFolders } from './shared/stateUtils'
 import { flushPendingStateWritesOrThrow } from './shared/stateWriter'
 import { createVaultReconciler } from './shared/vaultReconcile'
@@ -557,10 +558,10 @@ export function syncSnippetFileWithDisk(
     if (snippetId) {
       const ownerEntry = state.snippets.find(item => item.id === snippetId)
 
-      if (
-        ownerEntry
-        && !fs.pathExistsSync(path.join(paths.vaultPath, ownerEntry.filePath))
-      ) {
+      const ownerPath = ownerEntry
+        ? resolveVaultFilePath(paths.vaultPath, ownerEntry.filePath)
+        : null
+      if (ownerEntry && (!ownerPath || !fs.pathExistsSync(ownerPath))) {
         ownerEntry.filePath = normalizedFilePath
         snippetIndexItem = ownerEntry
       }

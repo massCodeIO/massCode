@@ -1,9 +1,19 @@
 import { EventEmitter } from 'node:events'
 import { Readable } from 'node:stream'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { setTrustedIpcContext } from '../../trustedSender'
 import { formatHttpRequestError, registerHttpHandlers } from '../http'
 
-const event = { sender: Object.assign(new EventEmitter(), { id: 1 }) }
+const mainFrame = { url: 'http://localhost:5177/' }
+const sender = Object.assign(new EventEmitter(), { id: 1, mainFrame })
+const event = { sender, senderFrame: mainFrame }
+
+beforeEach(() => {
+  setTrustedIpcContext({
+    getMainWebContents: () => sender as any,
+    rendererUrl: 'http://localhost:5177',
+  })
+})
 
 const { AgentMock, handleMock, requestMock } = vi.hoisted(() => ({
   AgentMock: class {

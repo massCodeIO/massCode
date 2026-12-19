@@ -3,20 +3,28 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import yaml from 'js-yaml'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { setTrustedIpcContext } from '../../trustedSender'
 
-const registeredHandlers = new Map<string, (...args: any[]) => unknown>()
-const handle = vi.fn(
-  (channel: string, handler: (...args: any[]) => unknown) => {
-    registeredHandlers.set(channel, handler)
-  },
-)
-const getVaultPath = vi.fn(() => '/fallback-vault')
-const createDrawing = vi.fn(() => ({
-  id: 'Untitled',
-  name: 'Untitled',
-  createdAt: 1,
-  updatedAt: 1,
-}))
+const mainFrame = { url: 'http://localhost:5177/' }
+const sender = { id: 1, mainFrame }
+const trustedEvent = { sender, senderFrame: mainFrame }
+
+const { createDrawing, getVaultPath, handle, registeredHandlers } = vi.hoisted(() => {
+  const registeredHandlers = new Map<string, (...args: any[]) => unknown>()
+  const handle = vi.fn(
+    (channel: string, handler: (...args: any[]) => unknown) => {
+      registeredHandlers.set(channel, handler)
+    },
+  )
+  const getVaultPath = vi.fn(() => '/fallback-vault')
+  const createDrawing = vi.fn(() => ({
+    id: 'Untitled',
+    name: 'Untitled',
+    createdAt: 1,
+    updatedAt: 1,
+  }))
+  return { createDrawing, getVaultPath, handle, registeredHandlers }
+})
 
 vi.mock('electron', () => ({
   ipcMain: {
@@ -54,6 +62,10 @@ vi.mock('../../../store', () => ({
 beforeEach(() => {
   registeredHandlers.clear()
   vi.clearAllMocks()
+  setTrustedIpcContext({
+    getMainWebContents: () => sender as any,
+    rendererUrl: 'http://localhost:5177',
+  })
 })
 
 describe('registerSpacesHandlers', () => {
@@ -63,7 +75,7 @@ describe('registerSpacesHandlers', () => {
     registerSpacesHandlers()
 
     const result = await registeredHandlers.get('spaces:drawings:create')?.(
-      undefined,
+      trustedEvent,
       null,
     )
 
@@ -97,7 +109,7 @@ describe('registerSpacesHandlers', () => {
       createdAt: 2,
       updatedAt: 2,
     }
-    const read = () => registeredHandlers.get('spaces:math:read')?.(undefined)
+    const read = () => registeredHandlers.get('spaces:math:read')?.(trustedEvent)
     const write = registeredHandlers.get('spaces:math:write')
 
     try {
@@ -121,7 +133,7 @@ describe('registerSpacesHandlers', () => {
         yaml.dump({ sheets: [nextExternalSheetA, sheetB], activeSheetId: 'a' }),
       )
       getVaultPath.mockReturnValueOnce(vaultPath)
-      write?.(undefined, [
+      write?.(trustedEvent, [
         { type: 'select', id: 'b' },
         {
           type: 'edit',

@@ -1,7 +1,7 @@
-import path from 'node:path'
 import fs from 'fs-extra'
 import { rememberAppFileChange } from './appChanges'
 import { assertEntityContentAvailable } from './cloudGuards'
+import { resolveVaultFilePath } from './pathContainment'
 
 interface EntityIndexLike {
   filePath: string
@@ -215,7 +215,10 @@ interface EntityDeleteInput<
 }
 
 function removeFileIfExists(rootPath: string, filePath: string): void {
-  const absolutePath = path.join(rootPath, filePath)
+  const absolutePath = resolveVaultFilePath(rootPath, filePath)
+  if (!absolutePath) {
+    return
+  }
   if (fs.pathExistsSync(absolutePath)) {
     fs.removeSync(absolutePath)
     rememberAppFileChange(absolutePath)

@@ -610,7 +610,15 @@ function parseMultipartField(
       )
     }
 
-    return { key, type: 'file', value: filePath }
+    if (filePath) {
+      addWarning(
+        warnings,
+        source,
+        `Local file path on multipart field "${key}" was cleared; reselect file before sending`,
+      )
+    }
+
+    return { key, type: 'file', value: '' }
   }
 
   if (entry.allowFilePrefix && rawValue.startsWith('<')) {
@@ -684,10 +692,10 @@ function resolveBodyFromData(
     addWarning(
       warnings,
       source,
-      'Local file body path imported as binary; verify path before sending',
+      'Local file body path was cleared; reselect file before sending',
     )
     return {
-      body: dataArgs[0]!.value.slice(1),
+      body: '',
       bodyType: 'binary',
       formData: [],
     }

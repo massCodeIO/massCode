@@ -1,3 +1,4 @@
+import process from 'node:process'
 import { app as electronApp } from 'electron'
 import { Elysia } from 'elysia'
 import { store } from '../store'
@@ -14,6 +15,8 @@ export async function initApi(sessionToken: string) {
 
   createApiApp(
     {
+      enableSwagger:
+        !electronApp.isPackaged && process.env.NODE_ENV === 'development',
       port,
       sessionToken,
       version: electronApp.getVersion(),

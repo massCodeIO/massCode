@@ -1,9 +1,19 @@
 import { EventEmitter } from 'node:events'
 import { Readable } from 'node:stream'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { setTrustedIpcContext } from '../../trustedSender'
 import { registerHttpHandlers, resolveEnvironment } from '../http'
 
-const event = { sender: Object.assign(new EventEmitter(), { id: 1 }) }
+const mainFrame = { url: 'http://localhost:5177/' }
+const sender = Object.assign(new EventEmitter(), { id: 1, mainFrame })
+const event = { sender, senderFrame: mainFrame }
+
+beforeEach(() => {
+  setTrustedIpcContext({
+    getMainWebContents: () => sender as any,
+    rendererUrl: 'http://localhost:5177',
+  })
+})
 
 const SECRET_VALUE = 'ab+cd/ef=gh ij'
 const SECRET_HOST = 'secret-host.internal'
@@ -291,7 +301,7 @@ describe('set-secret ordering', () => {
     environmentSecretKeysMock.mockReturnValue(['API_KEY'])
     revealSecretMock.mockReturnValue('old-value')
 
-    const result = await getHandler('spaces:http:set-secret')(null, {
+    const result = await getHandler('spaces:http:set-secret')(event, {
       environmentId: 1,
       key: 'API_KEY',
       value: 'new-value',
@@ -308,7 +318,7 @@ describe('set-secret ordering', () => {
       throw new Error('flush failed')
     })
 
-    const result = await getHandler('spaces:http:set-secret')(null, {
+    const result = await getHandler('spaces:http:set-secret')(event, {
       environmentId: 1,
       key: 'API_KEY',
       value: 'new-value',
@@ -374,7 +384,7 @@ describe('delete-secret', () => {
       throw new Error('local store failed')
     })
 
-    const result = await getHandler('spaces:http:delete-secret')(null, {
+    const result = await getHandler('spaces:http:delete-secret')(event, {
       environmentId: 1,
       key: 'API_KEY',
     })
@@ -396,7 +406,7 @@ describe('unprotect-secret', () => {
   })
 
   it('persists plaintext metadata before deleting ciphertext', async () => {
-    const result = await getHandler('spaces:http:unprotect-secret')(null, {
+    const result = await getHandler('spaces:http:unprotect-secret')(event, {
       environmentId: 1,
       key: 'API_KEY',
     })
@@ -418,7 +428,7 @@ describe('unprotect-secret', () => {
       throw new Error('flush failed')
     })
 
-    const result = await getHandler('spaces:http:unprotect-secret')(null, {
+    const result = await getHandler('spaces:http:unprotect-secret')(event, {
       environmentId: 1,
       key: 'API_KEY',
     })
@@ -432,7 +442,7 @@ describe('unprotect-secret', () => {
       throw new Error('local store failed')
     })
 
-    const result = await getHandler('spaces:http:unprotect-secret')(null, {
+    const result = await getHandler('spaces:http:unprotect-secret')(event, {
       environmentId: 1,
       key: 'API_KEY',
     })

@@ -402,7 +402,7 @@ function readFrontmatter(source: string): {
   }
 
   try {
-    const parsed = yaml.load(match[1])
+    const parsed = yaml.load(match[1], { schema: yaml.JSON_SCHEMA })
     return {
       frontmatter:
         parsed && typeof parsed === 'object'
@@ -831,7 +831,9 @@ function readNotesFolderIdFromMetadata(metaPath: string): number | null {
   }
 
   try {
-    const parsed = yaml.load(fs.readFileSync(metaPath, 'utf8')) as {
+    const parsed = yaml.load(fs.readFileSync(metaPath, 'utf8'), {
+      schema: yaml.JSON_SCHEMA,
+    }) as {
       id?: unknown
     } | null
     return normalizeId(parsed?.id)

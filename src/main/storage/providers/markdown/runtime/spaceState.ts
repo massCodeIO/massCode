@@ -14,7 +14,7 @@ export function readSpaceState<T>(
   const pending = pendingStateWriteByPath.get(statePath)
   if (pending !== undefined) {
     try {
-      const parsed = yaml.load(pending)
+      const parsed = yaml.load(pending, { schema: yaml.JSON_SCHEMA })
       return parsed && typeof parsed === 'object' ? (parsed as T) : null
     }
     catch {
@@ -28,7 +28,7 @@ export function readSpaceState<T>(
   const cached = stateContentCacheByPath.get(statePath)
   if (cached !== undefined) {
     try {
-      const parsed = yaml.load(cached)
+      const parsed = yaml.load(cached, { schema: yaml.JSON_SCHEMA })
       return parsed && typeof parsed === 'object' ? (parsed as T) : null
     }
     catch {
@@ -45,7 +45,7 @@ export function readSpaceState<T>(
     // потому что null здесь означал бы «state нет» и привёл бы к записи
     // дефолтного state поверх ещё не скачанной облачной версии.
     const content = readVaultTextFileSync(statePath)
-    const parsed = yaml.load(content)
+    const parsed = yaml.load(content, { schema: yaml.JSON_SCHEMA })
     if (options?.fresh && (!parsed || typeof parsed !== 'object')) {
       throw new Error(`Invalid space state: ${statePath}`)
     }

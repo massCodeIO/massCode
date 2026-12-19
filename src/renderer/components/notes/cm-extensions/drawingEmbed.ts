@@ -1,3 +1,7 @@
+import {
+  sanitizeSvgElement,
+  stripUnsafeDrawingElements,
+} from '@/components/drawings/drawingSecurity'
 import { DRAWINGS_CHANGED_EVENT } from '@/composables'
 import { i18n, ipc } from '@/electron'
 import { openDrawingTarget } from '@/ipc/listeners/deepLinks'
@@ -93,10 +97,11 @@ async function createDrawingSvg(
       exportBackground: false,
       exportWithDarkMode: isDark,
     },
-    elements: scene.elements,
+    elements: stripUnsafeDrawingElements(scene.elements),
     files: scene.files,
   })
 
+  sanitizeSvgElement(svg)
   svg.style.maxWidth = '100%'
   svg.style.height = 'auto'
 

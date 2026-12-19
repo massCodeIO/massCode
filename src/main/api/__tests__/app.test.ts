@@ -207,8 +207,16 @@ describe('local API security policy', () => {
     expect(context.snippets.getSnippets).not.toHaveBeenCalled()
   })
 
-  it('leaves Swagger GET and HEAD public but not non-read methods', async () => {
-    const app = createApiApp({ port, sessionToken, version: 'test' })
+  it('disables Swagger by default and allows GET/HEAD only when enableSwagger is true', async () => {
+    const defaultApp = createApiApp({ port, sessionToken, version: 'test' })
+    expect((await defaultApp.handle(request('/swagger/json'))).status).toBe(401)
+
+    const app = createApiApp({
+      enableSwagger: true,
+      port,
+      sessionToken,
+      version: 'test',
+    })
 
     const getResponse = await app.handle(request('/swagger/json'))
     const headResponse = await app.handle(
@@ -220,7 +228,7 @@ describe('local API security policy', () => {
 
     expect(getResponse.status).toBe(200)
     expect(headResponse.status).toBe(200)
-    expect(postResponse.status).toBe(404)
+    expect(postResponse.status).toBe(401)
   })
 
   it.each(['/captures', '/captures/'])(
@@ -255,10 +263,68 @@ describe('local API security policy', () => {
       request('/captures/', { method: 'GET' }),
     )
 
-    expect(otherPath.status).toBe(404)
+    expect(otherPath.status).toBe(401)
     expect(otherPath.headers.has('access-control-allow-origin')).toBe(false)
-    expect(getCapture.status).toBe(404)
+    expect(getCapture.status).toBe(401)
     expect(getCapture.headers.has('access-control-allow-origin')).toBe(false)
+  })
+
+  it('rejects invalid DTO body with 401 before body parsing or validation', async () => {
+    const app = createApiApp({ port, sessionToken, version: 'test' })
+    const response = await app.handle(
+      request('/snippets', {
+        body: JSON.stringify({ totallyInvalid: true }),
+        headers: {
+          'authorization': 'Bearer invalid',
+          'content-type': 'application/json',
+        },
+        method: 'POST',
+      }),
+    )
+
+    expect(response.status).toBe(401)
+  })
+
+  it('rejects oversized capture bodies with 413', async () => {
+    const app = createApiApp({ port, sessionToken, version: 'test' })
+    const oversized = JSON.stringify({
+      target: 'code',
+      title: 'x',
+      content: 'a'.repeat(2 * 1024 * 1024 + 64),
+    })
+    const response = await app.handle(
+      request('/captures', {
+        body: oversized,
+        headers: {
+          'authorization': 'Bearer integration-token',
+          'content-length': String(oversized.length),
+          'content-type': 'application/json',
+        },
+        method: 'POST',
+      }),
+    )
+
+    expect(response.status).toBe(413)
+  })
+
+  it('rate limits repeated unauthorized requests with 429', async () => {
+    const app = createApiApp({
+      port,
+      rateLimit: true,
+      sessionToken,
+      version: 'test',
+    })
+    let lastStatus = 0
+    for (let i = 0; i < 61; i++) {
+      const response = await app.handle(
+        request('/snippets', {
+          headers: { authorization: 'Bearer wrong' },
+        }),
+      )
+      lastStatus = response.status
+    }
+
+    expect(lastStatus).toBe(429)
   })
 
   it('keeps capture POST behind the integration token check', async () => {

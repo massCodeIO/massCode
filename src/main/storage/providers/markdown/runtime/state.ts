@@ -8,6 +8,7 @@ import {
   invalidateRuntimeSearchIndex,
   updateRuntimeSearchIndex,
 } from './search'
+import { isSafeRelativeVaultPath } from './shared/pathContainment'
 import { createStateAdapter } from './shared/stateAdapter'
 import {
   syncFolderIdByPathWithFolders,
@@ -72,7 +73,11 @@ const adapter = createStateAdapter<MarkdownState, MarkdownStateFile, Paths>({
         : {}),
       folderUi: (raw.folderUi ?? {}) as MarkdownState['folderUi'],
       folders: legacyFolders,
-      snippets: Array.isArray(raw.snippets) ? raw.snippets : [],
+      snippets: Array.isArray(raw.snippets)
+        ? raw.snippets.filter(item =>
+            isSafeRelativeVaultPath(item?.filePath),
+          )
+        : [],
       tags: Array.isArray(raw.tags) ? raw.tags : [],
       version: typeof raw.version === 'number' ? raw.version : defaults.version,
     }

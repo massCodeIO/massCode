@@ -1,6 +1,6 @@
 import type { Channel } from '../types/ipc'
 import type { MainMenuContext } from '../types/menu'
-import { BrowserWindow, ipcMain } from 'electron'
+import { BrowserWindow } from 'electron'
 import { updateMainMenu } from '../menu/main'
 import { registerDialogHandlers } from './handlers/dialog'
 import { registerFsHandlers } from './handlers/fs'
@@ -10,6 +10,7 @@ import { registerPrettierHandlers } from './handlers/prettier'
 import { registerSpacesHandlers } from './handlers/spaces'
 import { registerSystemHandlers } from './handlers/system'
 import { registerThemeHandlers } from './handlers/theme'
+import { onTrustedIpc } from './trustedSender'
 
 export function send(channel: Channel, payload?: unknown) {
   BrowserWindow.getFocusedWindow()?.webContents.send(channel, payload)
@@ -25,7 +26,11 @@ export function registerIPC() {
   registerHttpHandlers()
   registerHttpPreviewHandlers()
 
-  ipcMain.on('main-menu:update-context', (_, payload: MainMenuContext) => {
-    updateMainMenu(payload)
-  })
+  onTrustedIpc(
+    'main-menu:update-context',
+    (_, payload: MainMenuContext) => {
+      updateMainMenu(payload)
+    },
+    { mainWindowOnly: true },
+  )
 }

@@ -5,6 +5,7 @@ import { useHttpApp, useHttpRequests } from '@/composables'
 import { useDateFormat } from '@/composables/useDateFormat'
 import { useNavigationHistory } from '@/composables/useNavigationHistory'
 import { i18n } from '@/electron'
+import { createDragGhostElement } from '@/utils/dragGhost'
 import { onClickOutside } from '@vueuse/core'
 import { CloudDownload } from 'lucide-vue-next'
 
@@ -75,23 +76,10 @@ function onDragStart(event: DragEvent) {
 
   event.dataTransfer?.setData('requestIds', JSON.stringify(ids))
 
-  const el = document.createElement('div')
-
-  if (selectedRequestIds.value.length > 1) {
-    el.className
-      = 'fixed left-[-100%] text-foreground truncate max-w-[200px] flex items-center'
-    el.id = 'ghost'
-    el.innerHTML = `
-      <span class="rounded-full bg-primary text-white px-2 py-0.5 text-xs ml-3">
-        ${selectedRequestIds.value.length}
-      </span>
-    `
-  }
-  else {
-    el.className = 'fixed left-[-100%] text-foreground truncate max-w-[200px]'
-    el.id = 'ghost'
-    el.innerHTML = props.request.name
-  }
+  const el = createDragGhostElement(
+    props.request.name,
+    selectedRequestIds.value.length,
+  )
 
   document.body.appendChild(el)
   event.dataTransfer?.setDragImage(el, 0, 0)

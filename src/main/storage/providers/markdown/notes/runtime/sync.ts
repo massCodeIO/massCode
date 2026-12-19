@@ -441,6 +441,34 @@ function isTechnicalNotesDirectory(directoryPath: string): boolean {
   )
 }
 
+function isSameNumberArray(a: number[], b: number[]): boolean {
+  if (a.length !== b.length)
+    return false
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i])
+      return false
+  }
+  return true
+}
+
+function isSameMarkdownNote(a: MarkdownNote, b: MarkdownNote): boolean {
+  return (
+    a.id === b.id
+    && a.name === b.name
+    && a.description === b.description
+    && a.content === b.content
+    && a.folderId === b.folderId
+    && a.isFavorites === b.isFavorites
+    && a.isDeleted === b.isDeleted
+    && Boolean(a.pendingCloudDownload) === Boolean(b.pendingCloudDownload)
+    && a.createdAt === b.createdAt
+    && a.updatedAt === b.updatedAt
+    && a.filePath === b.filePath
+    && isSameNumberArray(a.tags, b.tags)
+    && JSON.stringify(a.properties) === JSON.stringify(b.properties)
+  )
+}
+
 export function syncNoteFileWithDisk(
   paths: NotesPaths,
   changedFilePath: string,
@@ -509,6 +537,11 @@ export function syncNoteFileWithDisk(
 
   let noteIndexItem
     = noteIndexInState !== -1 ? state.notes[noteIndexInState] : null
+  const previousFilePath = noteIndexItem?.filePath
+  const previousMeta = noteIndexItem?.meta
+  const previousNote = noteIndexItem
+    ? cache.noteById.get(noteIndexItem.id)
+    : undefined
 
   if (!noteIndexItem) {
     const frontmatterId = readNoteIdFromFrontmatter(noteAbsolutePath)
@@ -563,6 +596,7 @@ export function syncNoteFileWithDisk(
     return null
   }
 
+  let syncedStats: { mtimeMs: number, size: number } | null = null
   if (!syncedNote.pendingCloudDownload) {
     // Заметка гидрирована: применяются rewrite'ы ссылок, отложенные на
     // время докачки (rename/move, случившиеся, пока тело было в облаке).
@@ -571,10 +605,29 @@ export function syncNoteFileWithDisk(
     // Индекс метаданных обновляется по реально прочитанному файлу (stat
     // берётся после возможной записи отложенного rewrite), чтобы следующий
     // холодный старт собрал запись без чтения.
-    const syncedStats = getFileAvailability(noteAbsolutePath).stats
-    if (syncedStats) {
-      noteIndexItem.meta = buildNoteIndexMetadata(syncedNote, syncedStats)
-    }
+    syncedStats = getFileAvailability(noteAbsolutePath).stats
+  }
+
+  const metaUnchanged
+    = syncedNote.pendingCloudDownload
+      || (syncedStats !== null
+        && previousMeta !== undefined
+        && previousMeta.mtimeMs === syncedStats.mtimeMs
+        && previousMeta.size === syncedStats.size)
+
+  if (
+    noteIndexInState !== -1
+    && previousNote
+    && previousFilePath === normalizedFilePath
+    && syncedNote.id <= state.counters.noteId
+    && metaUnchanged
+    && isSameMarkdownNote(previousNote, syncedNote)
+  ) {
+    return cache
+  }
+
+  if (!syncedNote.pendingCloudDownload && syncedStats) {
+    noteIndexItem.meta = buildNoteIndexMetadata(syncedNote, syncedStats)
   }
 
   const noteIndexInRuntime = notes.findIndex(

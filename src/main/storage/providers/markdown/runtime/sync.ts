@@ -467,6 +467,48 @@ function commitRuntimeCache(cache: MarkdownRuntimeCache): MarkdownRuntimeCache {
   return runtimeRef.cache
 }
 
+function isSameSnippetNumberArray(a: number[], b: number[]): boolean {
+  if (a.length !== b.length)
+    return false
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i])
+      return false
+  }
+  return true
+}
+
+function isSameMarkdownSnippet(a: MarkdownSnippet, b: MarkdownSnippet): boolean {
+  if (
+    a.id !== b.id
+    || a.name !== b.name
+    || a.description !== b.description
+    || a.folderId !== b.folderId
+    || a.isFavorites !== b.isFavorites
+    || a.isDeleted !== b.isDeleted
+    || Boolean(a.pendingCloudDownload) !== Boolean(b.pendingCloudDownload)
+    || a.createdAt !== b.createdAt
+    || a.updatedAt !== b.updatedAt
+    || a.filePath !== b.filePath
+    || !isSameSnippetNumberArray(a.tags, b.tags)
+    || a.contents.length !== b.contents.length
+  ) {
+    return false
+  }
+  for (let i = 0; i < a.contents.length; i += 1) {
+    const ac = a.contents[i]
+    const bc = b.contents[i]
+    if (
+      ac.id !== bc.id
+      || ac.label !== bc.label
+      || ac.language !== bc.language
+      || ac.value !== bc.value
+    ) {
+      return false
+    }
+  }
+  return true
+}
+
 export function syncSnippetFileWithDisk(
   paths: Paths,
   changedFilePath: string,
@@ -536,6 +578,11 @@ export function syncSnippetFileWithDisk(
 
   let snippetIndexItem
     = snippetIndexInState !== -1 ? state.snippets[snippetIndexInState] : null
+  const previousFilePath = snippetIndexItem?.filePath
+  const previousMeta = snippetIndexItem?.meta
+  const existingSnippet = snippetIndexItem
+    ? snippets.find(snippet => snippet.id === snippetIndexItem!.id)
+    : undefined
 
   if (!snippetIndexItem) {
     const frontmatterId = readFrontmatterIdFromSnippetFile(snippetAbsolutePath)
@@ -600,12 +647,31 @@ export function syncSnippetFileWithDisk(
     return null
   }
 
+  const syncedStats = changedFileAvailability.stats
+  const metaUnchanged
+    = syncedSnippet.pendingCloudDownload
+      || (syncedStats !== null
+        && previousMeta !== undefined
+        && previousMeta.mtimeMs === syncedStats.mtimeMs
+        && previousMeta.size === syncedStats.size)
+
+  if (
+    snippetIndexInState !== -1
+    && existingSnippet
+    && previousFilePath === normalizedFilePath
+    && syncedSnippet.id <= state.counters.snippetId
+    && metaUnchanged
+    && isSameMarkdownSnippet(existingSnippet, syncedSnippet)
+  ) {
+    return cache
+  }
+
   // Индекс метаданных обновляется по реально прочитанному файлу, чтобы
   // следующий холодный старт собрал запись без чтения.
-  if (!syncedSnippet.pendingCloudDownload && changedFileAvailability.stats) {
+  if (!syncedSnippet.pendingCloudDownload && syncedStats) {
     snippetIndexItem.meta = buildSnippetIndexMetadata(
       syncedSnippet,
-      changedFileAvailability.stats,
+      syncedStats,
     )
   }
 

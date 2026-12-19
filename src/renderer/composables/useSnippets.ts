@@ -169,6 +169,49 @@ const selectedSnippets = computed(() => {
   return source.filter(s => targetIds.has(s.id))
 })
 
+function isSameSnippetTagIds(a: number[], b: number[]): boolean {
+  if (a.length !== b.length)
+    return false
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i])
+      return false
+  }
+  return true
+}
+
+function isSameSnippetFullRecord(
+  a: SnippetFullRecord,
+  b: SnippetFullRecord,
+): boolean {
+  if (
+    a.id !== b.id
+    || a.name !== b.name
+    || a.description !== b.description
+    || a.folderId !== b.folderId
+    || a.isFavorites !== b.isFavorites
+    || a.isDeleted !== b.isDeleted
+    || Boolean(a.pendingCloudDownload) !== Boolean(b.pendingCloudDownload)
+    || a.updatedAt !== b.updatedAt
+    || !isSameSnippetTagIds(a.tags, b.tags)
+    || a.contents.length !== b.contents.length
+  ) {
+    return false
+  }
+  for (let i = 0; i < a.contents.length; i += 1) {
+    const ac = a.contents[i]
+    const bc = b.contents[i]
+    if (
+      ac.id !== bc.id
+      || ac.label !== bc.label
+      || ac.language !== bc.language
+      || ac.value !== bc.value
+    ) {
+      return false
+    }
+  }
+  return true
+}
+
 async function refreshSelectedSnippet(
   canApply?: () => boolean,
 ): Promise<boolean | undefined> {
@@ -215,6 +258,15 @@ async function refreshSelectedSnippet(
       ) {
         finishBenchmark('superseded')
         return refreshSelectedSnippet(canApply)
+      }
+      if (
+        canApply
+        && selectedSnippetRecord.value
+        && isSameSnippetFullRecord(selectedSnippetRecord.value, data)
+      ) {
+        selectedSnippetRecordStatus.value = 'ready'
+        finishBenchmark()
+        return true
       }
       const maxContentIndex = Math.max(0, data.contents.length - 1)
       const currentContentId

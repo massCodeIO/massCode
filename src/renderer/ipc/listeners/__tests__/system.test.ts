@@ -35,6 +35,10 @@ async function setup(
   const flushSnippetUpdates = vi.fn(async () => undefined)
   const flushPendingNoteContent = vi.fn(async () => undefined)
   const flushNoteUpdates = vi.fn(async () => undefined)
+  const refreshSelectedNote = vi.fn(async () => undefined)
+  const hasBusyNoteContentUpdates = vi.fn(() => false)
+  const refreshSelectedSnippet = vi.fn(async () => undefined)
+  const hasBusyContentUpdates = vi.fn(() => false)
   const ipcSend = vi.fn()
 
   vi.doMock('@/composables', () => ({
@@ -101,8 +105,8 @@ async function setup(
     }),
     useNotes: () => ({
       getNotes,
-      refreshSelectedNote: vi.fn(async () => undefined),
-      hasBusyNoteContentUpdates: vi.fn(() => false),
+      refreshSelectedNote,
+      hasBusyNoteContentUpdates,
     }),
     useNotesApp: () => ({
       isNotesSpaceInitialized,
@@ -126,12 +130,12 @@ async function setup(
     useSnippets: () => ({
       selectSnippet: vi.fn(),
       getSnippets,
-      refreshSelectedSnippet: vi.fn(async () => undefined),
+      refreshSelectedSnippet,
       selectFirstSnippet: vi.fn(),
       displayedSnippets,
     }),
     useSnippetUpdate: () => ({
-      hasBusyContentUpdates: vi.fn(() => false),
+      hasBusyContentUpdates,
       flushPendingUpdates: flushSnippetUpdates,
     }),
     useSonner: () => ({
@@ -198,7 +202,11 @@ async function setup(
     getNotes,
     getNoteTags,
     getSnippets,
+    hasBusyContentUpdates,
+    hasBusyNoteContentUpdates,
     refreshHttpSpaceFromDisk,
+    refreshSelectedNote,
+    refreshSelectedSnippet,
     ipcHandlers,
     ipcSend,
     isCodeSpaceInitialized,
@@ -308,6 +316,50 @@ describe('registerSystemListeners', () => {
     expect(context.isHttpSpaceInitialized.value).toBe(false)
     expect(context.getFolders).not.toHaveBeenCalled()
     expect(context.getNoteFolders).not.toHaveBeenCalled()
+  })
+
+  it('ignores storage sync events for unrelated spaces', async () => {
+    const context = await setup('notes')
+
+    context.ipcHandlers.get('system:storage-synced')?.(undefined, {
+      spaces: ['code'],
+    })
+    await vi.advanceTimersByTimeAsync(300)
+
+    expect(context.isCodeSpaceInitialized.value).toBe(false)
+    expect(context.isNotesSpaceInitialized.value).toBe(true)
+    expect(context.getNotes).not.toHaveBeenCalled()
+    expect(context.refreshSelectedNote).not.toHaveBeenCalled()
+  })
+
+  it('passes guarded canApply callbacks to refreshSelectedNote and refreshSelectedSnippet', async () => {
+    const notesContext = await setup('notes')
+    notesContext.ipcHandlers.get('system:storage-synced')?.(undefined, {
+      spaces: ['notes'],
+    })
+    await vi.advanceTimersByTimeAsync(300)
+
+    expect(notesContext.refreshSelectedNote).toHaveBeenCalledTimes(1)
+    const noteCanApply = notesContext.refreshSelectedNote.mock
+      .calls[0]?.[0] as unknown as (() => boolean) | undefined
+    expect(typeof noteCanApply).toBe('function')
+    expect(noteCanApply?.()).toBe(true)
+    notesContext.hasBusyNoteContentUpdates.mockReturnValue(true)
+    expect(noteCanApply?.()).toBe(false)
+
+    const codeContext = await setup('code')
+    codeContext.ipcHandlers.get('system:storage-synced')?.(undefined, {
+      spaces: ['code'],
+    })
+    await vi.advanceTimersByTimeAsync(300)
+
+    expect(codeContext.refreshSelectedSnippet).toHaveBeenCalledTimes(1)
+    const snippetCanApply = codeContext.refreshSelectedSnippet.mock
+      .calls[0]?.[0] as unknown as (() => boolean) | undefined
+    expect(typeof snippetCanApply).toBe('function')
+    expect(snippetCanApply?.()).toBe(true)
+    codeContext.hasBusyContentUpdates.mockReturnValue(true)
+    expect(snippetCanApply?.()).toBe(false)
   })
 })
 

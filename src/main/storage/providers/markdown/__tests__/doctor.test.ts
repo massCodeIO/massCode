@@ -10,9 +10,17 @@ import {
   previewVaultDoctorAsync,
 } from '../doctor'
 import { resetHttpRuntimeCache } from '../http/runtime'
-import { resetNotesRuntimeCache } from '../notes/runtime'
+import {
+  getNotesPaths,
+  resetNotesRuntimeCache,
+  syncNotesRuntimeWithDisk,
+} from '../notes/runtime'
 import { waitForNotesAssetsMigrationForTests } from '../notes/runtime/assetsMigration'
-import { resetRuntimeCache } from '../runtime'
+import {
+  getPaths,
+  resetRuntimeCache,
+  syncRuntimeWithDisk,
+} from '../runtime'
 import { setDatalessProbeForTests } from '../runtime/shared/cloudFiles'
 
 let tempVaultPath = ''
@@ -720,5 +728,87 @@ describe('vault doctor', () => {
     ) as { sheets: Array<{ id: string }> }
 
     expect(new Set(repaired.sheets.map(sheet => sheet.id)).size).toBe(2)
+  })
+
+  it('persists assigned ids into frontmatter of new id-less snippet and note files during sync', async () => {
+    writeFile(
+      'code/.masscode/inbox/iOS Snippet.md',
+      [
+        '---',
+        'contents:',
+        '- label: Main',
+        '  language: swift',
+        'createdAt: 1766200000000',
+        'description: null',
+        'folderId: null',
+        'isDeleted: 0',
+        'isFavorites: 1',
+        'name: iOS Snippet',
+        'tags: []',
+        'updatedAt: 1766200000000',
+        '---',
+        '',
+        '## Fragment: Main',
+        '```swift',
+        'print("hello")',
+        '```',
+      ].join('\n'),
+    )
+    writeFile(
+      'notes/.masscode/inbox/iOS Task.md',
+      [
+        '---',
+        'createdAt: 1766200000000',
+        'description: null',
+        'folderId: null',
+        'isDeleted: 0',
+        'isFavorites: 0',
+        'name: iOS Task',
+        'tags: []',
+        'updatedAt: 1766200000000',
+        'type: task',
+        'status: todo',
+        'priority: medium',
+        'due: \'2026-12-31\'',
+        'x_custom: keep-me',
+        '---',
+        'Ship 1.0',
+      ].join('\n'),
+    )
+
+    syncRuntimeWithDisk(getPaths(tempVaultPath))
+    syncNotesRuntimeWithDisk(getNotesPaths(tempVaultPath), {
+      scheduleAssetsMigration: false,
+    })
+
+    const snippetRaw = fs.readFileSync(
+      path.join(tempVaultPath, 'code/.masscode/inbox/iOS Snippet.md'),
+      'utf8',
+    )
+    const noteRaw = fs.readFileSync(
+      path.join(tempVaultPath, 'notes/.masscode/inbox/iOS Task.md'),
+      'utf8',
+    )
+    const snippetFm = yaml.load(
+      snippetRaw.match(/^---\r?\n([\s\S]*?)\r?\n---/)![1],
+    ) as Record<string, unknown>
+    const noteFm = yaml.load(
+      noteRaw.match(/^---\r?\n([\s\S]*?)\r?\n---/)![1],
+    ) as Record<string, unknown>
+
+    expect(typeof snippetFm.id).toBe('number')
+    expect((snippetFm.id as number) > 0).toBe(true)
+    expect(typeof noteFm.id).toBe('number')
+    expect((noteFm.id as number) > 0).toBe(true)
+    expect(noteFm.due).toBe('2026-12-31')
+    expect(noteFm.x_custom).toBe('keep-me')
+
+    const doctor = await previewVaultDoctorAsync({
+      spaces: ['code', 'notes'],
+    })
+    expect(doctor.notReady).toBeFalsy()
+    expect(doctor.conflictGroups).toEqual([])
+    expect(doctor.warnings).toEqual([])
+    expect(doctor.items).toEqual([])
   })
 })

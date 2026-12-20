@@ -289,7 +289,8 @@ export function readSnippetFromFileWithMetadata(
     ),
   }
 
-  if (!hasFrontmatter) {
+  const hasValidFrontmatterId = normalizeNumber(frontmatter.id) > 0
+  if (!hasFrontmatter || !hasValidFrontmatterId) {
     writeSnippetToFile(paths, snippet, { skipIfUnavailable: true })
   }
 

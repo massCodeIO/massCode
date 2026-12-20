@@ -1,0 +1,41 @@
+---
+title: Privacy Policy
+description: Privacy Policy for massCode for iOS & iPadOS — zero data collection, local-first Markdown Vault, optional iCloud Drive sync, and StoreKit 2 one-time purchase.
+---
+
+# Privacy Policy — massCode for iOS & iPadOS
+
+**Effective date:** December 20, 2026
+
+massCode for iOS & iPadOS ("massCode") is a local-first companion app for your massCode Markdown Vault. **We do not collect your personal data.**
+
+## Data Collection
+
+massCode does **not** collect, store, sell, or share any personal information:
+
+- No user accounts or sign-in required.
+- No analytics, telemetry, or usage tracking.
+- No advertising SDKs or cross-app tracking.
+- No third-party crash-reporting SDKs.
+- No massCode backend servers receive your snippets, notes, tasks, or metadata.
+
+## Your Vault & iCloud Drive
+
+All snippets, Markdown notes, tasks, folders, and attachments remain strictly on your device or in the storage location you choose (such as your private iCloud Drive folder or a folder selected through the Files app, including providers such as Working Copy).
+
+When you enable **iCloud Drive**, synchronization is handled directly by Apple under [Apple's Privacy Policy](https://www.apple.com/legal/privacy/). We have no access to your iCloud Drive files or Apple Account.
+
+Security-scoped folder bookmarks and local widget preview caches are stored on-device inside the private App Group container (`group.io.masscode.ios`) so the app, Share Extension, and widgets can work together.
+
+## Share Extension & Widgets
+
+Items captured via the Share Extension are saved directly into your Vault. Recent item previews for Home Screen and Lock Screen widgets stay inside the local App Group container on your device.
+
+## In-App Purchases
+
+The optional one-time **massCode Pro** unlock is processed exclusively by Apple via StoreKit 2. We never receive or store payment details or billing information.
+
+## Contact
+
+- **Email:** [reshetov.art@gmail.com](mailto:reshetov.art@gmail.com)
+- **Support:** [GitHub Discussions](https://github.com/massCodeIO/massCode/discussions)

@@ -304,7 +304,7 @@ export default defineConfig({
     ],
 
     footer: {
-      message: 'massCode · <a href="https://github.com/massCodeIO/massCode/blob/main/LICENSE">AGPL v3</a>',
+      message: 'massCode · <a href="https://github.com/massCodeIO/massCode/blob/main/LICENSE">AGPL v3</a> · <a href="/privacy/">Privacy</a>',
       copyright: '© 2019–present <a href="https://antonreshetov.com/">Anton Reshetov</a>',
     },
 

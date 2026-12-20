@@ -560,7 +560,9 @@ export function readNoteFromFile(
     updatedAt: normalizeTimestamp(fm.updatedAt, timestampFallbacks.updatedAt),
   }
 
-  if (!hasFrontmatter) {
+  const hasValidFrontmatterId
+    = typeof fm.id === 'number' && Number.isInteger(fm.id) && fm.id > 0
+  if (!hasFrontmatter || !hasValidFrontmatterId) {
     writeNoteToFile(paths, note, { skipIfUnavailable: true })
   }
 

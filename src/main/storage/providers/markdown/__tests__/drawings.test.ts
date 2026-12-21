@@ -261,6 +261,7 @@ describe('drawings storage', () => {
   it('remembers own writes for watcher echo suppression', async () => {
     const record = await createDrawing(vaultPath, 'Echo')
     await writeDrawing(vaultPath, record.id, '{}')
+    const drawingFilePath = path.join(vaultPath, 'drawings', 'Echo.excalidraw')
 
     expect(
       wasRecentAppDrawingChange(vaultPath, 'drawings/Echo.excalidraw'),
@@ -268,6 +269,15 @@ describe('drawings storage', () => {
     expect(
       wasRecentAppDrawingChange(vaultPath, 'drawings/Other.excalidraw'),
     ).toBe(false)
+
+    // External modification within TTL changes the file signature, so it is no longer treated as an echo.
+    fs.writeFileSync(drawingFilePath, '{"external":true}', 'utf8')
+    expect(
+      wasRecentAppDrawingChange(vaultPath, 'drawings/Echo.excalidraw'),
+    ).toBe(false)
+
+    const entries = await fs.readdir(path.join(vaultPath, 'drawings'))
+    expect(entries.some(name => name.endsWith('.tmp'))).toBe(false)
   })
 
   it('sanitizes invalid drawing names', () => {

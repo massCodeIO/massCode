@@ -49,6 +49,19 @@ export function getWatchPathSpaceId(
   return firstSegment && SPACE_IDS.has(firstSegment) ? firstSegment : null
 }
 
+function isTransientOrOsNoiseName(segment: string): boolean {
+  const lower = segment.toLowerCase()
+  return (
+    lower === '.ds_store'
+    || lower === 'thumbs.db'
+    || lower === 'desktop.ini'
+    || lower.startsWith('._')
+    || lower.endsWith('.tmp')
+    || lower.endsWith('.icloud')
+    || (lower.startsWith('.') && lower.endsWith('.nosync'))
+  )
+}
+
 export function shouldIgnoreWatchPath(
   watchRootPath: string,
   watchPath: string,
@@ -56,6 +69,10 @@ export function shouldIgnoreWatchPath(
   const relativePath = normalizeRelativeWatchPath(watchRootPath, watchPath)
   if (!relativePath) {
     return false
+  }
+
+  if (relativePath.split('/').some(isTransientOrOsNoiseName)) {
+    return true
   }
 
   const basename = path.posix.basename(relativePath)
@@ -164,4 +181,90 @@ export function toNotesRelativePath(relativePath: string): string | null {
   }
 
   return relativePath.slice(notesPrefix.length)
+}
+
+export function isCodeSyncRelevantPath(relativePath: string): boolean {
+  const sub = toCodeRelativePath(relativePath)
+  if (!sub) {
+    return false
+  }
+
+  const lower = sub.toLowerCase()
+  const base = path.posix.basename(lower)
+  return (
+    lower.endsWith('.md')
+    || lower === '.masscode/state.json'
+    || base === '.meta.yaml'
+    || base === '.masscode-folder.yml'
+    || base === '.icon.png'
+  )
+}
+
+export function isNotesSyncRelevantPath(relativePath: string): boolean {
+  const sub = toNotesRelativePath(relativePath)
+  if (!sub) {
+    return false
+  }
+
+  const lower = sub.toLowerCase()
+  const base = path.posix.basename(lower)
+  return (
+    lower.endsWith('.md')
+    || lower === '.masscode/state.json'
+    || base === '.meta.yaml'
+    || base === '.icon.png'
+    || lower.startsWith('assets/')
+  )
+}
+
+export function isHttpSyncRelevantPath(relativePath: string): boolean {
+  if (!isHttpWatchPath(relativePath)) {
+    return false
+  }
+
+  const lower = relativePath.toLowerCase()
+  const httpPrefix = `${HTTP_SPACE_ID}/`
+  if (!lower.startsWith(httpPrefix)) {
+    return false
+  }
+
+  const sub = lower.slice(httpPrefix.length)
+  const base = path.posix.basename(sub)
+  return (
+    sub.endsWith('.md')
+    || sub === '.state.yaml'
+    || base === '.icon.png'
+    || sub.startsWith('.history/')
+  )
+}
+
+export function isMathSyncRelevantPath(relativePath: string): boolean {
+  return relativePath.toLowerCase() === `${MATH_SPACE_ID}/.state.yaml`
+}
+
+export function isDrawingsSyncRelevantPath(relativePath: string): boolean {
+  if (!isDrawingsWatchPath(relativePath)) {
+    return false
+  }
+
+  const lower = relativePath.toLowerCase()
+  const base = path.posix.basename(lower)
+  return base.endsWith('.excalidraw') && !base.startsWith('.')
+}
+
+export function isSpaceSyncRelevantPath(relativePath: string): boolean {
+  switch (getWatchPathSpaceId(relativePath)) {
+    case CODE_SPACE_ID:
+      return isCodeSyncRelevantPath(relativePath)
+    case NOTES_SPACE_ID:
+      return isNotesSyncRelevantPath(relativePath)
+    case HTTP_SPACE_ID:
+      return isHttpSyncRelevantPath(relativePath)
+    case MATH_SPACE_ID:
+      return isMathSyncRelevantPath(relativePath)
+    case DRAWINGS_SPACE_ID:
+      return isDrawingsSyncRelevantPath(relativePath)
+    default:
+      return false
+  }
 }

@@ -1,14 +1,20 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-const mock = vi.hoisted(() => ({ patch: vi.fn() }))
+const mock = vi.hoisted(() => ({
+  bumpNoteSaveRevision: vi.fn(),
+  markUserEdit: vi.fn(),
+  patch: vi.fn(),
+}))
 vi.mock('@/composables/useStorageMutation', () => ({
   markPersistedStorageMutation: vi.fn(),
+  markUserEdit: mock.markUserEdit,
 }))
 vi.mock('@/utils', () => ({ isRetriableSaveError: () => false }))
 vi.mock('~/renderer/services/api', () => ({
   api: { notes: { patchNotesByIdContent: mock.patch } },
 }))
 vi.mock('../useNotes', () => ({
+  bumpNoteSaveRevision: mock.bumpNoteSaveRevision,
   notes: { value: [] },
   selectedNoteRecord: { value: undefined },
 }))
@@ -95,4 +101,28 @@ it('flushes all pending and in-flight notes and tolerates partial failures', asy
     ['2', { content: 'failing' }],
     ['3', { content: 'debounced' }],
   ])
+})
+
+it('marks user edit, reports queued busy state, bumps revision, and clears pending drafts', async () => {
+  mock.patch.mockResolvedValue(undefined)
+  const {
+    clearPendingNoteContent,
+    flushNoteContent,
+    hasBusyNoteContentUpdates,
+    updateNoteContent,
+  } = (await import('../useNoteContent')).useNoteContent()
+
+  expect(hasBusyNoteContentUpdates()).toBe(false)
+  updateNoteContent(7, 'draft')
+  expect(mock.markUserEdit).toHaveBeenCalledOnce()
+  expect(hasBusyNoteContentUpdates()).toBe(true)
+
+  clearPendingNoteContent()
+  expect(hasBusyNoteContentUpdates()).toBe(false)
+  await vi.advanceTimersByTimeAsync(1000)
+  expect(mock.patch).not.toHaveBeenCalled()
+
+  updateNoteContent(7, 'saved')
+  await flushNoteContent(7)
+  expect(mock.bumpNoteSaveRevision).toHaveBeenCalledWith(7)
 })

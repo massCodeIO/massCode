@@ -7,6 +7,7 @@ import {
   isManagedNotesAssetsPath,
   isMathWatchPath,
   isNotesWatchPath,
+  isSpaceSyncRelevantPath,
   normalizeRelativeWatchPath,
   shouldIgnoreWatchPath,
   toCodeRelativePath,
@@ -97,5 +98,45 @@ describe('watcher routing', () => {
     expect(toCodeRelativePath('code')).toBe(null)
     expect(toCodeRelativePath('code/folder/demo.md')).toBe('folder/demo.md')
     expect(toCodeRelativePath('notes/demo.md')).toBe(null)
+  })
+
+  it('ignores OS, temp, and cloud-stub noise inside space directories', () => {
+    expect(shouldIgnoreWatchPath(vaultRoot, '/vault/code/.DS_Store')).toBe(true)
+    expect(shouldIgnoreWatchPath(vaultRoot, '/vault/notes/Thumbs.db')).toBe(true)
+    expect(shouldIgnoreWatchPath(vaultRoot, '/vault/http/desktop.ini')).toBe(true)
+    expect(shouldIgnoreWatchPath(vaultRoot, '/vault/code/._demo.md')).toBe(true)
+    expect(
+      shouldIgnoreWatchPath(vaultRoot, '/vault/notes/.Note.md.abc123.tmp'),
+    ).toBe(true)
+    expect(shouldIgnoreWatchPath(vaultRoot, '/vault/code/.demo.md.icloud')).toBe(
+      true,
+    )
+    expect(shouldIgnoreWatchPath(vaultRoot, '/vault/notes/.cache.nosync')).toBe(
+      true,
+    )
+    expect(shouldIgnoreWatchPath(vaultRoot, '/vault/code/.gitkeep')).toBe(false)
+    expect(shouldIgnoreWatchPath(vaultRoot, '/vault/notes/.obsidian')).toBe(
+      false,
+    )
+  })
+
+  it('classifies space-relevant file paths for sync filtering', () => {
+    expect(isSpaceSyncRelevantPath('code/demo.md')).toBe(true)
+    expect(isSpaceSyncRelevantPath('code/.masscode/state.json')).toBe(true)
+    expect(isSpaceSyncRelevantPath('code/Folder/.meta.yaml')).toBe(true)
+    expect(isSpaceSyncRelevantPath('code/Folder/.icon.png')).toBe(true)
+    expect(isSpaceSyncRelevantPath('code/.gitkeep')).toBe(false)
+    expect(isSpaceSyncRelevantPath('notes/.obsidian')).toBe(false)
+    expect(isSpaceSyncRelevantPath('notes/note.md')).toBe(true)
+    expect(isSpaceSyncRelevantPath('notes/assets/pic.png')).toBe(true)
+    expect(isSpaceSyncRelevantPath('notes/stray.txt')).toBe(false)
+    expect(isSpaceSyncRelevantPath('http/.state.yaml')).toBe(true)
+    expect(isSpaceSyncRelevantPath('http/.history/1/index.yaml')).toBe(true)
+    expect(isSpaceSyncRelevantPath('http/API/List.md')).toBe(true)
+    expect(isSpaceSyncRelevantPath('http/stray.png')).toBe(false)
+    expect(isSpaceSyncRelevantPath('math/.state.yaml')).toBe(true)
+    expect(isSpaceSyncRelevantPath('math/other.yaml')).toBe(false)
+    expect(isSpaceSyncRelevantPath('drawings/Scene.excalidraw')).toBe(true)
+    expect(isSpaceSyncRelevantPath('drawings/.hidden.excalidraw')).toBe(false)
   })
 })

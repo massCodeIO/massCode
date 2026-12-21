@@ -96,4 +96,5 @@ export function writeNotesFolderMetadataFile(
   writeFileAtomicSync(metaPath, nextContent)
   markAppWrittenFileAsLocal(metaPath)
   rememberAppFileChange(metaPath)
+  rememberAppFileChange(folderAbsPath)
 }

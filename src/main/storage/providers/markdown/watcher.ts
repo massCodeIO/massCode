@@ -4,6 +4,7 @@ import type { StorageSyncedSpace } from './runtime/shared/vaultReconcile'
 import path from 'node:path'
 import { importEsm, log } from '../../../utils'
 import {
+  clearResolvedFailedCloudPath,
   configureCloudDownloads,
   getPendingCloudPaths,
   resetCloudDownloads,
@@ -59,6 +60,7 @@ import {
   isManagedNotesAssetsPath,
   isMathWatchPath,
   isNotesWatchPath,
+  isSpaceSyncRelevantPath,
   normalizeRelativeWatchPath,
   shouldIgnoreWatchPath,
   toCodeRelativePath,
@@ -182,6 +184,10 @@ function scheduleStateSync(
     return
   }
 
+  if (changedPath && !forceFullSync && !isSpaceSyncRelevantPath(changedPath)) {
+    return
+  }
+
   const changedNotesPath = isNotesWatchPath(changedPath)
   const changedCodePath = isCodeWatchPath(changedPath)
   const changedMathPath = isMathWatchPath(changedPath)
@@ -194,13 +200,21 @@ function scheduleStateSync(
   // caches were already updated by the storage layer before the write.
   const isAppEcho
     = changedPath !== null
-      && (!forceFullSync
-        || changedPath === 'http/.history'
-        || changedPath.startsWith('http/.history/'))
-      && (changedNotesPath || changedCodePath || changedHttpPath)
+      && (changedNotesPath
+        || changedCodePath
+        || changedHttpPath
+        || changedMathPath)
       && wasRecentAppFileChange(path.join(vaultRootPath, changedPath))
+  const isDrawingEcho
+    = changedPath !== null
+      && changedDrawingsPath
+      && wasRecentAppDrawingChange(vaultRootPath, changedPath)
 
-  if (changedNotesPath && !isAppEcho) {
+  if (isAppEcho || isDrawingEcho) {
+    return
+  }
+
+  if (changedNotesPath) {
     const changedNoteRelativePath
       = changedPath && !forceFullSync ? toNotesRelativePath(changedPath) : null
 
@@ -219,16 +233,11 @@ function scheduleStateSync(
     hasPendingMathSync = true
   }
 
-  if (changedHttpPath && !isAppEcho) {
+  if (changedHttpPath) {
     hasPendingHttpSync = true
   }
 
-  if (
-    changedDrawingsPath
-    && !(changedPath && wasRecentAppDrawingChange(vaultRootPath, changedPath))
-  ) {
-    // Echoes of the app's own drawing writes are skipped entirely:
-    // re-syncing them would only re-read data the renderer already has.
+  if (changedDrawingsPath) {
     hasPendingDrawingsSync = true
   }
 
@@ -254,11 +263,9 @@ function scheduleStateSync(
     }
   }
   else if (changedCodeRelativePath) {
-    if (!isAppEcho) {
-      pendingCodeFilePaths.add(changedCodeRelativePath)
-      if (pendingCodeFilePaths.size > MAX_PENDING_SYNC_FILE_PATHS) {
-        hasPendingFullSync = true
-      }
+    pendingCodeFilePaths.add(changedCodeRelativePath)
+    if (pendingCodeFilePaths.size > MAX_PENDING_SYNC_FILE_PATHS) {
+      hasPendingFullSync = true
     }
   }
   else if (!changedNotesPath) {
@@ -393,35 +400,122 @@ function scheduleCloudRefresh(
     try {
       const codeResult = refreshPendingSnippetFiles(paths)
       const notesResult = refreshPendingNoteFiles(notesPaths)
-      if (codeResult.changed)
-        changedSpaces.push('code')
-      if (notesResult.changed)
-        changedSpaces.push('notes')
-      remaining = codeResult.remaining + notesResult.remaining
-
-      // HTTP не хранит pending-флаг на записях (пропущенный файл просто
-      // отсутствует в state): если среди недокачанных путей есть ставший
-      // доступным http-файл, пересобираем http-пространство целиком.
-      // path.sep, а не '/': на Windows абсолютные пути используют '\'.
-      const pendingHttpPaths = getPendingCloudPaths().filter(candidatePath =>
-        candidatePath.startsWith(`${httpPaths.httpRoot}${path.sep}`),
-      )
+      let codeChanged = codeResult.changed
+      let notesChanged = notesResult.changed
       let hasReadyHttpFile = false
-      let remainingHttp = 0
-      for (const candidatePath of pendingHttpPaths) {
-        if (getFileAvailability(candidatePath).isCloudPlaceholder) {
-          remainingHttp += 1
+      let hasReadyDrawingFile = false
+      let remainingExtra = 0
+
+      // HTTP и drawings не хранят pending-флаг на записях, а новые
+      // недокачанные code/notes файлы могут отсутствовать в индексе (их
+      // frontmatter-id был unreadable). Также очищаем failedAtByPath для
+      // файлов, которые облако материализовало позже — иначе HTTP делал бы
+      // полный ресинк каждые 3 с до истечения 10-минутного cooldown.
+      const codeCache = peekRuntimeCache()
+      const notesCache = peekNotesRuntimeCache()
+      for (const candidatePath of getPendingCloudPaths()) {
+        const rel = normalizeRelativeWatchPath(vaultRootPath, candidatePath)
+        if (!rel) {
+          continue
         }
-        else {
-          hasReadyHttpFile = true
+
+        const availability = getFileAvailability(candidatePath)
+
+        if (isHttpWatchPath(rel)) {
+          if (availability.isCloudPlaceholder) {
+            remainingExtra += 1
+          }
+          else {
+            clearResolvedFailedCloudPath(candidatePath)
+            hasReadyHttpFile = true
+          }
+        }
+        else if (isDrawingsWatchPath(rel)) {
+          if (availability.isCloudPlaceholder) {
+            remainingExtra += 1
+          }
+          else {
+            clearResolvedFailedCloudPath(candidatePath)
+            hasReadyDrawingFile = true
+          }
+        }
+        else if (isCodeWatchPath(rel)) {
+          const codeRel = toCodeRelativePath(rel)
+          const indexedEntry = codeRel
+            ? codeCache?.state.snippets.find(item => item.filePath === codeRel)
+            : undefined
+          const isTrackedPending = indexedEntry
+            ? Boolean(
+                codeCache?.snippetById.get(indexedEntry.id)
+                  ?.pendingCloudDownload,
+              )
+            : false
+
+          if (availability.isCloudPlaceholder) {
+            if (!isTrackedPending) {
+              remainingExtra += 1
+            }
+          }
+          else {
+            clearResolvedFailedCloudPath(candidatePath)
+            if (
+              codeRel
+              && codeRel.toLowerCase().endsWith('.md')
+              && !indexedEntry
+            ) {
+              const beforeCodeCache = peekRuntimeCache()
+              const nextCodeCache = syncSnippetFileWithDisk(paths, codeRel)
+              if (nextCodeCache && nextCodeCache !== beforeCodeCache) {
+                codeChanged = true
+              }
+            }
+          }
+        }
+        else if (isNotesWatchPath(rel)) {
+          const noteRel = toNotesRelativePath(rel)
+          const indexedEntry = noteRel
+            ? notesCache?.state.notes.find(item => item.filePath === noteRel)
+            : undefined
+          const isTrackedPending = indexedEntry
+            ? Boolean(
+                notesCache?.noteById.get(indexedEntry.id)?.pendingCloudDownload,
+              )
+            : false
+
+          if (availability.isCloudPlaceholder) {
+            if (!isTrackedPending) {
+              remainingExtra += 1
+            }
+          }
+          else {
+            clearResolvedFailedCloudPath(candidatePath)
+            if (
+              noteRel
+              && noteRel.toLowerCase().endsWith('.md')
+              && !indexedEntry
+            ) {
+              const beforeNotesCache = peekNotesRuntimeCache()
+              const nextNotesCache = syncNoteFileWithDisk(notesPaths, noteRel)
+              if (nextNotesCache && nextNotesCache !== beforeNotesCache) {
+                notesChanged = true
+              }
+            }
+          }
         }
       }
 
+      if (codeChanged)
+        changedSpaces.push('code')
+      if (notesChanged)
+        changedSpaces.push('notes')
       if (hasReadyHttpFile) {
         syncHttpRuntimeWithDisk(httpPaths)
         changedSpaces.push('http')
       }
-      remaining += remainingHttp
+      if (hasReadyDrawingFile) {
+        changedSpaces.push('drawings')
+      }
+      remaining = codeResult.remaining + notesResult.remaining + remainingExtra
     }
     catch (error) {
       log('storage:markdown:cloud-refresh', error)
@@ -560,7 +654,7 @@ function initializeMarkdownWatcher(vaultRootPath: string): void {
         vaultRootPath,
         paths,
         relativeWatchPath,
-        isNotesWatchPath(relativeWatchPath),
+        false,
       )
     },
     onQueueActivity: () => {

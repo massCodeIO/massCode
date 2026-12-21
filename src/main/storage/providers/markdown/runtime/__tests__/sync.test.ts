@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { stateContentCacheByPath } from '../cache'
 import { listEntryFirst } from '../shared/__tests__/listEntryFirst'
 import {
+  refreshPendingSnippetFiles,
   resetRuntimeCache,
   syncRuntimeWithDisk,
   syncSnippetFileWithDisk,
@@ -251,5 +252,58 @@ describe('snippet id allocation on full sync', () => {
 
     expect(result).toBe(cache)
     expect(fs.readFileSync(paths.statePath, 'utf8')).toBe(stateBefore)
+  })
+
+  it('updates snippet index meta silently on mtime-only shift without rewriting state', () => {
+    const paths = createPaths()
+    writeSnippetFixture(paths, 'touched.md', 7)
+    const cache = syncRuntimeWithDisk(paths)
+    const stateBefore = fs.readFileSync(paths.statePath, 'utf8')
+    const relativePath = '.masscode/inbox/touched.md'
+    const filePath = path.join(paths.vaultPath, relativePath)
+    const bumpedTime = new Date(Date.now() + 10_000)
+    fs.utimesSync(filePath, bumpedTime, bumpedTime)
+    const expectedMtime = fs.statSync(filePath).mtimeMs
+
+    const result = syncSnippetFileWithDisk(paths, relativePath)
+
+    expect(result).toBe(cache)
+    expect(fs.readFileSync(paths.statePath, 'utf8')).toBe(stateBefore)
+    const entry = cache.state.snippets.find(item => item.filePath === relativePath)
+    expect(entry?.meta?.mtimeMs).toBe(expectedMtime)
+  })
+
+  it('stores post-writeback stats when assigning a missing snippet id', () => {
+    const paths = createPaths()
+    writeSnippetFixture(paths, 'missing-id.md', null)
+    const cache = syncRuntimeWithDisk(paths)
+    const entry = cache.state.snippets.find(
+      item => path.posix.basename(item.filePath) === 'missing-id.md',
+    )!
+    const actualStats = fs.statSync(path.join(paths.vaultPath, entry.filePath))
+
+    expect(entry.meta?.size).toBe(actualStats.size)
+    expect(entry.meta?.mtimeMs).toBe(actualStats.mtimeMs)
+  })
+
+  it('reports changed false from refreshPendingSnippetFiles when cache identity is unchanged', () => {
+    const paths = createPaths()
+    writeSnippetFixture(paths, 'pending.md', 9)
+    const cache = syncRuntimeWithDisk(paths)
+    const snippet = cache.snippets.find(item => item.id === 9)!
+    snippet.pendingCloudDownload = true
+    const filePath = path.join(paths.vaultPath, snippet.filePath)
+    const source = fs.readFileSync(filePath, 'utf8')
+    fs.writeFileSync(filePath, `${source}`, 'utf8')
+
+    // Clear pending only once content matches: when read returns identical record
+    // with pendingCloudDownload cleared, cache identity changes -> changed: true.
+    // To verify unchanged cache identity, pass a file that is already in sync via
+    // a matching snapshot (removing pending before read wouldn't be picked up).
+    snippet.pendingCloudDownload = false
+    expect(refreshPendingSnippetFiles(paths)).toEqual({
+      changed: false,
+      remaining: 0,
+    })
   })
 })

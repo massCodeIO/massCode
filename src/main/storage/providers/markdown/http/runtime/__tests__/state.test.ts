@@ -3,7 +3,10 @@ import os from 'node:os'
 import path from 'node:path'
 import fs from 'fs-extra'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { pendingStateWriteByPath } from '../../../runtime/cache'
+import {
+  pendingStateWriteByPath,
+  stateContentCacheByPath,
+} from '../../../runtime/cache'
 import {
   resetCloudFileExemptions,
   setDatalessProbeForTests,
@@ -14,15 +17,46 @@ import {
   loadHttpState,
   saveHttpStateImmediate,
 } from '../state'
+import { resetHttpRuntimeCache, syncHttpRuntimeWithDisk } from '../sync'
 
 vi.mock('../../../cloudDownloads', () => ({
   enqueueCloudDownload: vi.fn(),
   prioritizeCloudDownload: vi.fn(),
 }))
 
+vi.mock('electron-store', () => {
+  class MockStore {
+    private state: Record<string, unknown>
+
+    constructor(options?: { defaults?: Record<string, unknown> }) {
+      this.state = { ...(options?.defaults || {}) }
+    }
+
+    get(key?: string): unknown {
+      if (!key) {
+        return this.state
+      }
+      return this.state[key]
+    }
+
+    set(key: string, value: unknown): void {
+      this.state[key] = value
+    }
+  }
+
+  return { default: MockStore }
+})
+
+vi.mock('electron', () => ({
+  app: {
+    getPath: () => os.tmpdir(),
+  },
+}))
+
 const tempDirs: string[] = []
 
 afterEach(() => {
+  resetHttpRuntimeCache()
   resetStateWriter()
   resetCloudFileExemptions()
   setDatalessProbeForTests(null)
@@ -71,5 +105,44 @@ describe('saveHttpStateImmediate', () => {
     ).toThrow('HTTP_STATE_FLUSH_UNRESOLVED')
     expect(pendingStateWriteByPath.has(statePath)).toBe(true)
     expect(fs.readFileSync(statePath, 'utf8')).toBe('cloud state')
+  })
+
+  it('bypasses stale cached content in loadHttpState and tolerates malformed YAML', () => {
+    const httpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'http-state-cache-'))
+    tempDirs.push(httpRoot)
+    const paths = { httpRoot, statePath: path.join(httpRoot, '.state.yaml') }
+    fs.writeFileSync(paths.statePath, 'version: 2\nactiveEnvironmentId: 1\n')
+    expect(loadHttpState(paths).activeEnvironmentId).toBe(1)
+
+    // External update on disk while stateContentCacheByPath still holds old YAML
+    stateContentCacheByPath.set(
+      paths.statePath,
+      'version: 2\nactiveEnvironmentId: 1\n',
+    )
+    fs.writeFileSync(paths.statePath, 'version: 2\nactiveEnvironmentId: 42\n')
+    expect(loadHttpState(paths).activeEnvironmentId).toBe(42)
+
+    fs.writeFileSync(paths.statePath, ': : [invalid yaml')
+    expect(loadHttpState(paths).activeEnvironmentId).toBeNull()
+  })
+
+  it('stores post-writeback stats when reconcileRequests assigns a missing request id', () => {
+    const httpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'http-state-stats-'))
+    tempDirs.push(httpRoot)
+    const paths = { httpRoot, statePath: path.join(httpRoot, '.state.yaml') }
+    const requestPath = path.join(httpRoot, 'Ping.md')
+    fs.writeFileSync(
+      requestPath,
+      '---\nname: Ping\nmethod: GET\nurl: https://example.com\n---\n',
+      'utf8',
+    )
+
+    const cache = syncHttpRuntimeWithDisk(paths)
+    const entry = cache.state.requests.find(item => item.filePath === 'Ping.md')!
+    const actualStats = fs.statSync(requestPath)
+
+    expect(entry.id).toBeGreaterThan(0)
+    expect(entry.meta?.size).toBe(actualStats.size)
+    expect(entry.meta?.mtimeMs).toBe(actualStats.mtimeMs)
   })
 })

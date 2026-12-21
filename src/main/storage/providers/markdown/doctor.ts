@@ -1025,7 +1025,9 @@ function readNormalizedMathState(): {
   state: MathNotebookStore
 } {
   const statePath = getMathStatePath()
-  const raw = readSpaceState<Partial<MathNotebookStore>>(statePath)
+  const raw = readSpaceState<Partial<MathNotebookStore>>(statePath, {
+    bypassCache: true,
+  })
   const usedIds = new Set<string>()
   let changed = false
   const sheets: MathSheet[] = []

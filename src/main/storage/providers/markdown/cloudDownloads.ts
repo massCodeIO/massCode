@@ -180,8 +180,17 @@ export function prioritizeCloudDownload(absolutePath: string): void {
     queue.unshift(entry)
   }
 
+  onQueueActivity?.()
   broadcastStatus()
   processQueue()
+}
+
+export function clearResolvedFailedCloudPath(absolutePath: string): void {
+  const removedFailed = failedAtByPath.delete(absolutePath)
+  immediateCompletionsByPath.delete(absolutePath)
+  if (removedFailed) {
+    broadcastStatus()
+  }
 }
 
 function isICloudPath(absolutePath: string): boolean {

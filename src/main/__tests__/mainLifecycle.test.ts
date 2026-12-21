@@ -9,6 +9,10 @@ const context = vi.hoisted(() => {
     appHandlers,
     appQuit: vi.fn(),
     cleanupDockBadge: vi.fn(),
+    flushPendingStateWrites: vi.fn(() => ({
+      errors: [],
+      unresolvedPaths: [],
+    })),
     log: vi.fn(),
     setQuitting: vi.fn(),
     stopBuiltinModel: vi.fn(),
@@ -41,6 +45,9 @@ vi.mock('electron', () => ({
   Menu: {
     setApplicationMenu: vi.fn(),
   },
+  powerMonitor: {
+    on: vi.fn(),
+  },
   protocol: {
     handle: vi.fn(),
   },
@@ -60,6 +67,10 @@ vi.mock('../dockBadge', () => ({
   refreshDockBadge: vi.fn(),
 }))
 vi.mock('../folderIcons', () => ({ resolveFolderIconResponse: vi.fn() }))
+vi.mock('../globalPicker', () => ({
+  disposeGlobalPicker: vi.fn(),
+  initGlobalPicker: vi.fn(),
+}))
 vi.mock('../ipc', () => ({ registerIPC: vi.fn() }))
 vi.mock('../ipc/handlers/theme', () => ({
   startThemeWatcher: vi.fn(),
@@ -82,6 +93,9 @@ vi.mock('../storage/providers/markdown/notes/runtime', () => ({
 }))
 vi.mock('../storage/providers/markdown/runtime/paths', () => ({
   getVaultPath: vi.fn(),
+}))
+vi.mock('../storage/providers/markdown/runtime/shared/stateWriter', () => ({
+  flushPendingStateWrites: context.flushPendingStateWrites,
 }))
 vi.mock('../storage/providers/markdown/runtime/spaces', () => ({
   ensureFlatSpacesLayout: vi.fn(),
@@ -176,6 +190,7 @@ describe('main process safe quit lifecycle', () => {
     handleMainWindowClose(event, window as never)
     expect(event.preventDefault).toHaveBeenCalledOnce()
     expect(window.hide).toHaveBeenCalledOnce()
+    expect(context.flushPendingStateWrites).toHaveBeenCalledOnce()
     expect(window.destroy).not.toHaveBeenCalled()
     expect(context.appQuit).not.toHaveBeenCalled()
     expect(context.stopMarkdownWatcher).not.toHaveBeenCalled()

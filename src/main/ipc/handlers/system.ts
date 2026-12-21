@@ -21,7 +21,10 @@ import { moveSecretsToVault } from '../../http/secrets'
 import i18n from '../../i18n'
 import { activateLicense } from '../../license'
 import { requestLifecycleAction } from '../../lifecycle'
-import { getCloudDownloadStatus } from '../../storage/providers/markdown/cloudDownloads'
+import {
+  enqueueCloudDownload,
+  getCloudDownloadStatus,
+} from '../../storage/providers/markdown/cloudDownloads'
 import {
   getHttpPaths,
   getHttpRuntimeCache,
@@ -38,6 +41,8 @@ import {
   getRuntimeCache,
 } from '../../storage/providers/markdown/runtime'
 import {
+  assertMovePathsValid,
+  findVaultCloudPlaceholders,
   getDirectoryState,
   moveVault,
 } from '../../storage/providers/markdown/runtime/moveVault'
@@ -101,6 +106,17 @@ function moveVaultAndRestartWatcher(
   sourcePath: string,
   targetPath: string,
 ): void {
+  const validated = assertMovePathsValid(sourcePath, targetPath)
+  const placeholders = findVaultCloudPlaceholders(validated.sourcePath)
+  if (placeholders.length > 0) {
+    for (const filePath of placeholders) {
+      enqueueCloudDownload(filePath)
+    }
+    throw new Error(
+      `CLOUD_FILE_NOT_DOWNLOADED:Cannot move the vault while ${placeholders.length} cloud file(s) are not downloaded locally. Wait for downloads to finish and try again.`,
+    )
+  }
+
   // Flush обязан произойти до физического переноса, иначе отложенная запись
   // способна заново создать state-файл в старом каталоге.
   stopMarkdownWatcher()

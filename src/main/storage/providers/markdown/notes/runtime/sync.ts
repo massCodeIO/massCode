@@ -262,7 +262,7 @@ function setNotesRuntimeCache(
   return cache
 }
 
-const notesVaultReconciler = createVaultReconciler('notes')
+const notesVaultReconciler = createVaultReconciler('notes', 'notes')
 
 // Полные обходы диска (например, Vault Doctor) допустимы только после
 // фоновой сверки: до неё листинги каталогов могут блокироваться сетью.
@@ -388,7 +388,9 @@ export function refreshPendingNoteFiles(paths: NotesPaths): {
       continue
     }
 
-    if (syncNoteFileWithDisk(paths, filePath)) {
+    const beforeCache = notesRuntimeRef.cache
+    const nextCache = syncNoteFileWithDisk(paths, filePath)
+    if (nextCache && nextCache !== beforeCache) {
       changed = true
     }
   }
@@ -538,7 +540,6 @@ export function syncNoteFileWithDisk(
   let noteIndexItem
     = noteIndexInState !== -1 ? state.notes[noteIndexInState] : null
   const previousFilePath = noteIndexItem?.filePath
-  const previousMeta = noteIndexItem?.meta
   const previousNote = noteIndexItem
     ? cache.noteById.get(noteIndexItem.id)
     : undefined
@@ -597,7 +598,13 @@ export function syncNoteFileWithDisk(
   }
 
   let syncedStats: { mtimeMs: number, size: number } | null = null
+  let hadDeferredOps = false
   if (!syncedNote.pendingCloudDownload) {
+    hadDeferredOps = Boolean(
+      state.deferredBacklinkRewrites?.some(op =>
+        op.pendingNoteIds.includes(syncedNote.id),
+      ),
+    )
     // Заметка гидрирована: применяются rewrite'ы ссылок, отложенные на
     // время докачки (rename/move, случившиеся, пока тело было в облаке).
     applyDeferredBacklinkRewrites(paths, state, syncedNote)
@@ -608,21 +615,17 @@ export function syncNoteFileWithDisk(
     syncedStats = getFileAvailability(noteAbsolutePath).stats
   }
 
-  const metaUnchanged
-    = syncedNote.pendingCloudDownload
-      || (syncedStats !== null
-        && previousMeta !== undefined
-        && previousMeta.mtimeMs === syncedStats.mtimeMs
-        && previousMeta.size === syncedStats.size)
-
   if (
     noteIndexInState !== -1
     && previousNote
     && previousFilePath === normalizedFilePath
     && syncedNote.id <= state.counters.noteId
-    && metaUnchanged
+    && !hadDeferredOps
     && isSameMarkdownNote(previousNote, syncedNote)
   ) {
+    if (!syncedNote.pendingCloudDownload && syncedStats) {
+      noteIndexItem.meta = buildNoteIndexMetadata(syncedNote, syncedStats)
+    }
     return cache
   }
 

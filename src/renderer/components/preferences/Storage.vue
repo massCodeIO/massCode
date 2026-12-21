@@ -19,10 +19,13 @@ import {
   useHttpRequests,
   useMathNotebook,
   useNavigationHistory,
+  useNoteContent,
   useNoteFolders,
   useNotes,
   useNoteTags,
+  useNoteUpdate,
   useSnippets,
+  useSnippetUpdate,
   useSonner,
   useVaultDoctor,
   VAULT_DOCTOR_NOTICE_ID,
@@ -64,7 +67,16 @@ const { getHttpEnvironments } = useHttpEnvironments()
 const { getHttpHistory } = useHttpHistory()
 const { reset: resetMathNotebook, flushPendingWrites: flushMathWrites }
   = useMathNotebook()
-const { resetDrawings } = useDrawings()
+const {
+  flushPendingUpdates: flushSnippetUpdates,
+  clearPendingSnippetUpdates,
+} = useSnippetUpdate()
+const { flushPendingNoteContent, clearPendingNoteContent } = useNoteContent()
+const {
+  flushPendingUpdates: flushNoteUpdates,
+  clearPendingNoteUpdates,
+} = useNoteUpdate()
+const { resetDrawings, flushPendingDrawingWrites } = useDrawings()
 const { resetNoteFoldersState } = useNoteFolders()
 const { clearNotesState, getNotes } = useNotes()
 const { resetNoteTags } = useNoteTags()
@@ -275,6 +287,22 @@ function resetVaultScopedHistory() {
   clearNavigationHistory()
 }
 
+async function flushPendingRendererWrites() {
+  await Promise.allSettled([
+    flushMathWrites(),
+    flushSnippetUpdates(),
+    flushPendingNoteContent(),
+    flushNoteUpdates(),
+    flushPendingDrawingWrites(),
+  ])
+}
+
+function clearPendingVaultMutationQueues() {
+  clearPendingSnippetUpdates()
+  clearPendingNoteContent()
+  clearPendingNoteUpdates()
+}
+
 async function syncVaultPathAfterFailedChange() {
   // Main process мог сохранить новый путь до ошибки следующего шага
   // (например, запуска watcher после физического переноса). UI должен
@@ -313,7 +341,7 @@ async function openVaultStorage(
 
   let operationCompleted = false
   try {
-    await flushMathWrites()
+    await flushPendingRendererWrites()
     const result = await ipc.invoke<
       { vaultPath: string, expectedVault: string },
       VaultPathResponse
@@ -324,8 +352,10 @@ async function openVaultStorage(
 
     operationCompleted = true
     vaultPath.value = result.vaultPath
-    if (result.vaultPath !== source)
+    if (result.vaultPath !== source) {
       resetVaultScopedHistory()
+      clearPendingVaultMutationQueues()
+    }
     const refreshed = await resetAndReloadVaultData()
 
     sonner({
@@ -344,8 +374,10 @@ async function openVaultStorage(
   catch (err) {
     // Main откатывает настройку при сбое watcher; если откат не удался,
     // активным остаётся уже другой vault.
-    if (await syncVaultPathAfterFailedChange())
+    if (await syncVaultPathAfterFailedChange()) {
       resetVaultScopedHistory()
+      clearPendingVaultMutationQueues()
+    }
     const error = err as Error
     sonner({ message: error.message, type: 'error' })
     return storageOutcome('failed', source, operationCompleted, false, {
@@ -397,7 +429,7 @@ async function moveVaultStorage(
 
   let operationCompleted = false
   try {
-    await flushMathWrites()
+    await flushPendingRendererWrites()
     const result = await ipc.invoke<
       { targetPath: string, expectedVault: string },
       VaultPathResponse

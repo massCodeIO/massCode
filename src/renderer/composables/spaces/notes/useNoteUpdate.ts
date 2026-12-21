@@ -121,9 +121,28 @@ function addToUpdateQueue(noteId: number, data: NoteUpdatePayload) {
   scheduleUpdate(noteId)
 }
 
+function hasBusyNoteUpdates() {
+  return (
+    updateQueue.size > 0
+    || updateTimers.size > 0
+    || inFlightUpdates.size > 0
+  )
+}
+
+function clearPendingNoteUpdates() {
+  for (const timer of updateTimers.values()) {
+    clearTimeout(timer)
+  }
+  updateTimers.clear()
+  updateQueue.clear()
+  retryAttemptsByNoteId.clear()
+}
+
 export function useNoteUpdate() {
   return {
     addToUpdateQueue,
+    clearPendingNoteUpdates,
     flushPendingUpdates,
+    hasBusyNoteUpdates,
   }
 }

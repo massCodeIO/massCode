@@ -8,6 +8,7 @@ import path from 'node:path'
 import fs from 'fs-extra'
 import YAML from 'js-yaml'
 import { isHttpRuntime } from '../../../../../../shared/httpRuntime'
+import { rememberAppFileChange } from '../../runtime/shared/appChanges'
 import { markAppWrittenFileAsLocal } from '../../runtime/shared/cloudFiles'
 import { assertEntityFileWritable } from '../../runtime/shared/cloudGuards'
 import {
@@ -46,7 +47,10 @@ function writeInlineRuntime(
   const target = path.join(httpRoot, request.filePath)
   const { frontmatter, body } = splitFrontmatter(source)
   const next = `---\n${YAML.dump({ ...frontmatter, runtime }, { lineWidth: -1, noRefs: true }).trim()}\n---\n${body}`
-  const temporary = `${target}.${randomUUID()}.tmp`
+  const temporary = path.join(
+    path.dirname(target),
+    `.${path.basename(target)}.${randomUUID()}.tmp`,
+  )
   assertEntityFileWritable(target, request)
   try {
     fs.writeFileSync(temporary, next, { encoding: 'utf8', flag: 'wx' })
@@ -54,6 +58,7 @@ function writeInlineRuntime(
     if (readVaultTextFileSync(target) !== source)
       throw new Error('RUNTIME_CONFLICT:HTTP request changed on disk')
     fs.renameSync(temporary, target)
+    rememberAppFileChange(target)
     markAppWrittenFileAsLocal(target)
   }
   finally {

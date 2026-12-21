@@ -164,6 +164,7 @@ export function readSnippetFromFileWithMetadata(
   knownAvailability?: FileAvailability,
 ): {
   legacyRecovery: 'ambiguous' | 'none' | 'recovered'
+  rewroteFile: boolean
   snippet: MarkdownSnippet
 } | null {
   const snippetPath = path.join(paths.vaultPath, entry.filePath)
@@ -202,6 +203,7 @@ export function readSnippetFromFileWithMetadata(
 
     return {
       legacyRecovery: 'none',
+      rewroteFile: false,
       snippet: buildPlaceholderSnippet(
         entry,
         pathToFolderIdMap,
@@ -290,11 +292,13 @@ export function readSnippetFromFileWithMetadata(
   }
 
   const hasValidFrontmatterId = normalizeNumber(frontmatter.id) > 0
+  let rewroteFile = false
   if (!hasFrontmatter || !hasValidFrontmatterId) {
     writeSnippetToFile(paths, snippet, { skipIfUnavailable: true })
+    rewroteFile = true
   }
 
-  return { legacyRecovery, snippet }
+  return { legacyRecovery, rewroteFile, snippet }
 }
 
 // Метаданные индекса собираются только по реально прочитанному файлу, а
@@ -515,22 +519,22 @@ export function loadSnippets(
         availability,
       )
 
+      let rewroteFile = Boolean(result?.rewroteFile)
       if (
         options?.rewriteRecoveredLegacyFences
         && result?.legacyRecovery === 'recovered'
       ) {
         writeSnippetToFile(paths, result.snippet, { skipIfUnavailable: true })
+        rewroteFile = true
       }
 
-      if (
-        result
-        && !result.snippet.pendingCloudDownload
-        && availability.stats
-      ) {
-        item.meta = buildSnippetIndexMetadata(
-          result.snippet,
-          availability.stats,
-        )
+      if (result && !result.snippet.pendingCloudDownload) {
+        const stats = rewroteFile
+          ? getFileAvailability(snippetPath).stats
+          : availability.stats
+        if (stats) {
+          item.meta = buildSnippetIndexMetadata(result.snippet, stats)
+        }
       }
 
       return result?.snippet ?? null

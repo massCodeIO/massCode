@@ -15,7 +15,11 @@ import {
 import { store } from '../../../../../store'
 import { getVaultPath } from '../../runtime/paths'
 import { rememberAppFileChange } from '../../runtime/shared/appChanges'
-import { getFileAvailability } from '../../runtime/shared/cloudFiles'
+import { writeFileAtomicSync } from '../../runtime/shared/atomicWrite'
+import {
+  getFileAvailability,
+  markAppWrittenFileAsLocal,
+} from '../../runtime/shared/cloudFiles'
 import {
   isCloudFileNotDownloadedError,
   readVaultTextFileSync,
@@ -177,13 +181,12 @@ export function createHttpHistoryStorage(): HttpHistoryStorage {
     const folder = directory(requestId)
     fs.ensureDirSync(folder)
     const file = path.join(folder, 'index.yaml')
-    fs.writeFileSync(
-      `${file}.tmp`,
+    writeFileAtomicSync(
+      file,
       yaml.dump(entries, { noRefs: true, lineWidth: -1 }),
     )
-    fs.renameSync(`${file}.tmp`, file)
+    markAppWrittenFileAsLocal(file)
     indexMaxima.delete(file)
-    rememberAppFileChange(`${file}.tmp`)
     rememberAppFileChange(file)
     rememberAppFileChange(folder)
     rememberAppFileChange(path.dirname(folder))
@@ -345,7 +348,8 @@ export function createHttpHistoryStorage(): HttpHistoryStorage {
         record.snapshotFile = file
         const destination = snapshotPath(record)
         fs.ensureDirSync(path.dirname(destination))
-        fs.writeJsonSync(destination, input.snapshot)
+        writeFileAtomicSync(destination, `${JSON.stringify(input.snapshot)}\n`)
+        markAppWrittenFileAsLocal(destination)
         rememberAppFileChange(destination)
       }
       writeIndex(input.requestId, [record, ...ownRecords])

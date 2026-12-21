@@ -9,7 +9,7 @@ import { scheduleStateFlush } from './shared/stateWriter'
 
 export function readSpaceState<T>(
   statePath: string,
-  options?: { fresh?: boolean },
+  options?: { bypassCache?: boolean, fresh?: boolean },
 ): T | null {
   const pending = pendingStateWriteByPath.get(statePath)
   if (pending !== undefined) {
@@ -22,7 +22,7 @@ export function readSpaceState<T>(
     }
   }
 
-  if (options?.fresh)
+  if (options?.fresh || options?.bypassCache)
     stateContentCacheByPath.delete(statePath)
 
   const cached = stateContentCacheByPath.get(statePath)

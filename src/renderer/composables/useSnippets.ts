@@ -169,37 +169,44 @@ const selectedSnippets = computed(() => {
   return source.filter(s => targetIds.has(s.id))
 })
 
-function isSameSnippetTagIds(a: number[], b: number[]): boolean {
-  if (a.length !== b.length)
+function isSameSnippetTags(
+  a: SnippetItemResponse['tags'] | undefined,
+  b: SnippetItemResponse['tags'] | undefined,
+): boolean {
+  const listA = Array.isArray(a) ? a : []
+  const listB = Array.isArray(b) ? b : []
+  if (listA.length !== listB.length)
     return false
-  for (let i = 0; i < a.length; i += 1) {
-    if (a[i] !== b[i])
+  for (let i = 0; i < listA.length; i += 1) {
+    if (listA[i]?.id !== listB[i]?.id || listA[i]?.name !== listB[i]?.name)
       return false
   }
   return true
 }
 
 function isSameSnippetFullRecord(
-  a: SnippetFullRecord,
-  b: SnippetFullRecord,
+  a: SnippetItemResponse,
+  b: SnippetItemResponse,
 ): boolean {
+  const aContents = Array.isArray(a.contents) ? a.contents : []
+  const bContents = Array.isArray(b.contents) ? b.contents : []
   if (
     a.id !== b.id
     || a.name !== b.name
     || a.description !== b.description
-    || a.folderId !== b.folderId
+    || (a.folder?.id ?? null) !== (b.folder?.id ?? null)
+    || (a.folder?.name ?? null) !== (b.folder?.name ?? null)
     || a.isFavorites !== b.isFavorites
     || a.isDeleted !== b.isDeleted
     || Boolean(a.pendingCloudDownload) !== Boolean(b.pendingCloudDownload)
-    || a.updatedAt !== b.updatedAt
-    || !isSameSnippetTagIds(a.tags, b.tags)
-    || a.contents.length !== b.contents.length
+    || !isSameSnippetTags(a.tags, b.tags)
+    || aContents.length !== bContents.length
   ) {
     return false
   }
-  for (let i = 0; i < a.contents.length; i += 1) {
-    const ac = a.contents[i]
-    const bc = b.contents[i]
+  for (let i = 0; i < aContents.length; i += 1) {
+    const ac = aContents[i]
+    const bc = bContents[i]
     if (
       ac.id !== bc.id
       || ac.label !== bc.label
@@ -264,6 +271,14 @@ async function refreshSelectedSnippet(
         && selectedSnippetRecord.value
         && isSameSnippetFullRecord(selectedSnippetRecord.value, data)
       ) {
+        selectedSnippetRecord.value.updatedAt = data.updatedAt
+        if (
+          displayedSnippetRecord.value
+          && displayedSnippetRecord.value !== selectedSnippetRecord.value
+          && displayedSnippetRecord.value.id === data.id
+        ) {
+          displayedSnippetRecord.value.updatedAt = data.updatedAt
+        }
         selectedSnippetRecordStatus.value = 'ready'
         finishBenchmark()
         return true
@@ -323,12 +338,13 @@ watch(
 watch(
   () => state.snippetContentIndex,
   (index) => {
+    const record = displayedSnippetRecord.value
     if (
       selectedSnippetRecordStatus.value === 'ready'
-      && displayedSnippetRecord.value?.id === state.snippetId
+      && record
+      && record.id === state.snippetId
     ) {
-      displayedSnippetContent.value
-        = displayedSnippetRecord.value.contents[index || 0]
+      displayedSnippetContent.value = record.contents[index || 0]
     }
   },
   { flush: 'sync' },

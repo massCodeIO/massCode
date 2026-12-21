@@ -32,11 +32,14 @@ async function setup(
   const setSemanticIndexingStatus = vi.fn()
   const refreshSemanticIndexingStatus = vi.fn(async () => undefined)
   const flushMathWrites = vi.fn(async () => undefined)
+  const hasBusyMathWrites = vi.fn(() => false)
+  const flushPendingDrawingWrites = vi.fn(async () => undefined)
   const flushSnippetUpdates = vi.fn(async () => undefined)
   const flushPendingNoteContent = vi.fn(async () => undefined)
   const flushNoteUpdates = vi.fn(async () => undefined)
   const refreshSelectedNote = vi.fn(async () => undefined)
   const hasBusyNoteContentUpdates = vi.fn(() => false)
+  const hasBusyNoteUpdates = vi.fn(() => false)
   const refreshSelectedSnippet = vi.fn(async () => undefined)
   const hasBusyContentUpdates = vi.fn(() => false)
   const ipcSend = vi.fn()
@@ -76,10 +79,12 @@ async function setup(
     useMathNotebook: () => ({
       markStale: vi.fn(),
       flushPendingWrites: flushMathWrites,
+      hasBusyMathWrites,
       reloadFromDisk: reloadMathFromDisk,
     }),
     useDrawings: () => ({
       reloadFromDisk: vi.fn(async () => undefined),
+      flushPendingDrawingWrites,
       hasBusyDrawingUpdates: vi.fn(() => false),
       markDrawingsStale: vi.fn(),
     }),
@@ -126,6 +131,7 @@ async function setup(
     }),
     useNoteUpdate: () => ({
       flushPendingUpdates: flushNoteUpdates,
+      hasBusyNoteUpdates,
     }),
     useSnippets: () => ({
       selectSnippet: vi.fn(),
@@ -193,8 +199,10 @@ async function setup(
   return {
     flushMathWrites,
     flushNoteUpdates,
+    flushPendingDrawingWrites,
     flushPendingNoteContent,
     flushSnippetUpdates,
+    hasBusyMathWrites,
     getNotesGraph,
     getFolders,
     getTags,
@@ -204,6 +212,8 @@ async function setup(
     getSnippets,
     hasBusyContentUpdates,
     hasBusyNoteContentUpdates,
+    hasBusyNoteUpdates,
+    reloadMathFromDisk,
     refreshHttpSpaceFromDisk,
     refreshSelectedNote,
     refreshSelectedSnippet,
@@ -346,6 +356,9 @@ describe('registerSystemListeners', () => {
     expect(noteCanApply?.()).toBe(true)
     notesContext.hasBusyNoteContentUpdates.mockReturnValue(true)
     expect(noteCanApply?.()).toBe(false)
+    notesContext.hasBusyNoteContentUpdates.mockReturnValue(false)
+    notesContext.hasBusyNoteUpdates.mockReturnValue(true)
+    expect(noteCanApply?.()).toBe(false)
 
     const codeContext = await setup('code')
     codeContext.ipcHandlers.get('system:storage-synced')?.(undefined, {
@@ -372,7 +385,7 @@ it('requests a post-sync graph refresh instead of joining a pre-sync read', asyn
   })
 })
 
-it('flushes math, snippets, note content, and note metadata on system:confirm-leave', async () => {
+it('flushes math, snippets, note content, note metadata, and drawings on system:confirm-leave', async () => {
   const context = await setup('notes')
   await context.ipcHandlers.get('system:confirm-leave')?.(undefined, { id: 3 })
 
@@ -380,8 +393,24 @@ it('flushes math, snippets, note content, and note metadata on system:confirm-le
   expect(context.flushSnippetUpdates).toHaveBeenCalledOnce()
   expect(context.flushPendingNoteContent).toHaveBeenCalledOnce()
   expect(context.flushNoteUpdates).toHaveBeenCalledOnce()
+  expect(context.flushPendingDrawingWrites).toHaveBeenCalledOnce()
   expect(context.ipcSend).toHaveBeenCalledExactlyOnceWith(
     'system:confirm-leave-result',
     { id: 3, allowed: true },
   )
+})
+
+it('defers storage-synced refresh while math notebook writes are busy', async () => {
+  const context = await setup('math')
+  context.hasBusyMathWrites.mockReturnValue(true)
+
+  context.ipcHandlers.get('system:storage-synced')?.(undefined, {
+    spaces: ['math'],
+  })
+  await vi.advanceTimersByTimeAsync(900)
+  expect(context.reloadMathFromDisk).not.toHaveBeenCalled()
+
+  context.hasBusyMathWrites.mockReturnValue(false)
+  await vi.advanceTimersByTimeAsync(300)
+  expect(context.reloadMathFromDisk).toHaveBeenCalledOnce()
 })

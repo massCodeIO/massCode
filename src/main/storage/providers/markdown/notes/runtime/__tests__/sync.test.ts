@@ -8,6 +8,7 @@ import { listEntryFirst } from '../../../runtime/shared/__tests__/listEntryFirst
 import { waitForNotesAssetsMigrationForTests } from '../assetsMigration'
 import { createDefaultNotesState, saveNotesState } from '../state'
 import {
+  refreshPendingNoteFiles,
   resetNotesRuntimeCache,
   syncNoteFileWithDisk,
   syncNotesFoldersWithDisk,
@@ -630,5 +631,94 @@ describe('provisional notes state during cloud hydration', () => {
 
     expect(result).toBe(cache)
     expect(fs.readFileSync(paths.statePath, 'utf8')).toBe(stateBefore)
+  })
+
+  it('updates note index meta silently on mtime-only shift without rewriting state', () => {
+    const paths = createNotesPaths()
+    const filePath = path.join(paths.notesRoot, 'Touched.md')
+    fs.writeFileSync(
+      filePath,
+      '---\nid: 7\nname: Touched\ncreatedAt: 1700000000000\nupdatedAt: 1700000000000\n---\nhello\n',
+      'utf8',
+    )
+    const cache = syncNotesRuntimeWithDisk(paths)
+    const stateBefore = fs.readFileSync(paths.statePath, 'utf8')
+    const bumpedTime = new Date(Date.now() + 10_000)
+    fs.utimesSync(filePath, bumpedTime, bumpedTime)
+    const expectedMtime = fs.statSync(filePath).mtimeMs
+
+    const result = syncNoteFileWithDisk(paths, 'Touched.md')
+
+    expect(result).toBe(cache)
+    expect(fs.readFileSync(paths.statePath, 'utf8')).toBe(stateBefore)
+    const entry = cache.state.notes.find(item => item.filePath === 'Touched.md')
+    expect(entry?.meta?.mtimeMs).toBe(expectedMtime)
+  })
+
+  it('stores post-writeback stats when assigning a missing note id', () => {
+    const paths = createNotesPaths()
+    fs.ensureDirSync(paths.inboxDirPath)
+    const filePath = path.join(paths.inboxDirPath, 'MissingId.md')
+    fs.writeFileSync(filePath, '---\nname: MissingId\n---\nhello\n', 'utf8')
+
+    const cache = syncNotesRuntimeWithDisk(paths)
+    const entry = cache.state.notes.find(
+      item => path.posix.basename(item.filePath) === 'MissingId.md',
+    )!
+    const actualStats = fs.statSync(filePath)
+
+    expect(entry.meta?.size).toBe(actualStats.size)
+    expect(entry.meta?.mtimeMs).toBe(actualStats.mtimeMs)
+  })
+
+  it('treats physical folder, inbox, and trash directories as authoritative for notes', () => {
+    const paths = createNotesPaths()
+    const folderPath = path.join(paths.notesRoot, 'Projects')
+    fs.ensureDirSync(folderPath)
+    fs.ensureDirSync(paths.inboxDirPath)
+    fs.ensureDirSync(paths.trashDirPath)
+    fs.writeFileSync(path.join(folderPath, '.meta.yaml'), 'id: 3\nname: Projects\n', 'utf8')
+    fs.writeFileSync(
+      path.join(folderPath, 'InFolder.md'),
+      '---\nid: 10\nname: InFolder\nfolderId: 99\n---\nbody\n',
+      'utf8',
+    )
+    fs.writeFileSync(
+      path.join(paths.inboxDirPath, 'InInbox.md'),
+      '---\nid: 11\nname: InInbox\nfolderId: 3\n---\nbody\n',
+      'utf8',
+    )
+    fs.writeFileSync(
+      path.join(paths.trashDirPath, 'InTrash.md'),
+      '---\nid: 12\nname: InTrash\nfolderId: 3\nisDeleted: 0\n---\nbody\n',
+      'utf8',
+    )
+    fs.writeFileSync(
+      path.join(paths.notesRoot, 'LegacyRoot.md'),
+      '---\nid: 13\nname: LegacyRoot\nfolderId: 99\n---\nbody\n',
+      'utf8',
+    )
+
+    const cache = syncNotesRuntimeWithDisk(paths)
+
+    expect(cache.noteById.get(10)?.folderId).toBe(3)
+    expect(cache.noteById.get(11)?.folderId).toBeNull()
+    expect(cache.noteById.get(12)?.isDeleted).toBe(1)
+    expect(cache.noteById.get(13)?.folderId).toBe(99)
+  })
+
+  it('returns changed false from refreshPendingNoteFiles when no note is pending', () => {
+    const paths = createNotesPaths()
+    fs.writeFileSync(
+      path.join(paths.notesRoot, 'Ready.md'),
+      '---\nid: 7\nname: Ready\n---\nhello\n',
+      'utf8',
+    )
+    syncNotesRuntimeWithDisk(paths)
+
+    expect(refreshPendingNoteFiles(paths)).toEqual({
+      changed: false,
+      remaining: 0,
+    })
   })
 })

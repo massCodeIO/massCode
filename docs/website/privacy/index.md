@@ -1,6 +1,10 @@
 ---
 title: Privacy Policy
 description: Privacy Policy for massCode for iOS & iPadOS — zero data collection, local-first Markdown Vault, optional iCloud Drive sync, and StoreKit 2 one-time purchase.
+navbar: false
+sidebar: false
+aside: false
+editLink: false
 ---
 
 # Privacy Policy — massCode for iOS & iPadOS

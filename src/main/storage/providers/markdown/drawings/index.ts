@@ -1,4 +1,6 @@
+import { randomBytes } from 'node:crypto'
 import path from 'node:path'
+import process from 'node:process'
 import fs from 'fs-extra'
 import {
   enqueueCloudDownload,
@@ -10,6 +12,10 @@ import {
   WINDOWS_RESERVED_NAME_RE,
 } from '../runtime/constants'
 import {
+  rememberAppFileChange,
+  wasRecentAppFileChange,
+} from '../runtime/shared/appChanges'
+import {
   getFileAvailability,
   markAppWrittenFileAsLocal,
 } from '../runtime/shared/cloudFiles'
@@ -18,11 +24,7 @@ import { ensureSpaceDirectory, getSpaceDirPath } from '../runtime/spaces'
 export const DRAWING_FILE_EXTENSION = '.excalidraw'
 
 const DEFAULT_DRAWING_NAME = 'Untitled'
-
-// Own mutations are remembered briefly so the vault watcher can skip
-// broadcasting echoes of the app's own writes back to the renderer.
-const RECENT_APP_CHANGE_TTL_MS = 2500
-const recentAppChanges = new Map<string, number>()
+const WINDOWS_LOCKED_RENAME_CODES = new Set(['EACCES', 'EBUSY', 'EPERM'])
 
 export interface DrawingRecord {
   id: string
@@ -31,30 +33,57 @@ export interface DrawingRecord {
   updatedAt: number
 }
 
-function rememberAppChange(filePath: string): void {
-  const now = Date.now()
+function isWindowsLockedRename(error: unknown): boolean {
+  return (
+    process.platform === 'win32'
+    && WINDOWS_LOCKED_RENAME_CODES.has(
+      (error as NodeJS.ErrnoException)?.code ?? '',
+    )
+  )
+}
 
-  for (const [knownPath, timestamp] of recentAppChanges) {
-    if (now - timestamp > RECENT_APP_CHANGE_TTL_MS) {
-      recentAppChanges.delete(knownPath)
+async function writeDrawingFileAtomic(
+  filePath: string,
+  content: string,
+): Promise<void> {
+  const tempPath = path.join(
+    path.dirname(filePath),
+    `.${path.basename(filePath)}.${randomBytes(8).toString('hex')}.tmp`,
+  )
+  let tempCreated = false
+
+  try {
+    await fs.writeFile(tempPath, content, { encoding: 'utf8', flag: 'wx' })
+    tempCreated = true
+
+    try {
+      await fs.rename(tempPath, filePath)
+      tempCreated = false
+    }
+    catch (error) {
+      if (!isWindowsLockedRename(error)) {
+        throw error
+      }
+      await fs.writeFile(filePath, content, 'utf8')
     }
   }
-
-  recentAppChanges.set(path.resolve(filePath), now)
+  finally {
+    if (tempCreated) {
+      try {
+        await fs.remove(tempPath)
+      }
+      catch {
+        // Best-effort temp cleanup
+      }
+    }
+  }
 }
 
 export function wasRecentAppDrawingChange(
   vaultPath: string,
   relativePath: string,
 ): boolean {
-  const absolutePath = path.resolve(path.join(vaultPath, relativePath))
-  const timestamp = recentAppChanges.get(absolutePath)
-
-  if (timestamp === undefined) {
-    return false
-  }
-
-  return Date.now() - timestamp <= RECENT_APP_CHANGE_TTL_MS
+  return wasRecentAppFileChange(path.join(vaultPath, relativePath))
 }
 
 export function createEmptyDrawingContent(): string {
@@ -232,9 +261,9 @@ export async function writeDrawing(
     )
   }
 
-  rememberAppChange(filePath)
-  await fs.writeFile(filePath, content, 'utf8')
+  await writeDrawingFileAtomic(filePath, content)
   markAppWrittenFileAsLocal(filePath)
+  rememberAppFileChange(filePath)
 
   return { updatedAt: Date.now() }
 }
@@ -249,9 +278,9 @@ export async function createDrawing(
   const uniqueName = await getUniqueDrawingName(vaultPath, baseName)
   const filePath = getDrawingFilePath(vaultPath, uniqueName)
 
-  rememberAppChange(filePath)
-  await fs.writeFile(filePath, createEmptyDrawingContent(), 'utf8')
+  await writeDrawingFileAtomic(filePath, createEmptyDrawingContent())
   markAppWrittenFileAsLocal(filePath)
+  rememberAppFileChange(filePath)
 
   return (await toDrawingRecord(filePath))!
 }
@@ -275,8 +304,6 @@ export async function renameDrawing(
   }
 
   const targetPath = getDrawingFilePath(vaultPath, uniqueName)
-  rememberAppChange(sourcePath)
-  rememberAppChange(targetPath)
   const sourceAvailability = getFileAvailability(sourcePath)
 
   if (uniqueName.toLowerCase() === id.toLowerCase()) {
@@ -287,6 +314,9 @@ export async function renameDrawing(
   else {
     await fs.move(sourcePath, targetPath)
   }
+
+  rememberAppFileChange(sourcePath)
+  rememberAppFileChange(targetPath)
 
   if (sourceAvailability.exists && !sourceAvailability.isCloudPlaceholder) {
     markAppWrittenFileAsLocal(targetPath)
@@ -307,9 +337,9 @@ export async function duplicateDrawing(
 
   const uniqueName = await getUniqueDrawingName(vaultPath, id)
   const targetPath = getDrawingFilePath(vaultPath, uniqueName)
-  rememberAppChange(targetPath)
   const sourceAvailability = getFileAvailability(sourcePath)
   await fs.copy(sourcePath, targetPath)
+  rememberAppFileChange(targetPath)
 
   if (sourceAvailability.exists && !sourceAvailability.isCloudPlaceholder) {
     markAppWrittenFileAsLocal(targetPath)
@@ -328,8 +358,8 @@ export async function deleteDrawing(
     return { deleted: false }
   }
 
-  rememberAppChange(filePath)
   await fs.remove(filePath)
+  rememberAppFileChange(filePath)
 
   return { deleted: true }
 }

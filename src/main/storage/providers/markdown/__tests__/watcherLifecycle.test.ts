@@ -48,6 +48,8 @@ async function setup() {
     (): { paths: typeof notesPaths } | null => null,
   )
   const syncHttpRuntimeWithDisk = vi.fn()
+  const syncNoteFileWithDisk = vi.fn()
+  const syncSnippetFileWithDisk = vi.fn()
   const wasRecentAppFileChange = vi.fn(() => false)
   const resetCloudDownloads = vi.fn()
   const flushPendingStateWritesOrThrow = vi.fn()
@@ -123,7 +125,7 @@ async function setup() {
     resetNotesPathsCache,
     resetNotesRuntimeCache,
     scheduleNotesAssetsMigration,
-    syncNoteFileWithDisk: vi.fn(),
+    syncNoteFileWithDisk,
     syncNotesRuntimeWithDisk,
   }))
 
@@ -143,7 +145,7 @@ async function setup() {
     resetPathsCache,
     resetRuntimeCache,
     syncRuntimeWithDisk,
-    syncSnippetFileWithDisk: vi.fn(),
+    syncSnippetFileWithDisk,
   }))
 
   vi.doMock('../runtime/shared/appChanges', () => ({
@@ -198,8 +200,10 @@ async function setup() {
     startMarkdownWatcher,
     stopMarkdownWatcher,
     syncHttpRuntimeWithDisk,
+    syncNoteFileWithDisk,
     syncNotesRuntimeWithDisk,
     syncRuntimeWithDisk,
+    syncSnippetFileWithDisk,
     watch,
     watcher,
     watcherHandlers,
@@ -456,5 +460,58 @@ describe('markdown watcher cloud bootstrap', () => {
     expect(() => context.startMarkdownWatcher()).toThrow('EACCES')
     expect(context.configureCloudDownloads).not.toHaveBeenCalled()
     expect(context.log).not.toHaveBeenCalled()
+  })
+
+  it('skips irrelevant files and app echoes for math and directory events', async () => {
+    const context = await setup()
+    context.startMarkdownWatcher()
+    await flushImmediate()
+    context.syncRuntimeWithDisk.mockClear()
+    context.syncNotesRuntimeWithDisk.mockClear()
+    context.send.mockClear()
+    vi.useFakeTimers()
+    try {
+      context.watcherHandlers.get('add')?.('/vault/code/.gitkeep')
+      context.watcherHandlers.get('add')?.('/vault/notes/.obsidian')
+      await vi.advanceTimersByTimeAsync(300)
+      expect(context.syncRuntimeWithDisk).not.toHaveBeenCalled()
+      expect(context.syncNotesRuntimeWithDisk).not.toHaveBeenCalled()
+      expect(context.send).not.toHaveBeenCalled()
+
+      context.wasRecentAppFileChange.mockReturnValue(true)
+      context.watcherHandlers.get('change')?.('/vault/math/.state.yaml')
+      context.watcherHandlers.get('addDir')?.('/vault/code/NewFolder')
+      context.watcherHandlers.get('unlinkDir')?.('/vault/notes/OldFolder')
+      await vi.advanceTimersByTimeAsync(300)
+      expect(context.syncRuntimeWithDisk).not.toHaveBeenCalled()
+      expect(context.syncNotesRuntimeWithDisk).not.toHaveBeenCalled()
+      expect(context.send).not.toHaveBeenCalled()
+    }
+    finally {
+      context.stopMarkdownWatcher()
+      vi.useRealTimers()
+    }
+  })
+
+  it('syncs hydrated notes incrementally instead of forcing a full notes rescan', async () => {
+    const context = await setup()
+    context.startMarkdownWatcher()
+    await flushImmediate()
+    context.syncNotesRuntimeWithDisk.mockClear()
+    context.syncNoteFileWithDisk.mockReturnValue({})
+    vi.useFakeTimers()
+    try {
+      context.cloudConfigurations[0].onDownloaded('/vault/notes/Work/Doc.md')
+      await vi.advanceTimersByTimeAsync(300)
+      expect(context.syncNoteFileWithDisk).toHaveBeenCalledWith(
+        context.notesPaths,
+        'Work/Doc.md',
+      )
+      expect(context.syncNotesRuntimeWithDisk).not.toHaveBeenCalled()
+    }
+    finally {
+      context.stopMarkdownWatcher()
+      vi.useRealTimers()
+    }
   })
 })

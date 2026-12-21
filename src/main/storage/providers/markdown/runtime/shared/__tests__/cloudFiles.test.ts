@@ -1,5 +1,6 @@
 import os from 'node:os'
 import path from 'node:path'
+import process from 'node:process'
 import fs from 'fs-extra'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -127,6 +128,56 @@ describe('getFileAvailability', () => {
     }
     finally {
       statSpy.mockRestore()
+    }
+  })
+
+  it('invalidates the macOS dataless check cache when ctimeMs changes', async () => {
+    if (process.platform !== 'darwin') {
+      return
+    }
+
+    vi.resetModules()
+    const spawnSync = vi
+      .fn()
+      .mockReturnValueOnce({ status: 0, stdout: '40000000\n' })
+      .mockReturnValueOnce({ status: 0, stdout: '0\n' })
+    vi.doMock('node:child_process', () => ({ spawnSync }))
+
+    const filePath = createSparseFile(createTempDir())
+    const stats = fs.statSync(filePath)
+    if (stats.blocks !== 0) {
+      vi.doUnmock('node:child_process')
+      return
+    }
+
+    const freshFs = (await import('fs-extra')).default
+    const bumpedStats = Object.assign(
+      Object.create(Object.getPrototypeOf(stats)),
+      stats,
+      { ctimeMs: stats.ctimeMs + 1 },
+    )
+    const statSpy = vi
+      .spyOn(freshFs, 'statSync')
+      .mockReturnValueOnce(stats)
+      .mockReturnValueOnce(stats)
+      .mockReturnValueOnce(bumpedStats)
+
+    try {
+      const freshCloudFiles = await import('../cloudFiles')
+      freshCloudFiles.resetCloudFileExemptions()
+      freshCloudFiles.setDatalessProbeForTests(null)
+
+      expect(freshCloudFiles.getFileAvailability(filePath).isCloudPlaceholder).toBe(true)
+      // Same size, mtimeMs, and ctimeMs -> cache hit (no second spawnSync)
+      expect(freshCloudFiles.getFileAvailability(filePath).isCloudPlaceholder).toBe(true)
+      expect(spawnSync).toHaveBeenCalledTimes(1)
+      // ctimeMs changed while mtimeMs and size stayed identical -> re-probed
+      expect(freshCloudFiles.getFileAvailability(filePath).isCloudPlaceholder).toBe(false)
+      expect(spawnSync).toHaveBeenCalledTimes(2)
+    }
+    finally {
+      statSpy.mockRestore()
+      vi.doUnmock('node:child_process')
     }
   })
 })

@@ -3,6 +3,7 @@ import fs from 'fs-extra'
 import { enqueueCloudDownload } from '../../cloudDownloads'
 import { LEGACY_FOLDER_META_FILE_NAME, META_FILE_NAME } from '../constants'
 import { assertVaultNotHydrating, throwStorageError } from '../validation'
+import { rememberAppFileChange } from './appChanges'
 import { getFileAvailability } from './cloudFiles'
 import { throwCloudContentUnavailable } from './cloudGuards'
 import {
@@ -79,7 +80,9 @@ export function createFolderInStateAndDisk<
     input.parentId,
     input.name,
   )
-  fs.ensureDirSync(path.join(input.rootPath, folderRelativePath))
+  const folderAbsPath = path.join(input.rootPath, folderRelativePath)
+  fs.ensureDirSync(folderAbsPath)
+  rememberAppFileChange(folderAbsPath)
 
   input.state.counters.folderId += 1
   const id = input.state.counters.folderId
@@ -249,6 +252,7 @@ export function removeFolderPathsFromDisk(
     if (options?.ignoreErrors) {
       try {
         fs.removeSync(absolutePath)
+        rememberAppFileChange(absolutePath)
       }
       catch {
         // Non-critical cleanup
@@ -257,6 +261,7 @@ export function removeFolderPathsFromDisk(
     }
 
     fs.removeSync(absolutePath)
+    rememberAppFileChange(absolutePath)
   })
 }
 
@@ -351,6 +356,8 @@ export function moveFolderDirectoryOnDisk(
   const newAbsolutePath = path.join(rootPath, newRelativePath)
   fs.ensureDirSync(path.dirname(newAbsolutePath))
   fs.moveSync(oldAbsolutePath, newAbsolutePath, { overwrite: false })
+  rememberAppFileChange(oldAbsolutePath)
+  rememberAppFileChange(newAbsolutePath)
 }
 
 export function replaceSubtreePathPrefix(

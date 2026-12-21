@@ -845,4 +845,60 @@ describe('snippet fragment order', () => {
     await pending
     expect(state.snippetContentIndex).toBe(1)
   })
+
+  it('preserves displayedSnippet ref on updatedAt-only diff and replaces on folder or tag change', async () => {
+    const context = await setup({ snippetId: 5 })
+    const baseSnippet = {
+      id: 5,
+      name: 'Demo',
+      description: null,
+      folder: { id: 1, name: 'Work' },
+      tags: [{ id: 10, name: 'js' }],
+      isFavorites: 0,
+      isDeleted: 0,
+      createdAt: 100,
+      updatedAt: 200,
+      contents: [
+        { id: 50, label: 'Fragment 1', language: 'text', value: 'hello' },
+      ],
+    }
+    context.getSnippetsById.mockResolvedValueOnce({
+      data: { ...baseSnippet },
+    } as never)
+    await context.snippets.refreshSelectedSnippet()
+    const initialRef = context.snippets.displayedSnippet.value
+
+    context.getSnippetsById.mockResolvedValueOnce({
+      data: { ...baseSnippet, updatedAt: 999 },
+    } as never)
+    await context.snippets.refreshSelectedSnippet(() => true)
+    expect(context.snippets.displayedSnippet.value).toBe(initialRef)
+    expect(context.snippets.displayedSnippet.value?.updatedAt).toBe(999)
+
+    context.getSnippetsById.mockResolvedValueOnce({
+      data: {
+        ...baseSnippet,
+        folder: { id: 2, name: 'Other' },
+        updatedAt: 1000,
+      },
+    } as never)
+    await context.snippets.refreshSelectedSnippet(() => true)
+    expect(context.snippets.displayedSnippet.value).not.toBe(initialRef)
+    expect(context.snippets.displayedSnippet.value?.folder?.id).toBe(2)
+
+    const afterFolderRef = context.snippets.displayedSnippet.value
+    context.getSnippetsById.mockResolvedValueOnce({
+      data: {
+        ...baseSnippet,
+        folder: { id: 2, name: 'Other' },
+        tags: [{ id: 11, name: 'ts' }],
+        updatedAt: 1001,
+      },
+    } as never)
+    await context.snippets.refreshSelectedSnippet(() => true)
+    expect(context.snippets.displayedSnippet.value).not.toBe(afterFolderRef)
+    expect(context.snippets.displayedSnippet.value?.tags).toEqual([
+      { id: 11, name: 'ts' },
+    ])
+  })
 })

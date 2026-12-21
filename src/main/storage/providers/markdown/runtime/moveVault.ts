@@ -1,5 +1,6 @@
 import path from 'node:path'
 import fs from 'fs-extra'
+import { getFileAvailability } from './shared/cloudFiles'
 
 export interface DirectoryState {
   exists: boolean
@@ -73,8 +74,45 @@ export function getDirectoryState(targetPath: string): DirectoryState {
   }
 }
 
+export function findVaultCloudPlaceholders(rootPath: string): string[] {
+  const placeholders: string[] = []
+  const queue = [normalizeAbsolutePath(rootPath)]
+
+  while (queue.length > 0) {
+    const currentPath = queue.pop()!
+    let entries
+    try {
+      entries = fs.readdirSync(currentPath, { withFileTypes: true })
+    }
+    catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        continue
+      }
+      throw error
+    }
+
+    for (const entry of entries) {
+      const entryPath = path.join(currentPath, entry.name)
+      if (entry.isDirectory()) {
+        queue.push(entryPath)
+      }
+      else if (entry.isFile() && getFileAvailability(entryPath).isCloudPlaceholder) {
+        placeholders.push(entryPath)
+      }
+    }
+  }
+
+  return placeholders
+}
+
 export function moveVault(sourcePath: string, targetPath: string): void {
   const paths = assertMovePathsValid(sourcePath, targetPath)
+  const placeholders = findVaultCloudPlaceholders(paths.sourcePath)
+  if (placeholders.length > 0) {
+    throw new Error(
+      `CLOUD_FILE_NOT_DOWNLOADED:Cannot move the vault while ${placeholders.length} cloud file(s) are not downloaded locally. Wait for downloads to finish and try again.`,
+    )
+  }
 
   fs.ensureDirSync(paths.targetPath)
 

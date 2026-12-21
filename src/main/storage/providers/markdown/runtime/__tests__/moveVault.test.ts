@@ -2,8 +2,9 @@ import { Buffer } from 'node:buffer'
 import os from 'node:os'
 import path from 'node:path'
 import fs from 'fs-extra'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { getDirectoryState, moveVault } from '../moveVault'
+import * as cloudFiles from '../shared/cloudFiles'
 
 const tempDirs: string[] = []
 
@@ -142,5 +143,34 @@ describe('moveVault', () => {
     expect(() => moveVault(sourcePath, parentDir)).toThrow(
       'Cannot move the vault into a parent directory of the current vault.',
     )
+  })
+
+  it('rejects moving a vault that contains cloud placeholders', () => {
+    const sourcePath = createTempDir()
+    const targetPath = createTempDir()
+    const snippetPath = path.join(sourcePath, 'code', 'evicted.md')
+    fs.ensureDirSync(path.dirname(snippetPath))
+    fs.writeFileSync(snippetPath, '# Cloud', 'utf8')
+
+    const availabilitySpy = vi
+      .spyOn(cloudFiles, 'getFileAvailability')
+      .mockReturnValue({
+        exists: true,
+        isCloudPlaceholder: true,
+        stats: null,
+      })
+
+    try {
+      expect(() => moveVault(sourcePath, targetPath)).toThrow(
+        /CLOUD_FILE_NOT_DOWNLOADED/,
+      )
+      expect(fs.pathExistsSync(snippetPath)).toBe(true)
+      expect(fs.pathExistsSync(path.join(targetPath, 'code', 'evicted.md'))).toBe(
+        false,
+      )
+    }
+    finally {
+      availabilitySpy.mockRestore()
+    }
   })
 })

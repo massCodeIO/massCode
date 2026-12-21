@@ -148,6 +148,7 @@ export function writeFolderMetadataFile(
   writeFileAtomicSync(metaPath, nextContent)
   markAppWrittenFileAsLocal(metaPath)
   rememberAppFileChange(metaPath)
+  rememberAppFileChange(folderAbsPath)
 
   // Clean up legacy file if it exists
   const legacyPath = path.join(folderAbsPath, LEGACY_FOLDER_META_FILE_NAME)

@@ -239,4 +239,32 @@ describe('stateAdapter default state', () => {
     expect(adapter.loadState({ statePath })).toEqual(defaultState)
     expect(prioritizeCloudDownload).not.toHaveBeenCalled()
   })
+
+  it('refreshes stateContentCacheByPath when loadState reads external changes', () => {
+    const statePath = createStatePath()
+    fs.ensureDirSync(path.dirname(statePath))
+    const externalState = {
+      folderUi: {},
+      folders: [],
+      version: 2,
+    }
+    const externalContent = `${JSON.stringify(externalState, null, 2)}\n`
+    fs.writeFileSync(statePath, externalContent, 'utf8')
+    stateContentCacheByPath.set(statePath, '{"folderUi":{},"folders":[],"version":1}\n')
+
+    const adapter = createStateAdapter<
+      typeof externalState,
+      typeof externalState,
+      { statePath: string }
+    >({
+      createDefaultState: () => ({ folderUi: {}, folders: [], version: 1 }),
+      getDirs: paths => [path.dirname(paths.statePath)],
+      minVersion: 1,
+      parseRawState: raw => raw,
+      toPersistedState: state => state,
+    })
+
+    expect(adapter.loadState({ statePath })).toEqual(externalState)
+    expect(stateContentCacheByPath.get(statePath)).toBe(externalContent)
+  })
 })

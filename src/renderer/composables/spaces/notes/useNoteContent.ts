@@ -1,7 +1,10 @@
-import { markPersistedStorageMutation } from '@/composables/useStorageMutation'
+import {
+  markPersistedStorageMutation,
+  markUserEdit,
+} from '@/composables/useStorageMutation'
 import { isRetriableSaveError } from '@/utils'
 import { api } from '~/renderer/services/api'
-import { notes, selectedNoteRecord } from './useNotes'
+import { bumpNoteSaveRevision, notes, selectedNoteRecord } from './useNotes'
 import { notesBySearch } from './useNoteSearch'
 
 // --- Module-level state ---
@@ -87,6 +90,7 @@ function flushContentUpdate(noteId: number): Promise<void> {
     try {
       markPersistedStorageMutation()
       await api.notes.patchNotesByIdContent(String(noteId), { content })
+      bumpNoteSaveRevision(noteId)
       retryAttemptsByNoteId.delete(noteId)
       if (contentUpdateQueue.has(noteId))
         scheduleContentUpdate(noteId)
@@ -133,10 +137,24 @@ async function flushPendingNoteContent(): Promise<void> {
 }
 
 function hasBusyNoteContentUpdates() {
-  return contentUpdateTimers.size > 0 || inFlightContentUpdates.size > 0
+  return (
+    contentUpdateQueue.size > 0
+    || contentUpdateTimers.size > 0
+    || inFlightContentUpdates.size > 0
+  )
+}
+
+function clearPendingNoteContent() {
+  for (const timer of contentUpdateTimers.values()) {
+    clearTimeout(timer)
+  }
+  contentUpdateTimers.clear()
+  contentUpdateQueue.clear()
+  retryAttemptsByNoteId.clear()
 }
 
 function updateNoteContent(noteId: number, content: string) {
+  markUserEdit()
   updateLocalNoteContent(noteId, content)
   contentUpdateQueue.set(noteId, content)
   const version = (versions.get(noteId) ?? 0) + 1
@@ -154,6 +172,7 @@ function updateNoteContent(noteId: number, content: string) {
 
 export function useNoteContent() {
   return {
+    clearPendingNoteContent,
     flushNoteContent,
     flushPendingNoteContent,
     hasBusyNoteContentUpdates,

@@ -385,4 +385,17 @@ describe('flushPendingUpdates', () => {
       value: 'Failing content',
     })
   })
+
+  it('clears queued metadata and content updates without firing timers', async () => {
+    const context = await setup()
+    context.addToUpdateQueue(1, { name: 'Pending meta' })
+    context.addToUpdateContentQueue(1, 11, { value: 'Pending code' })
+    expect(context.hasBusyContentUpdates()).toBe(true)
+
+    context.clearPendingSnippetUpdates()
+    expect(context.hasBusyContentUpdates()).toBe(false)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(context.updateSnippet).not.toHaveBeenCalled()
+    expect(context.updateSnippetContent).not.toHaveBeenCalled()
+  })
 })

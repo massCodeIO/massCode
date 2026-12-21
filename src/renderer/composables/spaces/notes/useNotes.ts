@@ -142,11 +142,26 @@ const selectedNotes = computed(() => {
   return source.filter(n => targetIds.has(n.id))
 })
 
-function isSameNumberArray(a: number[], b: number[]): boolean {
-  if (a.length !== b.length)
+const noteSaveRevisions = new Map<number, number>()
+
+function getNoteSaveRevision(noteId: number): number {
+  return noteSaveRevisions.get(noteId) ?? 0
+}
+
+export function bumpNoteSaveRevision(noteId: number): void {
+  noteSaveRevisions.set(noteId, getNoteSaveRevision(noteId) + 1)
+}
+
+function isSameNoteTags(
+  a: NoteTagInfo[] | undefined,
+  b: NoteTagInfo[] | undefined,
+): boolean {
+  const listA = Array.isArray(a) ? a : []
+  const listB = Array.isArray(b) ? b : []
+  if (listA.length !== listB.length)
     return false
-  for (let i = 0; i < a.length; i += 1) {
-    if (a[i] !== b[i])
+  for (let i = 0; i < listA.length; i += 1) {
+    if (listA[i]?.id !== listB[i]?.id || listA[i]?.name !== listB[i]?.name)
       return false
   }
   return true
@@ -158,19 +173,21 @@ function isSameNoteFullRecord(a: NoteFullRecord, b: NoteFullRecord): boolean {
     && a.name === b.name
     && a.description === b.description
     && a.content === b.content
-    && a.folderId === b.folderId
+    && (a.folder?.id ?? null) === (b.folder?.id ?? null)
+    && (a.folder?.name ?? null) === (b.folder?.name ?? null)
     && a.isFavorites === b.isFavorites
     && a.isDeleted === b.isDeleted
     && Boolean(a.pendingCloudDownload) === Boolean(b.pendingCloudDownload)
-    && a.updatedAt === b.updatedAt
-    && isSameNumberArray(a.tags, b.tags)
-    && JSON.stringify(a.properties) === JSON.stringify(b.properties)
+    && isSameNoteTags(a.tags, b.tags)
+    && JSON.stringify(a.properties ?? {}) === JSON.stringify(b.properties ?? {})
   )
 }
 
 export async function refreshSelectedNote(canApply?: () => boolean) {
   const noteId = notesState.noteId
   const requestToken = ++selectedNoteRequestToken
+  const requestSaveRevision
+    = noteId !== undefined ? getNoteSaveRevision(noteId) : 0
 
   if (noteId === undefined) {
     selectedNoteRecord.value = undefined
@@ -203,12 +220,25 @@ export async function refreshSelectedNote(canApply?: () => boolean) {
         finishBenchmark('superseded')
         return false
       }
+      // A GET started before a successful save may still contain stale data.
+      if (requestSaveRevision !== getNoteSaveRevision(noteId)) {
+        finishBenchmark('superseded')
+        return refreshSelectedNote(canApply)
+      }
       const record = data as NoteFullRecord
       if (
         canApply
         && selectedNoteRecord.value
         && isSameNoteFullRecord(selectedNoteRecord.value, record)
       ) {
+        selectedNoteRecord.value.updatedAt = record.updatedAt
+        if (
+          displayedNoteRecord.value
+          && displayedNoteRecord.value !== selectedNoteRecord.value
+          && displayedNoteRecord.value.id === record.id
+        ) {
+          displayedNoteRecord.value.updatedAt = record.updatedAt
+        }
         selectedNoteRecordStatus.value = 'ready'
         finishBenchmark()
         return true
@@ -712,6 +742,7 @@ function patchNoteInCollections(noteId: number, data: NotesUpdate) {
 async function updateNote(noteId: number, data: NotesUpdate) {
   markPersistedStorageMutation()
   await api.notes.patchNotesById(String(noteId), data)
+  bumpNoteSaveRevision(noteId)
 
   if (isNoteListMembershipAffecting(data)) {
     await getNotes(queryByLibraryOrFolderOrSearch.value)
@@ -734,8 +765,11 @@ async function updateNotes(noteIds: number[], data: NotesUpdate[]) {
       api.notes.patchNotesById(String(noteId), data[index]),
     ),
   )
-  results.forEach((result) => {
-    if (result.status === 'rejected') {
+  results.forEach((result, index) => {
+    if (result.status === 'fulfilled') {
+      bumpNoteSaveRevision(noteIds[index])
+    }
+    else {
       console.error(result.reason)
     }
   })
@@ -752,6 +786,7 @@ async function updateNoteProperties(
 
   markPersistedStorageMutation()
   await api.notes.patchNotesByIdProperties(String(noteId), data)
+  bumpNoteSaveRevision(noteId)
   await getNotes(queryByLibraryOrFolderOrSearch.value)
   await refreshSelectedNote()
   selectFirstNoteIfCurrentSelectionIsMissing(previousNoteId)
@@ -956,6 +991,7 @@ async function cleanupCompletedTasks(options?: {
 async function addTagToNote(tagId: number, noteId: number) {
   try {
     await api.notes.postNotesByIdTagsByTagId(String(noteId), String(tagId))
+    bumpNoteSaveRevision(noteId)
     await getNotes(queryByLibraryOrFolderOrSearch.value)
     await refreshSelectedNote()
   }
@@ -967,6 +1003,7 @@ async function addTagToNote(tagId: number, noteId: number) {
 async function deleteTagFromNote(tagId: number, noteId: number) {
   try {
     await api.notes.deleteNotesByIdTagsByTagId(String(noteId), String(tagId))
+    bumpNoteSaveRevision(noteId)
     await getNotes(queryByLibraryOrFolderOrSearch.value)
     await refreshSelectedNote()
   }

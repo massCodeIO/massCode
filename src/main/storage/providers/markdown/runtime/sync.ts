@@ -42,7 +42,7 @@ import {
   listMarkdownFiles,
   loadSnippets,
   readFrontmatterIdFromSnippetFile,
-  readSnippetFromFile,
+  readSnippetFromFileWithMetadata,
 } from './snippets'
 import {
   createDefaultState,
@@ -291,7 +291,7 @@ export function setRuntimeCache(
   return runtimeRef.cache
 }
 
-const vaultReconciler = createVaultReconciler('markdown')
+const vaultReconciler = createVaultReconciler('markdown', 'code')
 
 export function resetRuntimeCache(): void {
   flushPendingStateWritesOrThrow()
@@ -405,7 +405,9 @@ export function refreshPendingSnippetFiles(paths: Paths): {
       continue
     }
 
-    if (syncSnippetFileWithDisk(paths, filePath)) {
+    const beforeCache = runtimeRef.cache
+    const nextCache = syncSnippetFileWithDisk(paths, filePath)
+    if (nextCache && nextCache !== beforeCache) {
       changed = true
     }
   }
@@ -579,7 +581,6 @@ export function syncSnippetFileWithDisk(
   let snippetIndexItem
     = snippetIndexInState !== -1 ? state.snippets[snippetIndexInState] : null
   const previousFilePath = snippetIndexItem?.filePath
-  const previousMeta = snippetIndexItem?.meta
   const existingSnippet = snippetIndexItem
     ? snippets.find(snippet => snippet.id === snippetIndexItem!.id)
     : undefined
@@ -636,33 +637,35 @@ export function syncSnippetFileWithDisk(
   }
 
   const changedFileAvailability = getFileAvailability(snippetAbsolutePath)
-  const syncedSnippet = readSnippetFromFile(
+  const readResult = readSnippetFromFileWithMetadata(
     paths,
     snippetIndexItem,
     pathToFolderIdMap,
     changedFileAvailability,
   )
 
-  if (!syncedSnippet) {
+  if (!readResult) {
     return null
   }
 
-  const syncedStats = changedFileAvailability.stats
-  const metaUnchanged
-    = syncedSnippet.pendingCloudDownload
-      || (syncedStats !== null
-        && previousMeta !== undefined
-        && previousMeta.mtimeMs === syncedStats.mtimeMs
-        && previousMeta.size === syncedStats.size)
+  const syncedSnippet = readResult.snippet
+  const syncedStats = readResult.rewroteFile
+    ? getFileAvailability(snippetAbsolutePath).stats
+    : changedFileAvailability.stats
 
   if (
     snippetIndexInState !== -1
     && existingSnippet
     && previousFilePath === normalizedFilePath
     && syncedSnippet.id <= state.counters.snippetId
-    && metaUnchanged
     && isSameMarkdownSnippet(existingSnippet, syncedSnippet)
   ) {
+    if (!syncedSnippet.pendingCloudDownload && syncedStats) {
+      snippetIndexItem.meta = buildSnippetIndexMetadata(
+        syncedSnippet,
+        syncedStats,
+      )
+    }
     return cache
   }
 

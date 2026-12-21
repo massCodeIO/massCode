@@ -59,6 +59,7 @@ import {
   isManagedNotesAssetsPath,
   isMathWatchPath,
   isNotesWatchPath,
+  isSpaceSyncRelevantPath,
   normalizeRelativeWatchPath,
   shouldIgnoreWatchPath,
   toCodeRelativePath,
@@ -182,6 +183,10 @@ function scheduleStateSync(
     return
   }
 
+  if (changedPath && !forceFullSync && !isSpaceSyncRelevantPath(changedPath)) {
+    return
+  }
+
   const changedNotesPath = isNotesWatchPath(changedPath)
   const changedCodePath = isCodeWatchPath(changedPath)
   const changedMathPath = isMathWatchPath(changedPath)
@@ -194,13 +199,21 @@ function scheduleStateSync(
   // caches were already updated by the storage layer before the write.
   const isAppEcho
     = changedPath !== null
-      && (!forceFullSync
-        || changedPath === 'http/.history'
-        || changedPath.startsWith('http/.history/'))
-      && (changedNotesPath || changedCodePath || changedHttpPath)
+      && (changedNotesPath
+        || changedCodePath
+        || changedHttpPath
+        || changedMathPath)
       && wasRecentAppFileChange(path.join(vaultRootPath, changedPath))
+  const isDrawingEcho
+    = changedPath !== null
+      && changedDrawingsPath
+      && wasRecentAppDrawingChange(vaultRootPath, changedPath)
 
-  if (changedNotesPath && !isAppEcho) {
+  if (isAppEcho || isDrawingEcho) {
+    return
+  }
+
+  if (changedNotesPath) {
     const changedNoteRelativePath
       = changedPath && !forceFullSync ? toNotesRelativePath(changedPath) : null
 
@@ -219,16 +232,11 @@ function scheduleStateSync(
     hasPendingMathSync = true
   }
 
-  if (changedHttpPath && !isAppEcho) {
+  if (changedHttpPath) {
     hasPendingHttpSync = true
   }
 
-  if (
-    changedDrawingsPath
-    && !(changedPath && wasRecentAppDrawingChange(vaultRootPath, changedPath))
-  ) {
-    // Echoes of the app's own drawing writes are skipped entirely:
-    // re-syncing them would only re-read data the renderer already has.
+  if (changedDrawingsPath) {
     hasPendingDrawingsSync = true
   }
 
@@ -254,11 +262,9 @@ function scheduleStateSync(
     }
   }
   else if (changedCodeRelativePath) {
-    if (!isAppEcho) {
-      pendingCodeFilePaths.add(changedCodeRelativePath)
-      if (pendingCodeFilePaths.size > MAX_PENDING_SYNC_FILE_PATHS) {
-        hasPendingFullSync = true
-      }
+    pendingCodeFilePaths.add(changedCodeRelativePath)
+    if (pendingCodeFilePaths.size > MAX_PENDING_SYNC_FILE_PATHS) {
+      hasPendingFullSync = true
     }
   }
   else if (!changedNotesPath) {
@@ -560,7 +566,7 @@ function initializeMarkdownWatcher(vaultRootPath: string): void {
         vaultRootPath,
         paths,
         relativeWatchPath,
-        isNotesWatchPath(relativeWatchPath),
+        false,
       )
     },
     onQueueActivity: () => {

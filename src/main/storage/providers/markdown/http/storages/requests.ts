@@ -17,6 +17,7 @@ import { PartialCreateError } from '../../../../partialCreateError'
 import { prioritizeCloudDownload } from '../../cloudDownloads'
 import { normalizeFlag } from '../../runtime/normalizers'
 import { getVaultPath } from '../../runtime/paths'
+import { rememberAppFileChange } from '../../runtime/shared/appChanges'
 import { getFileAvailability } from '../../runtime/shared/cloudFiles'
 import {
   assertEntityFileWritable,
@@ -79,6 +80,7 @@ function removeRequestFile(httpRoot: string, filePath: string): void {
   const absolutePath = path.join(httpRoot, filePath)
   if (fs.pathExistsSync(absolutePath)) {
     fs.removeSync(absolutePath)
+    rememberAppFileChange(absolutePath)
   }
 }
 
@@ -99,6 +101,8 @@ function moveRequestFile(
   const newAbsolutePath = path.join(httpRoot, newFilePath)
   fs.ensureDirSync(path.dirname(newAbsolutePath))
   fs.moveSync(oldAbsolutePath, newAbsolutePath, { overwrite: false })
+  rememberAppFileChange(oldAbsolutePath)
+  rememberAppFileChange(newAbsolutePath)
   return true
 }
 

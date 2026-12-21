@@ -37,6 +37,28 @@ async function setup(results: IpcResults) {
   ])
   const resetVaultHistory = vi.fn()
   const clearHistory = vi.fn()
+  const callOrder: string[] = []
+  const flushMathWrites = vi.fn(async () => {
+    callOrder.push('flush-math')
+  })
+  const flushSnippetUpdates = vi.fn(async () => {
+    callOrder.push('flush-snippets')
+  })
+  const clearPendingSnippetUpdates = vi.fn(() => {
+    callOrder.push('clear-snippets')
+  })
+  const flushPendingNoteContent = vi.fn(async () => {
+    callOrder.push('flush-note-content')
+  })
+  const clearPendingNoteContent = vi.fn(() => {
+    callOrder.push('clear-note-content')
+  })
+  const flushNoteUpdates = vi.fn(async () => {
+    callOrder.push('flush-note-updates')
+  })
+  const clearPendingNoteUpdates = vi.fn(() => {
+    callOrder.push('clear-note-updates')
+  })
   const loaded = async () => true
 
   vi.doMock('@/electron', () => ({
@@ -48,10 +70,14 @@ async function setup(results: IpcResults) {
           return '/vault-b'
         if (channel === 'system:get-directory-state')
           return { exists: true, isEmpty: true }
-        if (channel === 'system:set-vault-path')
+        if (channel === 'system:set-vault-path') {
+          callOrder.push('ipc-set-vault')
           return results.setVaultPath!()
-        if (channel === 'system:move-vault')
+        }
+        if (channel === 'system:move-vault') {
+          callOrder.push('ipc-move-vault')
           return results.moveVault!()
+        }
       },
     },
   }))
@@ -66,12 +92,27 @@ async function setup(results: IpcResults) {
     useHttpFolders: () => ({ getHttpFolders: loaded }),
     useHttpHistory: () => ({ getHttpHistory: loaded }),
     useHttpRequests: () => ({ getHttpRequests: loaded }),
-    useMathNotebook: () => ({ reset: vi.fn(), flushPendingWrites: vi.fn() }),
+    useMathNotebook: () => ({
+      reset: vi.fn(),
+      flushPendingWrites: flushMathWrites,
+    }),
     useNavigationHistory: () => ({ clearHistory }),
+    useNoteContent: () => ({
+      flushPendingNoteContent,
+      clearPendingNoteContent,
+    }),
     useNoteFolders: () => ({ resetNoteFoldersState: vi.fn() }),
     useNotes: () => ({ clearNotesState: vi.fn(), getNotes: loaded }),
     useNoteTags: () => ({ resetNoteTags: vi.fn() }),
+    useNoteUpdate: () => ({
+      flushPendingUpdates: flushNoteUpdates,
+      clearPendingNoteUpdates,
+    }),
     useSnippets: () => ({ getSnippets: loaded }),
+    useSnippetUpdate: () => ({
+      flushPendingUpdates: flushSnippetUpdates,
+      clearPendingSnippetUpdates,
+    }),
     useSonner: () => ({ sonner: vi.fn(), dismiss: vi.fn() }),
     useVaultDoctor: () => ({
       report: ref(),
@@ -137,7 +178,20 @@ async function setup(results: IpcResults) {
   app.mount({})
   cleanup.push(() => app.unmount())
 
-  return { bindings, clearHistory, preferences, resetVaultHistory }
+  return {
+    bindings,
+    callOrder,
+    clearHistory,
+    clearPendingNoteContent,
+    clearPendingNoteUpdates,
+    clearPendingSnippetUpdates,
+    flushMathWrites,
+    flushNoteUpdates,
+    flushPendingNoteContent,
+    flushSnippetUpdates,
+    preferences,
+    resetVaultHistory,
+  }
 }
 
 afterEach(() => {
@@ -205,5 +259,59 @@ describe('storage vault switch history', () => {
 
     expect(resetVaultHistory).toHaveBeenCalledOnce()
     expect(clearHistory).toHaveBeenCalledOnce()
+  })
+
+  it('flushes all renderer queues before switching vaults and clears queues on vault change', async () => {
+    const {
+      bindings,
+      callOrder,
+      clearPendingNoteContent,
+      clearPendingNoteUpdates,
+      clearPendingSnippetUpdates,
+      flushMathWrites,
+      flushNoteUpdates,
+      flushPendingNoteContent,
+      flushSnippetUpdates,
+    } = await setup({
+      setVaultPath: () => ({ vaultPath: '/vault-b' }),
+    })
+
+    await bindings.openVaultStorage()
+
+    expect(flushMathWrites).toHaveBeenCalledOnce()
+    expect(flushSnippetUpdates).toHaveBeenCalledOnce()
+    expect(flushPendingNoteContent).toHaveBeenCalledOnce()
+    expect(flushNoteUpdates).toHaveBeenCalledOnce()
+    const ipcIndex = callOrder.indexOf('ipc-set-vault')
+    expect(callOrder.indexOf('flush-math')).toBeLessThan(ipcIndex)
+    expect(callOrder.indexOf('flush-snippets')).toBeLessThan(ipcIndex)
+    expect(callOrder.indexOf('flush-note-content')).toBeLessThan(ipcIndex)
+    expect(callOrder.indexOf('flush-note-updates')).toBeLessThan(ipcIndex)
+    expect(clearPendingSnippetUpdates).toHaveBeenCalledOnce()
+    expect(clearPendingNoteContent).toHaveBeenCalledOnce()
+    expect(clearPendingNoteUpdates).toHaveBeenCalledOnce()
+  })
+
+  it('flushes all renderer queues before moving a vault without clearing queues', async () => {
+    const {
+      bindings,
+      callOrder,
+      clearPendingNoteContent,
+      clearPendingNoteUpdates,
+      clearPendingSnippetUpdates,
+    } = await setup({
+      moveVault: () => ({ vaultPath: '/vault-b' }),
+    })
+
+    await bindings.moveVaultStorage()
+
+    const ipcIndex = callOrder.indexOf('ipc-move-vault')
+    expect(callOrder.indexOf('flush-math')).toBeLessThan(ipcIndex)
+    expect(callOrder.indexOf('flush-snippets')).toBeLessThan(ipcIndex)
+    expect(callOrder.indexOf('flush-note-content')).toBeLessThan(ipcIndex)
+    expect(callOrder.indexOf('flush-note-updates')).toBeLessThan(ipcIndex)
+    expect(clearPendingSnippetUpdates).not.toHaveBeenCalled()
+    expect(clearPendingNoteContent).not.toHaveBeenCalled()
+    expect(clearPendingNoteUpdates).not.toHaveBeenCalled()
   })
 })

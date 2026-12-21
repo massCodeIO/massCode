@@ -2,7 +2,15 @@ import type { Event as ElectronEvent } from 'electron'
 /* eslint-disable node/prefer-global/process */
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { app, BrowserWindow, Menu, protocol, screen, session } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  Menu,
+  powerMonitor,
+  protocol,
+  screen,
+  session,
+} from 'electron'
 import { registerAiHandlers } from './ai/ipc'
 import { stopBuiltinModel } from './ai/semantic/builtin'
 import { warmSemanticIndex } from './ai/semantic/vectorIndex'
@@ -42,6 +50,7 @@ import {
   resolveNotesAsset,
 } from './storage/providers/markdown/notes/runtime'
 import { getVaultPath } from './storage/providers/markdown/runtime/paths'
+import { flushPendingStateWrites } from './storage/providers/markdown/runtime/shared/stateWriter'
 import { store } from './store'
 import { startTasksCleanupScheduler, stopTasksCleanupScheduler } from './tasks'
 import { checkForUpdates } from './updates'
@@ -95,6 +104,15 @@ function flushWindowBoundsSave() {
   saveWindowBounds()
 }
 
+function flushPendingVaultStateSafely(context: string): void {
+  try {
+    flushPendingStateWrites()
+  }
+  catch (error) {
+    log(`Error flushing pending state writes on ${context}`, error)
+  }
+}
+
 export function handleMainWindowClose(
   event: ElectronEvent,
   window = mainWindow,
@@ -103,6 +121,7 @@ export function handleMainWindowClose(
     event.preventDefault()
 
     if (process.platform === 'darwin') {
+      flushPendingVaultStateSafely('window-hide')
       flushWindowBoundsSave()
       window.hide()
     }
@@ -360,6 +379,10 @@ else {
     catch (error) {
       log('Error starting theme watcher', error)
     }
+
+    powerMonitor.on('suspend', () => {
+      flushPendingVaultStateSafely('power-suspend')
+    })
 
     try {
       await initApi(apiSessionToken)

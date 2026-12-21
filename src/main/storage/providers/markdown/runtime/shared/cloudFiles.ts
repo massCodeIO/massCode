@@ -56,7 +56,7 @@ const readableZeroBlockFiles = new Map<
 // повторные сканы не должны платить её за каждый файл заново.
 const datalessCheckCache = new Map<
   string,
-  { isDataless: boolean, mtimeMs: number, size: number }
+  { ctimeMs: number, isDataless: boolean, mtimeMs: number, size: number }
 >()
 
 export function markFileReadableDespiteZeroBlocks(
@@ -101,6 +101,7 @@ function isDatalessOnMacos(absolutePath: string, stats: Stats): boolean {
   const cached = datalessCheckCache.get(absolutePath)
   if (
     cached
+    && cached.ctimeMs === stats.ctimeMs
     && cached.mtimeMs === stats.mtimeMs
     && cached.size === stats.size
   ) {
@@ -125,6 +126,7 @@ function isDatalessOnMacos(absolutePath: string, stats: Stats): boolean {
   }
 
   datalessCheckCache.set(absolutePath, {
+    ctimeMs: stats.ctimeMs,
     isDataless,
     mtimeMs: stats.mtimeMs,
     size: stats.size,
@@ -162,6 +164,7 @@ export function primeDatalessChecks(absolutePaths: string[]): void {
       const cached = datalessCheckCache.get(absolutePath)
       if (
         cached
+        && cached.ctimeMs === stats.ctimeMs
         && cached.mtimeMs === stats.mtimeMs
         && cached.size === stats.size
       ) {
@@ -201,6 +204,7 @@ export function primeDatalessChecks(absolutePaths: string[]): void {
         }
 
         datalessCheckCache.set(entry.path, {
+          ctimeMs: entry.stats.ctimeMs,
           isDataless: (flags & SF_DATALESS) !== 0,
           mtimeMs: entry.stats.mtimeMs,
           size: entry.stats.size,

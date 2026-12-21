@@ -98,7 +98,10 @@ function isCloudFileNotDownloadedError(error: unknown): boolean {
   )
 }
 
-export function createVaultReconciler(label: string): VaultReconciler {
+export function createVaultReconciler(
+  label: string,
+  space?: StorageSyncedSpace,
+): VaultReconciler {
   const reconciledRoots = new Set<string>()
   const pendingRoots = new Set<string>()
   // Поколение цикла на корень: abandon() и каждый новый begin() его
@@ -114,6 +117,7 @@ export function createVaultReconciler(label: string): VaultReconciler {
 
   return {
     abandon(rootPath: string): void {
+      reconciledRoots.delete(rootPath)
       if (pendingRoots.has(rootPath)) {
         generationByRoot.set(
           rootPath,
@@ -160,7 +164,7 @@ export function createVaultReconciler(label: string): VaultReconciler {
           // vault продолжают получать provisional-кэш.
           reconciledRoots.add(rootPath)
           pendingRoots.delete(rootPath)
-          broadcastStorageSynced()
+          broadcastStorageSynced(space ? [space] : undefined)
         }
         catch (error) {
           // Служебный файл (state) ещё не докачан из облака: сверка

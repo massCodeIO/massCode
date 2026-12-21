@@ -3,7 +3,10 @@ import os from 'node:os'
 import path from 'node:path'
 import fs from 'fs-extra'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { pendingStateWriteByPath } from '../../../runtime/cache'
+import {
+  pendingStateWriteByPath,
+  stateContentCacheByPath,
+} from '../../../runtime/cache'
 import {
   resetCloudFileExemptions,
   setDatalessProbeForTests,
@@ -71,5 +74,24 @@ describe('saveHttpStateImmediate', () => {
     ).toThrow('HTTP_STATE_FLUSH_UNRESOLVED')
     expect(pendingStateWriteByPath.has(statePath)).toBe(true)
     expect(fs.readFileSync(statePath, 'utf8')).toBe('cloud state')
+  })
+
+  it('bypasses stale cached content in loadHttpState and tolerates malformed YAML', () => {
+    const httpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'http-state-cache-'))
+    tempDirs.push(httpRoot)
+    const paths = { httpRoot, statePath: path.join(httpRoot, '.state.yaml') }
+    fs.writeFileSync(paths.statePath, 'version: 2\nactiveEnvironmentId: 1\n')
+    expect(loadHttpState(paths).activeEnvironmentId).toBe(1)
+
+    // External update on disk while stateContentCacheByPath still holds old YAML
+    stateContentCacheByPath.set(
+      paths.statePath,
+      'version: 2\nactiveEnvironmentId: 1\n',
+    )
+    fs.writeFileSync(paths.statePath, 'version: 2\nactiveEnvironmentId: 42\n')
+    expect(loadHttpState(paths).activeEnvironmentId).toBe(42)
+
+    fs.writeFileSync(paths.statePath, ': : [invalid yaml')
+    expect(loadHttpState(paths).activeEnvironmentId).toBeNull()
   })
 })

@@ -36,7 +36,9 @@ export function ensureHttpStateFile(paths: HttpPaths): void {
 export function loadHttpState(paths: HttpPaths): HttpState {
   ensureHttpStateFile(paths)
 
-  const raw = readSpaceState<HttpStateFile>(paths.statePath)
+  const raw = readSpaceState<HttpStateFile>(paths.statePath, {
+    bypassCache: true,
+  })
   return normalizeHttpState(raw)
 }
 

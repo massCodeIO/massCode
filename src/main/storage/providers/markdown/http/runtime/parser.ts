@@ -4,6 +4,7 @@ import fs from 'fs-extra'
 import yaml from 'js-yaml'
 import { log } from '../../../../../utils'
 import { enqueueCloudDownload } from '../../cloudDownloads'
+import { rememberAppFileChange } from '../../runtime/shared/appChanges'
 import { writeFileAtomicSync } from '../../runtime/shared/atomicWrite'
 import {
   getFileAvailability,
@@ -191,6 +192,7 @@ export function writeRequestFile(
 
   fs.ensureDirSync(path.dirname(absolutePath))
   writeFileAtomicSync(absolutePath, next)
+  rememberAppFileChange(absolutePath)
   markAppWrittenFileAsLocal(absolutePath)
 }
 

@@ -49,7 +49,10 @@ const {
   flushPendingUpdates: flushSnippetUpdates,
 } = useSnippetUpdate()
 const { flushPendingNoteContent } = useNoteContent()
-const { flushPendingUpdates: flushNoteUpdates } = useNoteUpdate()
+const {
+  flushPendingUpdates: flushNoteUpdates,
+  hasBusyNoteUpdates,
+} = useNoteUpdate()
 const { shouldSkipStorageSyncRefresh } = useStorageMutation()
 const {
   reloadFromDisk: reloadMathFromDisk,
@@ -145,7 +148,9 @@ async function refreshAfterStorageSync() {
       // См. комментарий в refreshCodeSpace: список и контент открытой
       // заметки перезапрашиваются явно после облачной докачки.
       await getNotes()
-      await refreshSelectedNote(() => !hasBusyNoteContentUpdates())
+      await refreshSelectedNote(
+        () => !hasBusyNoteContentUpdates() && !hasBusyNoteUpdates(),
+      )
       await normalizeNotesSelectionState()
 
       if (router.currentRoute.value.name === RouterName.notesDashboard) {
@@ -189,6 +194,7 @@ function scheduleStorageSyncRefresh(delayOverride?: number) {
       shouldSkipStorageSyncRefresh()
       || hasBusyContentUpdates()
       || hasBusyNoteContentUpdates()
+      || hasBusyNoteUpdates()
       || hasBusyDrawingUpdates()
     ) {
       // Busy-состояние временное (несохранённые правки): ждём его конца, но

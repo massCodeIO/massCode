@@ -16,6 +16,7 @@ import { httpCollectionSchema } from '../../../../../../shared/httpCollection'
 import { enqueueCloudDownload } from '../../cloudDownloads'
 import { normalizeFlag, normalizeNumber } from '../../runtime/normalizers'
 import { getVaultPath } from '../../runtime/paths'
+import { rememberAppFileChange } from '../../runtime/shared/appChanges'
 import {
   getFileAvailability,
   markAppWrittenFileAsLocal,
@@ -133,6 +134,8 @@ function moveRequestToTrash(
 
   if (sourceFileVerifiedLocal) {
     fs.moveSync(previousAbsolutePath, nextAbsolutePath, { overwrite: false })
+    rememberAppFileChange(previousAbsolutePath)
+    rememberAppFileChange(nextAbsolutePath)
   }
   else if (
     fs.pathExistsSync(previousAbsolutePath)

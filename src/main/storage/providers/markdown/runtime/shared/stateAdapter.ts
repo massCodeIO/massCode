@@ -1,6 +1,7 @@
 import fs from 'fs-extra'
-import { stateContentCacheByPath } from '../cache'
+import { pendingStateWriteByPath, stateContentCacheByPath } from '../cache'
 import { normalizeFlag, normalizeFolderUiState } from '../normalizers'
+import { rememberAppFileChange } from './appChanges'
 import { writeFileAtomicSync } from './atomicWrite'
 import { markAppWrittenFileAsLocal } from './cloudFiles'
 import { readVaultTextFileSync } from './guardedRead'
@@ -55,6 +56,7 @@ export function createStateAdapter<
     if (!fs.pathExistsSync(paths.statePath)) {
       const defaultStateContent = `${JSON.stringify(config.createDefaultState(), null, 2)}\n`
       writeFileAtomicSync(paths.statePath, defaultStateContent)
+      rememberAppFileChange(paths.statePath)
       markAppWrittenFileAsLocal(paths.statePath)
       stateContentCacheByPath.set(paths.statePath, defaultStateContent)
     }
@@ -67,9 +69,11 @@ export function createStateAdapter<
     // Guarded-чтение: недокачанный state.json прерывает скан ошибкой вместо
     // блокировки main process (и вместо чеканки дефолтного state, которая
     // раздала бы всем записям новые id).
-    const raw = JSON.parse(
-      readVaultTextFileSync(paths.statePath),
-    ) as TStateFile
+    const rawContent = readVaultTextFileSync(paths.statePath)
+    if (!pendingStateWriteByPath.has(paths.statePath)) {
+      stateContentCacheByPath.set(paths.statePath, rawContent)
+    }
+    const raw = JSON.parse(rawContent) as TStateFile
     const state = config.parseRawState(raw, defaults)
 
     // Legacy folderUi migration

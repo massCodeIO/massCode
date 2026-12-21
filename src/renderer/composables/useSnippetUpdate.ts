@@ -326,10 +326,25 @@ function hasBusyContentUpdates() {
   )
 }
 
+function clearPendingSnippetUpdates() {
+  for (const timer of metadataUpdateTimers.value.values()) {
+    clearTimeout(timer)
+  }
+  for (const timer of contentUpdateTimers.value.values()) {
+    clearTimeout(timer)
+  }
+  metadataUpdateTimers.value.clear()
+  contentUpdateTimers.value.clear()
+  updateQueue.value.clear()
+  updateContentQueue.value.clear()
+  retryAttemptsByKey.value.clear()
+}
+
 export function useSnippetUpdate() {
   return {
     addToUpdateContentQueue,
     addToUpdateQueue,
+    clearPendingSnippetUpdates,
     flushPendingUpdates,
     flushSnippetContent,
     getPendingContentUpdate,

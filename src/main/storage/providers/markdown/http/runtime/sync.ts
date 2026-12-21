@@ -511,7 +511,8 @@ function reconcileRequests(
 
     if (
       !parsed.hasFrontmatter
-      || serializeRequestFile(record, parsed.frontmatter.runtime) !== source
+      || serializeRequestFile(record, parsed.frontmatter.runtime)
+      !== source.replace(/\r\n/g, '\n')
     ) {
       writeRequestFile(paths.httpRoot, record, { skipIfUnavailable: true })
     }
@@ -553,7 +554,7 @@ function buildRuntimeCache(
   }
 }
 
-const httpVaultReconciler = createVaultReconciler('http')
+const httpVaultReconciler = createVaultReconciler('http', 'http')
 
 // Полные обходы диска (например, Vault Doctor) допустимы только после
 // фоновой сверки: до неё листинги каталогов могут блокироваться сетью.

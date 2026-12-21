@@ -37,6 +37,7 @@ async function setup(
   const flushNoteUpdates = vi.fn(async () => undefined)
   const refreshSelectedNote = vi.fn(async () => undefined)
   const hasBusyNoteContentUpdates = vi.fn(() => false)
+  const hasBusyNoteUpdates = vi.fn(() => false)
   const refreshSelectedSnippet = vi.fn(async () => undefined)
   const hasBusyContentUpdates = vi.fn(() => false)
   const ipcSend = vi.fn()
@@ -126,6 +127,7 @@ async function setup(
     }),
     useNoteUpdate: () => ({
       flushPendingUpdates: flushNoteUpdates,
+      hasBusyNoteUpdates,
     }),
     useSnippets: () => ({
       selectSnippet: vi.fn(),
@@ -204,6 +206,7 @@ async function setup(
     getSnippets,
     hasBusyContentUpdates,
     hasBusyNoteContentUpdates,
+    hasBusyNoteUpdates,
     refreshHttpSpaceFromDisk,
     refreshSelectedNote,
     refreshSelectedSnippet,
@@ -345,6 +348,9 @@ describe('registerSystemListeners', () => {
     expect(typeof noteCanApply).toBe('function')
     expect(noteCanApply?.()).toBe(true)
     notesContext.hasBusyNoteContentUpdates.mockReturnValue(true)
+    expect(noteCanApply?.()).toBe(false)
+    notesContext.hasBusyNoteContentUpdates.mockReturnValue(false)
+    notesContext.hasBusyNoteUpdates.mockReturnValue(true)
     expect(noteCanApply?.()).toBe(false)
 
     const codeContext = await setup('code')

@@ -138,4 +138,17 @@ describe('note metadata debounce and flush', () => {
       name: 'Pending',
     })
   })
+
+  it('tracks busy state and clears queued metadata updates', async () => {
+    const context = await setup()
+    expect(context.hasBusyNoteUpdates()).toBe(false)
+
+    context.addToUpdateQueue(1, { name: 'Pending' })
+    expect(context.hasBusyNoteUpdates()).toBe(true)
+
+    context.clearPendingNoteUpdates()
+    expect(context.hasBusyNoteUpdates()).toBe(false)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(context.updateNote).not.toHaveBeenCalled()
+  })
 })

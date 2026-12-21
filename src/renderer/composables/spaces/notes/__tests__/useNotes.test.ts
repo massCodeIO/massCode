@@ -537,3 +537,76 @@ it('does not start native cleanup when confirmation is cancelled', async () => {
   expect(context.invoke).not.toHaveBeenCalled()
   expect(context.postNotesTasksCleanup).not.toHaveBeenCalled()
 })
+
+it('preserves displayedNoteRecord ref on updatedAt-only diff and replaces on folder or tag change', async () => {
+  const context = await setup({ noteId: 5 })
+  const baseNote = {
+    id: 5,
+    name: 'Demo',
+    description: null,
+    content: 'body',
+    folder: { id: 1, name: 'Work' },
+    tags: [{ id: 10, name: 'pin' }],
+    properties: { priority: 'high' },
+    isFavorites: 0,
+    isDeleted: 0,
+    createdAt: 100,
+    updatedAt: 200,
+  }
+  context.getNotesById.mockResolvedValueOnce({ data: { ...baseNote } } as never)
+  const notes = context.useNotes()
+  await notes.refreshSelectedNote()
+  const initialRef = notes.displayedNoteRecord.value
+
+  context.getNotesById.mockResolvedValueOnce({
+    data: { ...baseNote, updatedAt: 999 },
+  } as never)
+  await notes.refreshSelectedNote(() => true)
+  expect(notes.displayedNoteRecord.value).toBe(initialRef)
+  expect(notes.displayedNoteRecord.value?.updatedAt).toBe(999)
+
+  context.getNotesById.mockResolvedValueOnce({
+    data: { ...baseNote, folder: { id: 2, name: 'Personal' }, updatedAt: 1000 },
+  } as never)
+  await notes.refreshSelectedNote(() => true)
+  expect(notes.displayedNoteRecord.value).not.toBe(initialRef)
+  expect(notes.displayedNoteRecord.value?.folder?.id).toBe(2)
+
+  const afterFolderRef = notes.displayedNoteRecord.value
+  context.getNotesById.mockResolvedValueOnce({
+    data: {
+      ...baseNote,
+      folder: { id: 2, name: 'Personal' },
+      tags: [{ id: 11, name: 'other' }],
+      updatedAt: 1001,
+    },
+  } as never)
+  await notes.refreshSelectedNote(() => true)
+  expect(notes.displayedNoteRecord.value).not.toBe(afterFolderRef)
+  expect(notes.displayedNoteRecord.value?.tags).toEqual([
+    { id: 11, name: 'other' },
+  ])
+})
+
+it('retries a selected note GET when a save revision bumps while the GET is in flight', async () => {
+  const context = await setup({ noteId: 5 })
+  const { bumpNoteSaveRevision } = await import('../useNotes')
+  let finishFirst!: (value: { data: { id: number, content: string } }) => void
+  context.getNotesById
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finishFirst = resolve
+        }),
+    )
+    .mockResolvedValueOnce({ data: { id: 5, content: 'fresh' } } as never)
+
+  const notes = context.useNotes()
+  const refreshing = notes.refreshSelectedNote(() => true)
+  bumpNoteSaveRevision(5)
+  finishFirst({ data: { id: 5, content: 'stale' } })
+
+  expect(await refreshing).toBe(true)
+  expect(context.getNotesById).toHaveBeenCalledTimes(2)
+  expect(notes.displayedNoteRecord.value?.content).toBe('fresh')
+})

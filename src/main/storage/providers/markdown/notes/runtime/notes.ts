@@ -484,6 +484,25 @@ export function readNoteFromFile(
   pathToFolderIdMap: Map<string, number>,
   knownAvailability?: FileAvailability,
 ): MarkdownNote | null {
+  return (
+    readNoteFromFileWithMetadata(
+      paths,
+      entry,
+      pathToFolderIdMap,
+      knownAvailability,
+    )?.note ?? null
+  )
+}
+
+export function readNoteFromFileWithMetadata(
+  paths: NotesPaths,
+  entry: NotesIndexItem,
+  pathToFolderIdMap: Map<string, number>,
+  knownAvailability?: FileAvailability,
+): {
+  note: MarkdownNote
+  rewroteFile: boolean
+} | null {
   const absolutePath = path.join(paths.notesRoot, entry.filePath)
   // Горячий путь скана уже статил файл: повторный stat не нужен.
   const availability = knownAvailability ?? getFileAvailability(absolutePath)
@@ -518,11 +537,14 @@ export function readNoteFromFile(
   if (source === null) {
     enqueueCloudDownload(absolutePath)
 
-    return buildPlaceholderNote(
-      entry,
-      pathToFolderIdMap,
-      placeholderTimestamps,
-    )
+    return {
+      note: buildPlaceholderNote(
+        entry,
+        pathToFolderIdMap,
+        placeholderTimestamps,
+      ),
+      rewroteFile: false,
+    }
   }
 
   const { body, frontmatter, hasFrontmatter } = splitFrontmatter(source)
@@ -534,13 +556,27 @@ export function readNoteFromFile(
     availability.stats,
   )
 
-  // Infer folderId from file path if not in frontmatter
+  const dirPath = toPosixPath(path.posix.dirname(entry.filePath))
+  const isTrashed
+    = dirPath === NOTES_TRASH_RELATIVE_PATH
+      || dirPath.startsWith(`${NOTES_TRASH_RELATIVE_PATH}/`)
+  const isInbox
+    = dirPath === NOTES_INBOX_RELATIVE_PATH
+      || dirPath.startsWith(`${NOTES_INBOX_RELATIVE_PATH}/`)
+
+  // Physical directory is authoritative for folders, inbox, and trash;
+  // legacy root-level notes (dirPath === '.') keep their frontmatter folderId.
   let folderId: number | null = fm.folderId ?? null
-  if (folderId === null || folderId === undefined) {
-    const dirPath = toPosixPath(path.posix.dirname(entry.filePath))
-    if (dirPath && dirPath !== '.' && !dirPath.startsWith('.masscode')) {
-      folderId = pathToFolderIdMap.get(dirPath) ?? null
-    }
+  if (isInbox) {
+    folderId = null
+  }
+  else if (
+    !isTrashed
+    && dirPath
+    && dirPath !== '.'
+    && !dirPath.startsWith('.masscode')
+  ) {
+    folderId = pathToFolderIdMap.get(dirPath) ?? null
   }
 
   const note: MarkdownNote = {
@@ -550,7 +586,7 @@ export function readNoteFromFile(
     filePath: entry.filePath,
     folderId,
     id: entry.id,
-    isDeleted: normalizeFlag(fm.isDeleted),
+    isDeleted: isTrashed ? 1 : normalizeFlag(fm.isDeleted),
     isFavorites: normalizeFlag(fm.isFavorites),
     name: fm.name || path.basename(entry.filePath, '.md'),
     properties: extractNoteProperties(fm),
@@ -562,11 +598,13 @@ export function readNoteFromFile(
 
   const hasValidFrontmatterId
     = typeof fm.id === 'number' && Number.isInteger(fm.id) && fm.id > 0
+  let rewroteFile = false
   if (!hasFrontmatter || !hasValidFrontmatterId) {
     writeNoteToFile(paths, note, { skipIfUnavailable: true })
+    rewroteFile = true
   }
 
-  return note
+  return { note, rewroteFile }
 }
 
 // Возвращает false, только если запись пропущена из-за недокачанного файла
@@ -684,19 +722,26 @@ export function loadNotes(
       continue
     }
 
-    const note = readNoteFromFile(
+    const readResult = readNoteFromFileWithMetadata(
       paths,
       entry,
       pathToFolderIdMap,
       availability,
     )
-    if (!note) {
+    if (!readResult) {
       continue
     }
 
+    const { note, rewroteFile } = readResult
+
     // Индекс обновляется только по реально прочитанному файлу.
-    if (!note.pendingCloudDownload && availability.stats) {
-      entry.meta = buildNoteIndexMetadata(note, availability.stats)
+    if (!note.pendingCloudDownload) {
+      const stats = rewroteFile
+        ? getFileAvailability(absolutePath).stats
+        : availability.stats
+      if (stats) {
+        entry.meta = buildNoteIndexMetadata(note, stats)
+      }
     }
 
     notes.push(note)

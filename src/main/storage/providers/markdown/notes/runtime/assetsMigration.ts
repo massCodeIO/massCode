@@ -19,7 +19,10 @@ import {
   enqueueCloudDownload,
   prioritizeCloudDownload,
 } from '../../cloudDownloads'
-import { getFileAvailability } from '../../runtime/shared/cloudFiles'
+import {
+  getFileAvailability,
+  markAppWrittenFileAsLocal,
+} from '../../runtime/shared/cloudFiles'
 import { extractNotesAssetNames } from './assetsInspection'
 import { ensureNoteContentLoaded } from './notes'
 
@@ -332,6 +335,7 @@ async function migrateReferencedAsset(
 
     try {
       await link(tempPath, destinationPath)
+      markAppWrittenFileAsLocal(destinationPath)
     }
     catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {

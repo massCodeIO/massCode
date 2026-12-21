@@ -130,6 +130,11 @@ export function flushPendingStateWriteByPath(statePath: string): void {
   flushPath(statePath)
 }
 
+export function discardPendingStateWrite(statePath: string): void {
+  clearStateFlushTimer(statePath)
+  pendingStateWriteByPath.delete(statePath)
+}
+
 export function flushPendingStateWrites(): StateFlushResult {
   const paths = [...pendingStateWriteByPath.keys()]
   const errors: StateFlushResult['errors'] = []

@@ -188,4 +188,56 @@ describe('useMathNotebook', () => {
       vi.useRealTimers()
     }
   })
+
+  it('tracks busy writes and does not re-queue failed writes after reset', async () => {
+    vi.useFakeTimers()
+    try {
+      let rejectWrite!: (error: Error) => void
+      invoke.mockImplementation((channel: string) => {
+        if (channel === 'spaces:math:write') {
+          return new Promise<void>((_resolve, reject) => {
+            rejectWrite = reject
+          })
+        }
+        return Promise.resolve({
+          sheets: [
+            {
+              id: 's1',
+              name: 'Sheet',
+              content: '',
+              createdAt: 1,
+              updatedAt: 1,
+            },
+          ],
+          activeSheetId: 's1',
+        })
+      })
+
+      const { useMathNotebook } = await import(
+        '../math-notebook/useMathNotebook'
+      )
+      const notebook = useMathNotebook()
+      await notebook.init()
+
+      expect(notebook.hasBusyMathWrites()).toBe(false)
+      notebook.updateSheet('s1', 'old-vault-edit')
+      expect(notebook.hasBusyMathWrites()).toBe(true)
+
+      const flushPromise = notebook.flushPendingWrites()
+      notebook.reset()
+      rejectWrite(new Error('old vault failed'))
+      await expect(flushPromise).rejects.toThrow('old vault failed')
+      expect(notebook.hasBusyMathWrites()).toBe(false)
+
+      invoke.mockResolvedValue({ sheets: [], activeSheetId: null })
+      await notebook.init()
+      await notebook.flushPendingWrites()
+      expect(
+        invoke.mock.calls.filter(call => call[0] === 'spaces:math:write'),
+      ).toHaveLength(1)
+    }
+    finally {
+      vi.useRealTimers()
+    }
+  })
 })

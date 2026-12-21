@@ -56,6 +56,9 @@ async function setup(results: IpcResults) {
   const flushNoteUpdates = vi.fn(async () => {
     callOrder.push('flush-note-updates')
   })
+  const flushPendingDrawingWrites = vi.fn(async () => {
+    callOrder.push('flush-drawings')
+  })
   const clearPendingNoteUpdates = vi.fn(() => {
     callOrder.push('clear-note-updates')
   })
@@ -86,7 +89,10 @@ async function setup(results: IpcResults) {
     resetHttpSpaceState: vi.fn(),
     resetNotesSpaceInitialization: vi.fn(),
     useDialog: () => ({ confirm: async () => true }),
-    useDrawings: () => ({ resetDrawings: vi.fn() }),
+    useDrawings: () => ({
+      resetDrawings: vi.fn(),
+      flushPendingDrawingWrites,
+    }),
     useFolders: () => ({ getFolders: loaded }),
     useHttpEnvironments: () => ({ getHttpEnvironments: loaded }),
     useHttpFolders: () => ({ getHttpFolders: loaded }),
@@ -187,6 +193,7 @@ async function setup(results: IpcResults) {
     clearPendingSnippetUpdates,
     flushMathWrites,
     flushNoteUpdates,
+    flushPendingDrawingWrites,
     flushPendingNoteContent,
     flushSnippetUpdates,
     preferences,
@@ -287,6 +294,7 @@ describe('storage vault switch history', () => {
     expect(callOrder.indexOf('flush-snippets')).toBeLessThan(ipcIndex)
     expect(callOrder.indexOf('flush-note-content')).toBeLessThan(ipcIndex)
     expect(callOrder.indexOf('flush-note-updates')).toBeLessThan(ipcIndex)
+    expect(callOrder.indexOf('flush-drawings')).toBeLessThan(ipcIndex)
     expect(clearPendingSnippetUpdates).toHaveBeenCalledOnce()
     expect(clearPendingNoteContent).toHaveBeenCalledOnce()
     expect(clearPendingNoteUpdates).toHaveBeenCalledOnce()
@@ -310,6 +318,7 @@ describe('storage vault switch history', () => {
     expect(callOrder.indexOf('flush-snippets')).toBeLessThan(ipcIndex)
     expect(callOrder.indexOf('flush-note-content')).toBeLessThan(ipcIndex)
     expect(callOrder.indexOf('flush-note-updates')).toBeLessThan(ipcIndex)
+    expect(callOrder.indexOf('flush-drawings')).toBeLessThan(ipcIndex)
     expect(clearPendingSnippetUpdates).not.toHaveBeenCalled()
     expect(clearPendingNoteContent).not.toHaveBeenCalled()
     expect(clearPendingNoteUpdates).not.toHaveBeenCalled()

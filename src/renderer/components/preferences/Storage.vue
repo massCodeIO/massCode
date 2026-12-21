@@ -76,7 +76,7 @@ const {
   flushPendingUpdates: flushNoteUpdates,
   clearPendingNoteUpdates,
 } = useNoteUpdate()
-const { resetDrawings } = useDrawings()
+const { resetDrawings, flushPendingDrawingWrites } = useDrawings()
 const { resetNoteFoldersState } = useNoteFolders()
 const { clearNotesState, getNotes } = useNotes()
 const { resetNoteTags } = useNoteTags()
@@ -293,6 +293,7 @@ async function flushPendingRendererWrites() {
     flushSnippetUpdates(),
     flushPendingNoteContent(),
     flushNoteUpdates(),
+    flushPendingDrawingWrites(),
   ])
 }
 

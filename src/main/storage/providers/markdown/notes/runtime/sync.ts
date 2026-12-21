@@ -598,7 +598,13 @@ export function syncNoteFileWithDisk(
   }
 
   let syncedStats: { mtimeMs: number, size: number } | null = null
+  let hadDeferredOps = false
   if (!syncedNote.pendingCloudDownload) {
+    hadDeferredOps = Boolean(
+      state.deferredBacklinkRewrites?.some(op =>
+        op.pendingNoteIds.includes(syncedNote.id),
+      ),
+    )
     // Заметка гидрирована: применяются rewrite'ы ссылок, отложенные на
     // время докачки (rename/move, случившиеся, пока тело было в облаке).
     applyDeferredBacklinkRewrites(paths, state, syncedNote)
@@ -614,6 +620,7 @@ export function syncNoteFileWithDisk(
     && previousNote
     && previousFilePath === normalizedFilePath
     && syncedNote.id <= state.counters.noteId
+    && !hadDeferredOps
     && isSameMarkdownNote(previousNote, syncedNote)
   ) {
     if (!syncedNote.pendingCloudDownload && syncedStats) {

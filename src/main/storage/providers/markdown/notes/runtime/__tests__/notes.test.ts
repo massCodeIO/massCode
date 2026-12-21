@@ -270,10 +270,10 @@ describe('readNoteFromFile', () => {
     const relativePath = 'exotic-properties.md'
     const absolutePath = path.join(paths.notesRoot, relativePath)
 
-    // Валидный YAML: рекурсивный alias даёт циклический объект, timestamp —
-    // Date, .nan — NaN, !!binary — Uint8Array. Цикл без разрыва валил бы
-    // JSON-персист metadata-индекса, а остальные значения должны пережить
-    // и запись обратно во frontmatter, и JSON round-trip индекса без порчи.
+    // Под JSON_SCHEMA (CVE-2025-64718) рекурсивный YAML-alias всё равно
+    // разбирается в циклический объект и должен разрываться при чтении, а
+    // нестандартные JS-теги (Date, NaN, Uint8Array) не интерпретируются из
+    // сырого YAML — их обратимость проверяется напрямую на metadata-индексе.
     const source
       = '---\n'
         + 'id: 21\n'
@@ -281,8 +281,6 @@ describe('readNoteFromFile', () => {
         + 'loop: &a\n'
         + '  self: *a\n'
         + 'date: 2024-01-15\n'
-        + 'score: .nan\n'
-        + 'blob: !!binary aGVsbG8=\n'
         + '---\n'
         + 'body'
 
@@ -295,27 +293,30 @@ describe('readNoteFromFile', () => {
     )
 
     expect(note).not.toBeNull()
-    // Цикл разорван, остальные значения сохранены как есть.
     expect(note?.properties.loop).toEqual({ self: null })
-    expect(note?.properties.date).toBeInstanceOf(Date)
-    expect(Number.isNaN(note?.properties.score)).toBe(true)
-    expect(note?.properties.blob).toBeInstanceOf(Uint8Array)
+    expect(note?.properties.date).toBe('2024-01-15')
 
-    // Запись обратно во frontmatter сохраняет семантику значений.
     fs.writeFileSync(absolutePath, serializeNote(note!), 'utf8')
     const reread = readNoteFromFile(
       paths,
       { filePath: relativePath, id: 21 },
       new Map(),
     )
-    expect((reread?.properties.date as Date).getTime()).toBe(
-      (note?.properties.date as Date).getTime(),
-    )
-    expect(Number.isNaN(reread?.properties.score)).toBe(true)
-    expect(reread?.properties.blob).toEqual(note?.properties.blob)
+    expect(reread?.properties.loop).toEqual({ self: null })
+    expect(reread?.properties.date).toBe('2024-01-15')
 
-    // JSON round-trip metadata-индекса обратим и не падает.
-    const meta = buildNoteIndexMetadata(note!, { mtimeMs: 1, size: 1 })
+    // JSON round-trip metadata-индекса обратим для Date, NaN и Uint8Array.
+    const typedDate = new Date('2024-01-15T00:00:00.000Z')
+    const typedBlob = new Uint8Array([104, 101, 108, 108, 111])
+    const typedNote: MarkdownNote = {
+      ...note!,
+      properties: {
+        blob: typedBlob,
+        date: typedDate,
+        score: Number.NaN,
+      },
+    }
+    const meta = buildNoteIndexMetadata(typedNote, { mtimeMs: 1, size: 1 })
     const persisted = JSON.parse(JSON.stringify(meta))
     const restored = buildNoteFromIndexMetadata(
       { filePath: relativePath, id: 21 },
@@ -323,10 +324,10 @@ describe('readNoteFromFile', () => {
     )
     expect(restored.properties.date).toBeInstanceOf(Date)
     expect((restored.properties.date as Date).getTime()).toBe(
-      (note?.properties.date as Date).getTime(),
+      typedDate.getTime(),
     )
     expect(Number.isNaN(restored.properties.score)).toBe(true)
-    expect(restored.properties.blob).toEqual(note?.properties.blob)
+    expect(restored.properties.blob).toEqual(typedBlob)
   })
 
   it('does not add task fields to plain markdown after normalization', () => {

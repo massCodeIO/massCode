@@ -253,6 +253,10 @@ export function removeFolderPathsFromDisk(
       try {
         fs.removeSync(absolutePath)
         rememberAppFileChange(absolutePath)
+        rememberAppFileChange(path.join(absolutePath, META_FILE_NAME))
+        rememberAppFileChange(
+          path.join(absolutePath, LEGACY_FOLDER_META_FILE_NAME),
+        )
       }
       catch {
         // Non-critical cleanup
@@ -262,6 +266,10 @@ export function removeFolderPathsFromDisk(
 
     fs.removeSync(absolutePath)
     rememberAppFileChange(absolutePath)
+    rememberAppFileChange(path.join(absolutePath, META_FILE_NAME))
+    rememberAppFileChange(
+      path.join(absolutePath, LEGACY_FOLDER_META_FILE_NAME),
+    )
   })
 }
 

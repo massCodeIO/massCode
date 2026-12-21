@@ -24,9 +24,13 @@ const sceneRevision = ref(0)
 const imageExportRequest = ref(0)
 let initialized = false
 let lastSavedContent: string | null = null
-let inFlightSaves = 0
 let loadContentToken = 0
+let vaultResetGeneration = 0
+let hasPendingCanvasDebounce = false
+let canvasSaveFlusher: (() => void) | null = null
 const pendingContentByDrawingId = new Map<string, string>()
+const saveQueueByDrawingId = new Map<string, string>()
+const inFlightSaveByDrawingId = new Map<string, Promise<void>>()
 
 const activeDrawing = computed(() => {
   return drawings.value.find(item => item.id === activeDrawingId.value)
@@ -72,6 +76,8 @@ async function loadDrawingsList() {
 // рисунок и кеши, иначе после переключения остаётся список старого vault,
 // так как init() выходит рано из-за уже взведённого initialized.
 function resetDrawings() {
+  vaultResetGeneration += 1
+  hasPendingCanvasDebounce = false
   drawings.value = []
   activeDrawingId.value = null
   activeDrawingContent.value = null
@@ -80,6 +86,7 @@ function resetDrawings() {
   lastSavedContent = null
   loadContentToken += 1
   pendingContentByDrawingId.clear()
+  saveQueueByDrawingId.clear()
 }
 
 async function loadActiveDrawingContent() {
@@ -185,13 +192,32 @@ export function useDrawings() {
       return
     }
 
-    if (!activeDrawingId.value) {
+    const targetId = activeDrawingId.value
+    if (!targetId) {
       return
     }
 
+    const token = ++loadContentToken
     const content = await ipc.invoke('spaces:drawings:read', {
-      id: activeDrawingId.value,
+      id: targetId,
     })
+
+    if (token !== loadContentToken || activeDrawingId.value !== targetId) {
+      return
+    }
+
+    if (pendingContentByDrawingId.has(targetId)) {
+      return
+    }
+
+    if (content === null) {
+      if (activeDrawingContent.value !== null || lastSavedContent !== null) {
+        activeDrawingContent.value = null
+        lastSavedContent = null
+        sceneRevision.value += 1
+      }
+      return
+    }
 
     if (typeof content === 'string' && content !== lastSavedContent) {
       activeDrawingContent.value = content
@@ -331,6 +357,102 @@ export function useDrawings() {
     }
   }
 
+  function drainDrawingSave(id: string): Promise<void> {
+    const existing = inFlightSaveByDrawingId.get(id)
+    if (existing) {
+      return existing
+    }
+
+    const generation = vaultResetGeneration
+    const runner = (async () => {
+      try {
+        while (saveQueueByDrawingId.has(id)) {
+          if (generation !== vaultResetGeneration) {
+            return
+          }
+          const content = saveQueueByDrawingId.get(id)!
+          saveQueueByDrawingId.delete(id)
+
+          try {
+            const record = await ipc.invoke('spaces:drawings:write', {
+              id,
+              content,
+            })
+
+            if (generation !== vaultResetGeneration) {
+              return
+            }
+
+            const pendingContent = pendingContentByDrawingId.get(id)
+            if (
+              pendingContent === content
+              && !saveQueueByDrawingId.has(id)
+            ) {
+              pendingContentByDrawingId.delete(id)
+              if (id === activeDrawingId.value) {
+                lastSavedContent = content
+              }
+            }
+
+            // The name and therefore the sort order never change on write:
+            // patch the timestamp in place instead of re-sorting the list.
+            if (record) {
+              const item = drawings.value.find(entry => entry.id === id)
+              if (item) {
+                item.updatedAt = record.updatedAt
+              }
+            }
+
+            notifyDrawingsChanged(id)
+          }
+          catch (error) {
+            console.error(error)
+            if (
+              generation === vaultResetGeneration
+              && pendingContentByDrawingId.get(id) === content
+              && !saveQueueByDrawingId.has(id)
+            ) {
+              pendingContentByDrawingId.delete(id)
+            }
+          }
+        }
+      }
+      finally {
+        inFlightSaveByDrawingId.delete(id)
+      }
+    })()
+
+    inFlightSaveByDrawingId.set(id, runner)
+    return runner
+  }
+
+  function setCanvasSavePending(pending: boolean) {
+    hasPendingCanvasDebounce = pending
+    if (pending) {
+      markUserEdit()
+    }
+  }
+
+  function registerCanvasSaveFlusher(flusher: (() => void) | null) {
+    canvasSaveFlusher = flusher
+  }
+
+  async function flushPendingDrawingWrites(): Promise<void> {
+    canvasSaveFlusher?.()
+
+    while (
+      inFlightSaveByDrawingId.size > 0
+      || saveQueueByDrawingId.size > 0
+    ) {
+      for (const id of saveQueueByDrawingId.keys()) {
+        if (!inFlightSaveByDrawingId.has(id)) {
+          void drainDrawingSave(id)
+        }
+      }
+      await Promise.allSettled([...inFlightSaveByDrawingId.values()])
+    }
+  }
+
   async function saveDrawingContent(id: string, content: string) {
     if (!drawings.value.some(item => item.id === id)) {
       return
@@ -341,46 +463,21 @@ export function useDrawings() {
     if (isActiveDrawing) {
       activeDrawingContent.value = content
 
-      if (content === lastSavedContent) {
+      if (
+        content === lastSavedContent
+        && !inFlightSaveByDrawingId.has(id)
+        && !saveQueueByDrawingId.has(id)
+      ) {
         return
       }
     }
 
     pendingContentByDrawingId.set(id, content)
+    saveQueueByDrawingId.set(id, content)
     markUserEdit()
     markPersistedStorageMutation()
-    inFlightSaves += 1
 
-    try {
-      const record = await ipc.invoke('spaces:drawings:write', { id, content })
-      const pendingContent = pendingContentByDrawingId.get(id)
-
-      if (pendingContent === content) {
-        pendingContentByDrawingId.delete(id)
-      }
-
-      if (id === activeDrawingId.value && pendingContent === content) {
-        lastSavedContent = content
-      }
-
-      // The name and therefore the sort order never change on write:
-      // patch the timestamp in place instead of re-sorting the list.
-      if (record) {
-        const item = drawings.value.find(entry => entry.id === id)
-
-        if (item) {
-          item.updatedAt = record.updatedAt
-        }
-      }
-
-      notifyDrawingsChanged(id)
-    }
-    catch (error) {
-      console.error(error)
-    }
-    finally {
-      inFlightSaves -= 1
-    }
+    return drainDrawingSave(id)
   }
 
   function saveDrawingViewport(id: string, viewport: DrawingViewportState) {
@@ -393,7 +490,11 @@ export function useDrawings() {
   }
 
   function hasBusyDrawingUpdates() {
-    return inFlightSaves > 0
+    return (
+      hasPendingCanvasDebounce
+      || inFlightSaveByDrawingId.size > 0
+      || saveQueueByDrawingId.size > 0
+    )
   }
 
   return {
@@ -415,8 +516,11 @@ export function useDrawings() {
     renameDrawing,
     duplicateDrawing,
     deleteDrawing,
+    flushPendingDrawingWrites,
+    registerCanvasSaveFlusher,
     saveDrawingContent,
     saveDrawingViewport,
+    setCanvasSavePending,
     hasBusyDrawingUpdates,
   }
 }

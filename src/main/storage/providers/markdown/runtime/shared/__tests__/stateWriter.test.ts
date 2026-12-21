@@ -19,6 +19,7 @@ import {
 } from '../cloudFiles'
 import { createStateAdapter } from '../stateAdapter'
 import {
+  discardPendingStateWrite,
   flushPendingStateWrites,
   flushPendingStateWritesOrThrow,
   resetStateWriter,
@@ -266,5 +267,23 @@ describe('stateAdapter default state', () => {
 
     expect(adapter.loadState({ statePath })).toEqual(externalState)
     expect(stateContentCacheByPath.get(statePath)).toBe(externalContent)
+  })
+
+  it('discards pending state write and timer without writing to disk', () => {
+    vi.useFakeTimers()
+    const statePath = createStatePath()
+    fs.ensureDirSync(path.dirname(statePath))
+    fs.writeFileSync(statePath, 'initial state', 'utf8')
+
+    scheduleStateFlush(statePath, 'discarded state')
+    expect(pendingStateWriteByPath.get(statePath)).toBe('discarded state')
+    expect(stateFlushTimerByPath.has(statePath)).toBe(true)
+
+    discardPendingStateWrite(statePath)
+    expect(pendingStateWriteByPath.has(statePath)).toBe(false)
+    expect(stateFlushTimerByPath.has(statePath)).toBe(false)
+
+    vi.advanceTimersByTime(10_000)
+    expect(fs.readFileSync(statePath, 'utf8')).toBe('initial state')
   })
 })

@@ -6,7 +6,10 @@ import { lstat, open, readFile, rename, rm } from 'node:fs/promises'
 import path from 'node:path'
 import fs from 'fs-extra'
 import { prioritizeCloudDownload } from '../../cloudDownloads'
-import { getFileAvailability } from '../../runtime/shared/cloudFiles'
+import {
+  getFileAvailability,
+  markAppWrittenFileAsLocal,
+} from '../../runtime/shared/cloudFiles'
 
 const ASSET_ID_LENGTHS = new Set([16, 21])
 const READER_MIME_BY_EXTENSION: Record<string, string> = {
@@ -188,6 +191,7 @@ export async function writeNotesAsset(
 
     await rename(tempPath, destinationPath)
     tempCreated = false
+    markAppWrittenFileAsLocal(destinationPath)
     return `masscode://notes-asset/${parsedName.fileName}`
   }
   finally {

@@ -63,11 +63,17 @@ function clearCloudRetryTimer() {
 
 let pendingChanges: MathNotebookChange[] = []
 let saveTimer: ReturnType<typeof setTimeout> | undefined
+let hasPendingSaveTimer = false
 let writing: Promise<void> | undefined
 let revision = 0
+let writeGeneration = 0
 
 async function writePendingChanges() {
+  const generation = writeGeneration
   while (pendingChanges.length) {
+    if (generation !== writeGeneration) {
+      return
+    }
     const changes = pendingChanges
     pendingChanges = []
     try {
@@ -75,7 +81,9 @@ async function writePendingChanges() {
       markPersistedStorageMutation()
     }
     catch (error) {
-      pendingChanges = [...changes, ...pendingChanges]
+      if (generation === writeGeneration) {
+        pendingChanges = [...changes, ...pendingChanges]
+      }
       throw error
     }
   }
@@ -83,10 +91,19 @@ async function writePendingChanges() {
 
 function flushPendingWrites(): Promise<void> {
   clearTimeout(saveTimer)
+  hasPendingSaveTimer = false
   writing ??= writePendingChanges().finally(() => {
     writing = undefined
   })
   return writing
+}
+
+function hasBusyMathWrites(): boolean {
+  return (
+    hasPendingSaveTimer
+    || pendingChanges.length > 0
+    || writing !== undefined
+  )
 }
 
 function persist(changes: MathNotebookChange[], debounce = false) {
@@ -107,10 +124,12 @@ function persist(changes: MathNotebookChange[], debounce = false) {
   }
   pendingChanges.push(...changes)
   const flush = () => {
+    hasPendingSaveTimer = false
     void flushPendingWrites().catch(console.error)
   }
   if (debounce) {
     clearTimeout(saveTimer)
+    hasPendingSaveTimer = true
     saveTimer = setTimeout(flush, 500)
   }
   else {
@@ -145,8 +164,10 @@ async function loadFromDisk() {
 }
 
 function resetMathNotebook() {
+  writeGeneration += 1
   clearCloudRetryTimer()
   clearTimeout(saveTimer)
+  hasPendingSaveTimer = false
   pendingChanges = []
   revision++
   sheets.value = []
@@ -261,6 +282,7 @@ export function useMathNotebook() {
     init,
     reloadFromDisk,
     flushPendingWrites,
+    hasBusyMathWrites,
     markStale,
     reset: resetMathNotebook,
     createSheet,

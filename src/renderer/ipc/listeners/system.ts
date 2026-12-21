@@ -58,9 +58,11 @@ const {
   reloadFromDisk: reloadMathFromDisk,
   markStale: markMathStale,
   flushPendingWrites: flushMathWrites,
+  hasBusyMathWrites,
 } = useMathNotebook()
 const {
   reloadFromDisk: reloadDrawingsFromDisk,
+  flushPendingDrawingWrites,
   hasBusyDrawingUpdates,
   markDrawingsStale,
 } = useDrawings()
@@ -195,6 +197,7 @@ function scheduleStorageSyncRefresh(delayOverride?: number) {
       || hasBusyContentUpdates()
       || hasBusyNoteContentUpdates()
       || hasBusyNoteUpdates()
+      || hasBusyMathWrites()
       || hasBusyDrawingUpdates()
     ) {
       // Busy-состояние временное (несохранённые правки): ждём его конца, но
@@ -218,6 +221,7 @@ export function registerSystemListeners() {
     flushSnippetUpdates,
     flushPendingNoteContent,
     flushNoteUpdates,
+    flushPendingDrawingWrites,
   )
   ipc.on('system:deep-link', async (_, url: string) => {
     try {

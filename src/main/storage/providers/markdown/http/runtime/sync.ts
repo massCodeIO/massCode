@@ -33,6 +33,7 @@ import {
 import {
   createDefaultHttpState,
   ensureHttpStateFile,
+  flushPendingHttpStateWrite,
   loadHttpState,
   saveHttpState,
 } from './state'
@@ -515,6 +516,12 @@ function reconcileRequests(
       !== source.replace(/\r\n/g, '\n')
     ) {
       writeRequestFile(paths.httpRoot, record, { skipIfUnavailable: true })
+      const refreshedStats = getFileAvailability(
+        path.join(paths.httpRoot, relativePath),
+      ).stats
+      if (refreshedStats) {
+        indexEntry.meta = buildHttpRequestIndexMetadata(record, refreshedStats)
+      }
     }
   }
 
@@ -534,6 +541,12 @@ function reconcileRequests(
     record.id = nextRequestId
     indexEntry.id = nextRequestId
     writeRequestFile(paths.httpRoot, record, { skipIfUnavailable: true })
+    const refreshedStats = getFileAvailability(
+      path.join(paths.httpRoot, record.filePath),
+    ).stats
+    if (refreshedStats) {
+      indexEntry.meta = buildHttpRequestIndexMetadata(record, refreshedStats)
+    }
   }
   state.counters.requestId = nextRequestId
 
@@ -598,6 +611,7 @@ function buildProvisionalHttpCache(paths: HttpPaths): HttpRuntimeCache {
 // Настоящая сверка с диском: может бросить, если .state.yaml сам недокачан
 // из облака (reconciler ретраит по этой ошибке).
 function performFullHttpSync(paths: HttpPaths): HttpRuntimeCache {
+  flushPendingHttpStateWrite(paths)
   ensureHttpStateFile(paths)
   const state = loadHttpState(paths)
 

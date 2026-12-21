@@ -1,10 +1,17 @@
+import type { Stats } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import fs from 'fs-extra'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { pendingStateWriteByPath } from '../../../runtime/cache'
+import {
+  resetCloudFileExemptions,
+  setDatalessProbeForTests,
+} from '../../../runtime/shared/cloudFiles'
+import { resetStateWriter } from '../../../runtime/shared/stateWriter'
 import { getHttpPaths } from '../../runtime/paths'
-import { ensureHttpStateFile } from '../../runtime/state'
+import { ensureHttpStateFile, flushPendingHttpStateWrite } from '../../runtime/state'
 import { resetHttpRuntimeCache } from '../../runtime/sync'
 import { createHttpEnvironmentsStorage } from '../environments'
 
@@ -70,8 +77,12 @@ describe('http environments storage secrets', () => {
 
   afterEach(() => {
     resetHttpRuntimeCache()
+    resetStateWriter()
+    resetCloudFileExemptions()
+    setDatalessProbeForTests(null)
     fs.removeSync(tempVaultPath)
     tempVaultPath = ''
+    vi.restoreAllMocks()
     vi.clearAllMocks()
   })
 
@@ -147,5 +158,33 @@ describe('http environments storage secrets', () => {
     expect(environments.removeSecretKey(404, 'API_KEY')).toEqual({
       notFound: true,
     })
+  })
+
+  it('discards pending state write when addSecretKey fails on a cloud placeholder', () => {
+    const environments = createHttpEnvironmentsStorage()
+    const { id } = environments.createEnvironment({
+      name: 'CloudEnv',
+      variables: { API_KEY: 'plain-token' },
+    })
+    const paths = getHttpPaths(tempVaultPath)
+    flushPendingHttpStateWrite(paths)
+    expect(pendingStateWriteByPath.has(paths.statePath)).toBe(false)
+
+    const statSync = fs.statSync.bind(fs)
+    vi.spyOn(fs, 'statSync').mockImplementation((filePath) => {
+      const stats = statSync(filePath)
+      return filePath === paths.statePath
+        ? (Object.assign(stats, { blocks: 0 }) as Stats)
+        : stats
+    })
+    setDatalessProbeForTests(() => true)
+
+    expect(() => environments.addSecretKey(id, 'API_KEY')).toThrow(
+      'HTTP_STATE_FLUSH_UNRESOLVED',
+    )
+    expect(pendingStateWriteByPath.has(paths.statePath)).toBe(false)
+    expect(
+      environments.getEnvironments().find(item => item.id === id)?.secretKeys,
+    ).toBeUndefined()
   })
 })

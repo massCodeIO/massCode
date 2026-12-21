@@ -22,7 +22,7 @@ function isNestedPath(parentPath: string, childPath: string): boolean {
   )
 }
 
-function assertMovePathsValid(
+export function assertMovePathsValid(
   sourcePath: string,
   targetPath: string,
 ): {

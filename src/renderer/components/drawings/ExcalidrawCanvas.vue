@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ExcalidrawChangeKind, ExcalidrawHost } from './excalidrawHost'
 import type { DrawingViewportState } from '~/main/store/types'
-import { useTheme } from '@/composables'
+import { useDrawings, useTheme } from '@/composables'
 import { i18n, store } from '@/electron'
 import { useEventListener } from '@vueuse/core'
 import { mountExcalidraw } from './excalidrawHost'
@@ -21,6 +21,7 @@ const emit = defineEmits<{
 const SAVE_DEBOUNCE_MS = 500
 
 const { isDark } = useTheme()
+const { registerCanvasSaveFlusher, setCanvasSavePending } = useDrawings()
 const containerRef = ref<HTMLElement | null>(null)
 let host: ExcalidrawHost | null = null
 let saveTimer: ReturnType<typeof setTimeout> | null = null
@@ -37,6 +38,7 @@ function cancelScheduledSave() {
     clearTimeout(saveTimer)
     saveTimer = null
   }
+  setCanvasSavePending(false)
 }
 
 function flushSave() {
@@ -67,6 +69,7 @@ function scheduleSave() {
     clearTimeout(saveTimer)
   }
 
+  setCanvasSavePending(true)
   saveTimer = setTimeout(() => {
     saveTimer = null
     flushSave()
@@ -142,9 +145,11 @@ onMounted(() => {
     fitToContentLabel: i18n.t('spaces.drawings.fitToContent'),
     onChange: onHostChange,
   })
+  registerCanvasSaveFlusher(flushSave)
 })
 
 onBeforeUnmount(() => {
+  registerCanvasSaveFlusher(null)
   flushSave()
   flushViewportSave()
   host?.destroy()

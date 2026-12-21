@@ -7,6 +7,7 @@ import type {
 import type { HttpEnvironmentRecord } from '../runtime/types'
 import { randomUUID } from 'node:crypto'
 import { resetHttpSession } from '../../../../../http/runtime/session'
+import { pendingStateWriteByPath } from '../../runtime/cache'
 import { getVaultPath } from '../../runtime/paths'
 import {
   assertVaultNotHydrating,
@@ -14,7 +15,11 @@ import {
   validateEntryName,
 } from '../../runtime/validation'
 import { getHttpPaths } from '../runtime/paths'
-import { saveHttpState, saveHttpStateImmediate } from '../runtime/state'
+import {
+  discardPendingHttpStateWrite,
+  saveHttpState,
+  saveHttpStateImmediate,
+} from '../runtime/state'
 import { getHttpRuntimeCache } from '../runtime/sync'
 
 function normalizeVariables(
@@ -174,6 +179,7 @@ export function createHttpEnvironmentsStorage(): HttpEnvironmentsStorage {
       delete env.variables[key]
       env.updatedAt = Date.now()
 
+      const hadPriorPendingWrite = pendingStateWriteByPath.has(paths.statePath)
       try {
         saveHttpStateImmediate(paths, state)
       }
@@ -181,7 +187,12 @@ export function createHttpEnvironmentsStorage(): HttpEnvironmentsStorage {
         env.variables = previousVariables
         env.secretKeys = previousSecretKeys
         env.updatedAt = previousUpdatedAt
-        saveHttpState(paths, state)
+        if (hadPriorPendingWrite) {
+          saveHttpState(paths, state)
+        }
+        else {
+          discardPendingHttpStateWrite(paths)
+        }
         throw error
       }
       return { notFound: false }
@@ -210,13 +221,19 @@ export function createHttpEnvironmentsStorage(): HttpEnvironmentsStorage {
       }
       env.updatedAt = Date.now()
 
+      const hadPriorPendingWrite = pendingStateWriteByPath.has(paths.statePath)
       try {
         saveHttpStateImmediate(paths, state)
       }
       catch (error) {
         env.secretKeys = previousSecretKeys
         env.updatedAt = previousUpdatedAt
-        saveHttpState(paths, state)
+        if (hadPriorPendingWrite) {
+          saveHttpState(paths, state)
+        }
+        else {
+          discardPendingHttpStateWrite(paths)
+        }
         throw error
       }
       return { notFound: false }
@@ -245,6 +262,7 @@ export function createHttpEnvironmentsStorage(): HttpEnvironmentsStorage {
       }
       env.updatedAt = Date.now()
 
+      const hadPriorPendingWrite = pendingStateWriteByPath.has(paths.statePath)
       try {
         saveHttpStateImmediate(paths, state)
       }
@@ -252,7 +270,12 @@ export function createHttpEnvironmentsStorage(): HttpEnvironmentsStorage {
         env.variables = previousVariables
         env.secretKeys = previousSecretKeys
         env.updatedAt = previousUpdatedAt
-        saveHttpState(paths, state)
+        if (hadPriorPendingWrite) {
+          saveHttpState(paths, state)
+        }
+        else {
+          discardPendingHttpStateWrite(paths)
+        }
         throw error
       }
       return { notFound: false }
@@ -273,13 +296,19 @@ export function createHttpEnvironmentsStorage(): HttpEnvironmentsStorage {
         state.activeEnvironmentId = null
       }
 
+      const hadPriorPendingWrite = pendingStateWriteByPath.has(paths.statePath)
       try {
         saveHttpStateImmediate(paths, state)
       }
       catch (error) {
         state.environments.splice(index, 0, removed!)
         state.activeEnvironmentId = previousActiveEnvironmentId
-        saveHttpState(paths, state)
+        if (hadPriorPendingWrite) {
+          saveHttpState(paths, state)
+        }
+        else {
+          discardPendingHttpStateWrite(paths)
+        }
         throw error
       }
       if (previousActiveEnvironmentId === id)

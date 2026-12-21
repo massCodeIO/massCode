@@ -60,6 +60,7 @@ async function setup() {
   const resetPathsCache = vi.fn()
   const resetNotesPathsCache = vi.fn()
   const getPendingCloudPaths = vi.fn(() => ['/vault/.masscode/state.json'])
+  const clearResolvedFailedCloudPath = vi.fn()
   const configureCloudDownloads = vi.fn(
     (configuration: CloudDownloadConfiguration) => {
       cloudConfigurations.push(configuration)
@@ -92,6 +93,7 @@ async function setup() {
   }))
 
   vi.doMock('../cloudDownloads', () => ({
+    clearResolvedFailedCloudPath,
     configureCloudDownloads,
     getPendingCloudPaths,
     resetCloudDownloads,
@@ -175,6 +177,7 @@ async function setup() {
     = await import('../watcher')
 
   return {
+    clearResolvedFailedCloudPath,
     cloudConfigurations,
     broadcastNotesAssetReady,
     configureCloudDownloads,
@@ -508,6 +511,38 @@ describe('markdown watcher cloud bootstrap', () => {
         'Work/Doc.md',
       )
       expect(context.syncNotesRuntimeWithDisk).not.toHaveBeenCalled()
+    }
+    finally {
+      context.stopMarkdownWatcher()
+      vi.useRealTimers()
+    }
+  })
+
+  it('clears resolved failed http and drawing paths during cloud self-heal', async () => {
+    const context = await setup()
+    context.startMarkdownWatcher()
+    await flushImmediate()
+    context.syncHttpRuntimeWithDisk.mockClear()
+    context.send.mockClear()
+    context.getPendingCloudPaths.mockReturnValue([
+      '/vault/http/API/List.md',
+      '/vault/drawings/Scene.excalidraw',
+    ])
+    vi.useFakeTimers()
+    try {
+      context.cloudConfigurations[0].onQueueActivity()
+      await vi.advanceTimersByTimeAsync(3_000)
+
+      expect(context.clearResolvedFailedCloudPath).toHaveBeenCalledWith(
+        '/vault/http/API/List.md',
+      )
+      expect(context.clearResolvedFailedCloudPath).toHaveBeenCalledWith(
+        '/vault/drawings/Scene.excalidraw',
+      )
+      expect(context.syncHttpRuntimeWithDisk).toHaveBeenCalledOnce()
+      expect(context.send).toHaveBeenCalledWith('system:storage-synced', {
+        spaces: ['http', 'drawings'],
+      })
     }
     finally {
       context.stopMarkdownWatcher()

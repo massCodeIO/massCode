@@ -6,6 +6,10 @@ import type {
 import fs from 'fs-extra'
 import { pendingStateWriteByPath } from '../../runtime/cache'
 import {
+  discardPendingStateWrite,
+  flushPendingStateWriteByPath,
+} from '../../runtime/shared/stateWriter'
+import {
   readSpaceState,
   writeSpaceState,
   writeSpaceStateImmediate,
@@ -89,4 +93,12 @@ export function saveHttpStateImmediate(
   if (pendingStateWriteByPath.has(paths.statePath)) {
     throw new Error(`HTTP_STATE_FLUSH_UNRESOLVED: ${paths.statePath}`)
   }
+}
+
+export function flushPendingHttpStateWrite(paths: HttpPaths): void {
+  flushPendingStateWriteByPath(paths.statePath)
+}
+
+export function discardPendingHttpStateWrite(paths: HttpPaths): void {
+  discardPendingStateWrite(paths.statePath)
 }

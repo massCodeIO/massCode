@@ -41,6 +41,7 @@ import {
   getRuntimeCache,
 } from '../../storage/providers/markdown/runtime'
 import {
+  assertMovePathsValid,
   findVaultCloudPlaceholders,
   getDirectoryState,
   moveVault,
@@ -105,16 +106,15 @@ function moveVaultAndRestartWatcher(
   sourcePath: string,
   targetPath: string,
 ): void {
-  if (sourcePath.trim() && getDirectoryState(sourcePath).exists) {
-    const placeholders = findVaultCloudPlaceholders(sourcePath)
-    if (placeholders.length > 0) {
-      for (const filePath of placeholders) {
-        enqueueCloudDownload(filePath)
-      }
-      throw new Error(
-        `CLOUD_FILE_NOT_DOWNLOADED:Cannot move the vault while ${placeholders.length} cloud file(s) are not downloaded locally. Wait for downloads to finish and try again.`,
-      )
+  const validated = assertMovePathsValid(sourcePath, targetPath)
+  const placeholders = findVaultCloudPlaceholders(validated.sourcePath)
+  if (placeholders.length > 0) {
+    for (const filePath of placeholders) {
+      enqueueCloudDownload(filePath)
     }
+    throw new Error(
+      `CLOUD_FILE_NOT_DOWNLOADED:Cannot move the vault while ${placeholders.length} cloud file(s) are not downloaded locally. Wait for downloads to finish and try again.`,
+    )
   }
 
   // Flush обязан произойти до физического переноса, иначе отложенная запись

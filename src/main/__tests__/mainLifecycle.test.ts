@@ -67,6 +67,10 @@ vi.mock('../dockBadge', () => ({
   refreshDockBadge: vi.fn(),
 }))
 vi.mock('../folderIcons', () => ({ resolveFolderIconResponse: vi.fn() }))
+vi.mock('../globalPicker', () => ({
+  disposeGlobalPicker: vi.fn(),
+  initGlobalPicker: vi.fn(),
+}))
 vi.mock('../ipc', () => ({ registerIPC: vi.fn() }))
 vi.mock('../ipc/handlers/theme', () => ({
   startThemeWatcher: vi.fn(),

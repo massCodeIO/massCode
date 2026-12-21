@@ -17,15 +17,46 @@ import {
   loadHttpState,
   saveHttpStateImmediate,
 } from '../state'
+import { resetHttpRuntimeCache, syncHttpRuntimeWithDisk } from '../sync'
 
 vi.mock('../../../cloudDownloads', () => ({
   enqueueCloudDownload: vi.fn(),
   prioritizeCloudDownload: vi.fn(),
 }))
 
+vi.mock('electron-store', () => {
+  class MockStore {
+    private state: Record<string, unknown>
+
+    constructor(options?: { defaults?: Record<string, unknown> }) {
+      this.state = { ...(options?.defaults || {}) }
+    }
+
+    get(key?: string): unknown {
+      if (!key) {
+        return this.state
+      }
+      return this.state[key]
+    }
+
+    set(key: string, value: unknown): void {
+      this.state[key] = value
+    }
+  }
+
+  return { default: MockStore }
+})
+
+vi.mock('electron', () => ({
+  app: {
+    getPath: () => os.tmpdir(),
+  },
+}))
+
 const tempDirs: string[] = []
 
 afterEach(() => {
+  resetHttpRuntimeCache()
   resetStateWriter()
   resetCloudFileExemptions()
   setDatalessProbeForTests(null)
@@ -93,5 +124,25 @@ describe('saveHttpStateImmediate', () => {
 
     fs.writeFileSync(paths.statePath, ': : [invalid yaml')
     expect(loadHttpState(paths).activeEnvironmentId).toBeNull()
+  })
+
+  it('stores post-writeback stats when reconcileRequests assigns a missing request id', () => {
+    const httpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'http-state-stats-'))
+    tempDirs.push(httpRoot)
+    const paths = { httpRoot, statePath: path.join(httpRoot, '.state.yaml') }
+    const requestPath = path.join(httpRoot, 'Ping.md')
+    fs.writeFileSync(
+      requestPath,
+      '---\nname: Ping\nmethod: GET\nurl: https://example.com\n---\n',
+      'utf8',
+    )
+
+    const cache = syncHttpRuntimeWithDisk(paths)
+    const entry = cache.state.requests.find(item => item.filePath === 'Ping.md')!
+    const actualStats = fs.statSync(requestPath)
+
+    expect(entry.id).toBeGreaterThan(0)
+    expect(entry.meta?.size).toBe(actualStats.size)
+    expect(entry.meta?.mtimeMs).toBe(actualStats.mtimeMs)
   })
 })

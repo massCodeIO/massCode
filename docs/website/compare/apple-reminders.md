@@ -1,7 +1,7 @@
 ---
 title: massCode vs Apple Reminders
 titleTemplate: false
-description: "Compare massCode tasks with Apple Reminders: Markdown notes, desktop platforms, iCloud web access, recurring tasks, alerts, and shared lists."
+description: "Compare massCode tasks with Apple Reminders: Markdown notes, desktop & iOS platforms, iCloud web access, recurring tasks, alerts, and shared lists."
 ---
 
 [Home](/) / [Compare](/compare/) / massCode vs Apple Reminders
@@ -18,11 +18,11 @@ If you are entirely on Apple devices and want a zero-friction default task app, 
 
 | | massCode | Apple Reminders |
 | --- | --- | --- |
-| License | Open source (AGPL v3) | Proprietary, built in to Apple OSes |
-| Pricing | Free | Free |
+| License | Open source (AGPL v3, desktop) | Proprietary, built in to Apple OSes |
+| Pricing | Free on desktop; iOS & iPadOS read/search free, one-time Pro unlock for editing & Tasks | Free |
 | Data location | Local Markdown Vault on your disk | Local on each device, synced via iCloud |
 | Sync | iCloud, Dropbox, Google Drive, Syncthing, Git — your choice | iCloud only |
-| Native platforms | macOS, Windows, Linux | macOS, iPadOS, iOS, watchOS, visionOS |
+| Native platforms | macOS, Windows, Linux; [iOS & iPadOS companion](/documentation/ios) | macOS, iPadOS, iOS, watchOS, visionOS |
 | Web access | No web app | Create, complete, and delete reminders at [icloud.com/reminders](https://www.icloud.com/reminders) |
 | Windows / Linux native app | Yes | No |
 | Task model | Notes with `status`, `priority`, and `due` properties | Reminders with subtasks, sections, tags, smart lists |
@@ -63,7 +63,7 @@ massCode is a strong choice when Reminders' Apple-only constraint is a problem, 
 
 ## Honest trade-offs
 
-- **No mobile app in massCode.** Reminders is on every Apple device; massCode is desktop-only.
+- **No watchOS, visionOS, or Android apps.** Reminders runs on every Apple device plus iCloud.com; massCode offers a native [iOS & iPadOS companion](/documentation/ios) (free read/search, one-time Pro unlock for Tasks and editing), without watchOS, visionOS, Android, or web access.
 - **No reminders or notifications in massCode.** Despite the name, "reminders" — alerts, snooze, location triggers, Siri capture — are not part of massCode.
 - **No recurring tasks in massCode.** A task has a single `due` date.
 - **No first-class subtasks in massCode.** You can write a markdown checklist inside the body, but those checklist items are not separate task entities.

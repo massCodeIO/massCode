@@ -20,9 +20,9 @@ Many developers use both: Raycast for quick text expansion, massCode for the lon
 
 | | massCode | Raycast Snippets |
 | --- | --- | --- |
-| License | Open source (AGPL v3) | Proprietary |
-| Pricing | Free | Snippets included in the Free plan |
-| Platforms | macOS, Windows, Linux | macOS and Windows; snippet access on iOS |
+| License | Open source (AGPL v3, desktop) | Proprietary |
+| Pricing | Free on desktop; iOS & iPadOS read/search free, one-time Pro unlock for editing | Snippets included in the Free plan |
+| Platforms | macOS, Windows, Linux; [iOS & iPadOS companion](/documentation/ios) | macOS and Windows; snippet access on iOS |
 | Primary use | Snippet library and developer workspace | Global text expansion from a launcher |
 | Data location | Local Markdown Vault on your disk | Raycast database; cloud sync available on Pro |
 | Folders | Yes, multi-level | Yes |
@@ -65,7 +65,7 @@ massCode is a strong choice when your snippets are real code, not text shortcuts
 
 - **No system-wide text expansion in massCode.** If your goal is to type `;sig` in any app and have it become your signature, Raycast Snippets is the right tool. massCode is opened as an app or via its [Command Palette](/documentation/command-palette).
 - **No launcher in massCode.** massCode does not replace Raycast, Spotlight, or Alfred. It is a workspace, not a launcher.
-- **No iOS app for massCode.** Raycast extends to iOS for snippet access. massCode is desktop-only.
+- **iOS companion has no system-wide text expansion (and no Android app).** massCode offers a native [iOS & iPadOS companion app](/documentation/ios) to browse, search, and (with Pro) edit Code and Notes, plus a Share Extension and widgets, but it does not perform system-wide keyword expansion.
 
 ## Who should pick which
 

@@ -22,7 +22,7 @@ description: "Compare massCode Math Notebook and Soulver 4: a free cross-platfor
 | Category | Math notebook module inside a developer workspace | Dedicated natural-language notepad calculator |
 | License | Open source ([AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE)) | Proprietary (native Swift); `soulver-cli` is open source |
 | Pricing | Free | $59 one-time Universal (Mac, iPad, iPhone); $29 upgrade from v3; $15 iPhone-only; included in Setapp ($15/mo); optional $26/yr Data Services; 60-day trial |
-| Platforms | macOS, Windows, Linux | macOS, iPadOS, iOS (Apple platforms only) |
+| Platforms | macOS, Windows, Linux (Math Notebook is desktop-only) | macOS, iPadOS, iOS (Apple platforms only) |
 | Natural-language engine | Pattern-based natural-language math syntax (`Label: expr`, `"quoted text"`) | Deep free-prose English parsing |
 | Currencies & live data | 159 fiat currencies and 21 cryptocurrencies (live rates, offline cache, custom rates); no stocks/weather | 190+ currencies & crypto; optional $26/yr Data Services for stocks, weather, and Wolfram|Alpha / AI (`= ?`) |
 | Variables & aggregates | `=` variables, `prev`, `sum`, `total`, `average`/`avg`, `median`, `count` | Multi-word variables, inline answer tokens, subtotals, `#tag` statistics |
@@ -49,7 +49,7 @@ massCode is the stronger choice when you want capable developer math on macOS, W
 
 Soulver is the stronger choice if you work exclusively in the Apple ecosystem and need native system automation, mobile apps, or a standalone math CLI.
 
-- **Apple-wide ecosystem and mobile apps.** Soulver runs natively on macOS, iPadOS, and iOS with iCloud sync and includes Finder Quick Look, Spotlight indexing, Apple Shortcuts, and an official Alfred workflow. massCode is desktop-only (macOS, Windows, Linux) without iOS/iPadOS apps, Shortcuts, Quick Look, or a menubar widget.
+- **Apple-wide ecosystem and mobile apps.** Soulver runs natively on macOS, iPadOS, and iOS with iCloud sync and includes Finder Quick Look, Spotlight indexing, Apple Shortcuts, and an official Alfred workflow. massCode's Math Notebook is desktop-only (macOS, Windows, Linux)—the [iOS & iPadOS companion app](/documentation/ios) covers Code, Notes, and Tasks rather than Math, and there are no Apple Shortcuts, Quick Look, or menubar widgets.
 - **Deep free-prose parsing and live Data Services.** Soulver parses looser natural English inline, whereas massCode expects supported phrase patterns, `Label: expression` prefixes, or double-quoted inline text (`"Model 227"`). Soulver 4's optional Data Services ($26/yr) add live stock tickers, weather metrics, and Wolfram|Alpha / AI (`= ?`) queries; massCode live lookups cover fiat and crypto exchange rates only.
 - **Structured sheetbooks and `soulver-cli`.** Soulver organizes sheets in nested sheetbooks, folders, and tabs with `#tag` statistics and exposes `soulver-cli` for terminal scripts and agents. massCode uses a flat sheet list inside your vault (not individual `.md` files), has no Math CLI, and keeps Math Notebook separate from its [AI Assistant](/documentation/ai) and local [MCP server](/documentation/mcp/) (which operate across **Code**, **Notes**, and **HTTP** only).
 

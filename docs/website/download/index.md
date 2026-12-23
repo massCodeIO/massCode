@@ -1,6 +1,6 @@
 ---
 title: Download massCode
-description: "Download the latest massCode builds for macOS, Windows, and Linux. Free, offline-first, and no account required."
+description: "Download the latest massCode builds for macOS, Windows, and Linux, plus the native iOS & iPadOS companion app. Free, offline-first, and no account required."
 ---
 
 # Select your platform

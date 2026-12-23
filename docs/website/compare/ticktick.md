@@ -18,10 +18,10 @@ If you want a single task app that also handles habits, time-boxing, and reviews
 
 | | massCode | TickTick |
 | --- | --- | --- |
-| License | Open source (AGPL v3) | Proprietary |
-| Pricing | Free | Free; Premium US$49.99/year on the website |
+| License | Open source (AGPL v3, desktop) | Proprietary |
+| Pricing | Free on desktop; iOS & iPadOS read/search free, one-time Pro unlock for editing & Tasks | Free; Premium US$49.99/year on the website |
 | Data location | Local Markdown Vault on your disk | Cloud sync across devices |
-| Platforms | macOS, Windows, Linux | macOS, Windows, Linux, web, iOS, Android, Apple Watch, Wear OS, browser extensions |
+| Platforms | macOS, Windows, Linux; [iOS & iPadOS companion](/documentation/ios) | macOS, Windows, Linux, web, iOS, Android, Apple Watch, Wear OS, browser extensions |
 | Task model | Notes with `status`, `priority`, and `due` properties | Lists, sections, tasks, subtasks, tags |
 | Statuses | Todo, In Progress, Done, Blocked | Open / completed |
 | Priority | None, Low, Medium, High | Four priority levels |
@@ -31,11 +31,11 @@ If you want a single task app that also handles habits, time-boxing, and reviews
 | Subtasks | Markdown checklist inside the note body | First-class subtasks |
 | Views | Tasks, Today, Upcoming, Completed | List, Calendar, Kanban, Timeline, Eisenhower Matrix |
 | Built-in extras | Mermaid, mindmap, presentation, internal links, code snippets, HTTP, math, tools | Pomodoro timer, habit tracker, sticky note widget, countdowns |
-| Mobile app | No | Yes (iOS, Android, wearables) |
+| Mobile app | iOS & iPadOS companion (no Android or wearables) | Yes (iOS, Android, wearables) |
 | Collaboration | File-level (shared folder, Git) | Built-in list and task sharing |
 | Account required | No | Yes |
 
-Sources for TickTick features and pricing: [TickTick features](https://ticktick.com) and [Premium pricing](https://ticktick.com/upgrade). The annual USD web price was checked on September 6, 2026; app-store and regional prices may differ. massCode capabilities updated December 12, 2026.
+Sources for TickTick features and pricing: [TickTick features](https://ticktick.com) and [Premium pricing](https://ticktick.com/upgrade). The annual USD web price was checked on September 6, 2026; app-store and regional prices may differ. massCode capabilities updated December 23, 2026.
 
 ## Where massCode fits better
 
@@ -50,7 +50,7 @@ massCode is a strong choice when engineering tasks belong inside the same local 
 
 TickTick is a strong choice when you want one cross-device productivity app covering personal habits, time-boxing, and recurring reminders.
 
-- **Cross-device apps, push reminders, and recurring tasks.** TickTick runs on mobile, web, and watches with real-time cloud sync, custom recurring rules, natural-language quick add, and repeating alerts. massCode is desktop-only (macOS, Windows, Linux); tasks support a single `due` date surfaced in **Today** and **Upcoming** views without push notifications or recurrence.
+- **Cross-device apps, push reminders, and recurring tasks.** TickTick runs on mobile, web, and watches with real-time cloud sync, custom recurring rules, natural-language quick add, and repeating alerts. massCode offers desktop apps (macOS, Windows, Linux) and a native [iOS & iPadOS companion](/documentation/ios) (Tasks require the one-time Pro unlock), without Android, web, watches, push notifications, or recurrence; tasks support a single `due` date surfaced in **Today** and **Upcoming** views.
 - **Built-in Pomodoro, habit tracker, and planning views.** TickTick includes a focus timer, habit statistics, Calendar, Kanban, Timeline, and Eisenhower Matrix views alongside first-class subtasks. massCode uses Markdown checklists inside the task body rather than separate subtask entities.
 - **Managed list sharing.** TickTick provides built-in task assignment and shared lists, whereas massCode shares files through Git or folder sync.
 

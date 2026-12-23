@@ -18,10 +18,10 @@ If you need a dedicated task manager for personal and team productivity, with mo
 
 | | massCode | Todoist |
 | --- | --- | --- |
-| License | Open source (AGPL v3) | Proprietary |
-| Pricing | Free | Free; Pro US$5/user/mo (US$60/year); Business US$8/user/mo (US$96/year), billed annually |
+| License | Open source (AGPL v3, desktop) | Proprietary |
+| Pricing | Free on desktop; iOS & iPadOS read/search free, one-time Pro unlock for editing & Tasks | Free; Pro US$5/user/mo (US$60/year); Business US$8/user/mo (US$96/year), billed annually |
 | Data location | Local Markdown Vault on your disk | Cloud sync across devices |
-| Platforms | macOS, Windows, Linux | macOS, Windows, Linux, iOS, Android, web, browser extensions, wearables |
+| Platforms | macOS, Windows, Linux; [iOS & iPadOS companion](/documentation/ios) | macOS, Windows, Linux, iOS, Android, web, browser extensions, wearables |
 | Task model | Notes with `status`, `priority`, and `due` properties | Projects, sections, tasks, subtasks, labels, descriptions |
 | Statuses | Todo, In Progress, Done, Blocked | Open / completed |
 | Priority | None, Low, Medium, High | P1–P4 |
@@ -30,7 +30,7 @@ If you need a dedicated task manager for personal and team productivity, with mo
 | Recurring tasks | No | Yes |
 | Subtasks | Markdown checklist inside the note body | First-class subtasks |
 | Views | Tasks, Today, Upcoming, Completed | List, Calendar, Board, Today, Upcoming, custom filters |
-| Mobile app | No | Yes (iOS, Android, wearables) |
+| Mobile app | iOS & iPadOS companion (no Android or wearables) | Yes (iOS, Android, wearables) |
 | Collaboration | File-level (shared folder, Git) | Built-in shared projects and team workspaces |
 | AI features | Optional BYOK / local [AI Assistant](/documentation/ai) + built-in local [MCP server](/documentation/mcp/) | Task Assist, Filter Assist, Email Assist, Ramble |
 | Integrations | VS Code and Raycast extensions | 80+ integrations |
@@ -38,7 +38,7 @@ If you need a dedicated task manager for personal and team productivity, with mo
 
 Annual USD web prices checked September 6, 2026; regional prices, taxes, and monthly billing differ. Beginner includes 5 personal projects and task reminders; Pro adds calendar layout and custom reminders.
 
-Sources for Todoist features and pricing: [todoist.com/features](https://todoist.com/features) and [todoist.com/pricing](https://todoist.com/pricing). massCode capabilities updated December 12, 2026.
+Sources for Todoist features and pricing: [todoist.com/features](https://todoist.com/features) and [todoist.com/pricing](https://todoist.com/pricing). massCode capabilities updated December 23, 2026.
 
 ## Where massCode fits better
 
@@ -53,7 +53,7 @@ massCode tasks are a strong choice when the task is an active engineering note r
 
 Todoist is a strong choice when personal or team task scheduling is the core job—covering mobile workflows and automation outside massCode's desktop workspace.
 
-- **Cross-device apps, push reminders, and recurring tasks.** Todoist runs on iOS, Android, web, and wearables with cloud sync, natural-language Quick Add, custom reminders, and recurring schedules. massCode is desktop-only (macOS, Windows, Linux); tasks support a single `due` date surfaced in **Today** and **Upcoming** views without push reminders or recurrence.
+- **Cross-device apps, push reminders, and recurring tasks.** Todoist runs on iOS, Android, web, and wearables with cloud sync, natural-language Quick Add, custom reminders, and recurring schedules. massCode offers desktop apps (macOS, Windows, Linux) and a native [iOS & iPadOS companion](/documentation/ios) (Tasks require the one-time Pro unlock), without Android, web, wearables, push reminders, or recurrence; tasks support a single `due` date surfaced in **Today** and **Upcoming** views.
 - **Richer task hierarchy and managed team collaboration.** Todoist adds projects, sections, first-class subtasks, labels, shared team workspaces, and 80+ integrations. massCode uses checklist items inside the note body rather than separate subtask entities, and collaborates at the file level via Git or shared folders.
 - **Built-in productivity AI assists.** Todoist offers Task Assist, Filter Assist, Email Assist, and Ramble voice capture tuned for task triage.
 

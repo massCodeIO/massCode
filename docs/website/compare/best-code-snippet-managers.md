@@ -28,7 +28,7 @@ This is a documentation-based comparison by the massCode project. We reviewed th
 
 | Tool | License | Platforms | Storage | Account | Scope |
 | --- | --- | --- | --- | --- | --- |
-| [massCode](#masscode) | Open source (AGPL v3) | macOS, Windows, Linux | Local Markdown files | No | Snippets + notes, HTTP, math, drawings, tools, BYOK AI & MCP |
+| [massCode](#masscode) | Open source (AGPL v3, desktop) | macOS, Windows, Linux; iOS & iPadOS companion | Local Markdown files | No | Snippets + notes, HTTP, math, drawings, tools, BYOK AI & MCP |
 | [SnippetsLab](#snippetslab) | Proprietary | macOS only | Local library | No | Snippets |
 | [Pieces](#pieces) | Proprietary | See current desktop downloads | On-device memories | Subscription | AI work-context memory |
 | [Cacher](#cacher) | Proprietary | macOS, Windows, Linux | Cloud | Yes | Snippets, team libraries |
@@ -43,7 +43,7 @@ Details and trade-offs for each are below. Prices and limits refer to the linked
 
 | Tool | Free use / paid option | Getting data in or out |
 | --- | --- | --- |
-| massCode | Free | VS Code, Raycast, SnippetsLab JSON, public Gist URLs; Markdown vault readable outside the app |
+| massCode | Free on desktop; iOS/iPadOS read/search free, one-time Pro unlock | VS Code, Raycast, SnippetsLab JSON, public Gist URLs; Markdown vault readable outside the app |
 | SnippetsLab | [Free](https://www.renfei.org/snippets-lab/) | JSON export can be imported into massCode |
 | Pieces | [Paid plans with a trial](https://pieces.app/pricing) | Check version-specific exports; no direct massCode importer |
 | Cacher | [15 private snippets and 3 private labels free](https://www.cacher.io/pricing); paid plans expand limits | Gist sync and export; no direct massCode importer |
@@ -71,7 +71,7 @@ For a reproducible evaluation, use the [sample workflow](/compare/#try-a-small-w
 [massCode](https://github.com/massCodeIO/massCode) is a free, open-source, local-first developer workspace. Snippets sit alongside notes, HTTP requests, math sheets, drawings, and dev tools, and everything is stored as plain Markdown files in a [Markdown Vault](/documentation/storage) on your own disk.
 
 - **License:** [AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE), source on [GitHub](https://github.com/massCodeIO/massCode)
-- **Platforms:** macOS, Windows, Linux
+- **Platforms:** macOS, Windows, Linux + native [iOS & iPadOS companion](/documentation/ios) (Code, Notes, Tasks)
 - **Storage:** Local `.md` files you can read, edit, and back up without the app
 - **Account:** None required
 - **Search:** Full-text across snippets and notes (HTTP requests by name and URL), plus optional offline [semantic search](/documentation/search#search-by-meaning)

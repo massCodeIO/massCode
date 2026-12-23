@@ -36,7 +36,7 @@ A cloud SaaS that exports tasks to CSV is not markdown-first. A local app with a
 
 | | Storage | License | Platforms | Recurring | Mobile | Best at |
 | --- | --- | --- | --- | --- | --- | --- |
-| **massCode** | Plain `.md` in your vault | AGPL v3, free | macOS, Windows, Linux | No | No | Developer workspace with tasks alongside snippets and HTTP |
+| **massCode** | Plain `.md` in your vault | AGPL v3, free (desktop) | macOS, Windows, Linux; iOS & iPadOS companion | No | iOS & iPadOS (Pro) | Developer workspace with tasks alongside snippets and HTTP |
 | **Obsidian Tasks** | Plain `.md` in your Obsidian vault | MIT, free (host: Obsidian) | macOS, Windows, Linux, iOS, Android | Yes | Yes | Tasks scattered through an Obsidian knowledge base |
 | **Todoist** | Cloud database | Proprietary | macOS, Windows, Linux, iOS, Android, web, more | Yes | Yes | Cross-device personal and team task manager |
 | **TickTick** | Cloud database | Proprietary | macOS, Windows, Linux, iOS, Android, web, more | Yes | Yes | All-in-one tasks + Pomodoro + habits |
@@ -48,7 +48,7 @@ Apple documents [creating and deleting reminders on iCloud.com](https://support.
 The two markdown-first options work very differently:
 
 - **Obsidian Tasks**: a task is a checklist line (`- [ ] Do thing 📅 2026-06-01 ⏫ 🔁 every week`) inside any note in your Obsidian vault. Metadata uses emojis or supported [Dataview inline fields](https://github.com/obsidian-tasks-group/obsidian-tasks/blob/main/docs/Reference/Task%20Formats/Dataview%20Format.md). Views are built with a custom query language. Mobile is supported through the Obsidian apps.
-- **massCode**: a task is a whole note with frontmatter properties (`type: task`, `status: todo`, `priority: high`, `due: 2026-06-01`). The note body is the work-in-progress. Views are first-class: **Tasks**, **Today**, **Upcoming**, **Completed**. Desktop only.
+- **massCode**: a task is a whole note with frontmatter properties (`type: task`, `status: todo`, `priority: high`, `due: 2026-06-01`). The note body is the work-in-progress. Views are first-class: **Tasks**, **Today**, **Upcoming**, **Completed**. Desktop (macOS, Windows, Linux) plus a native [iOS & iPadOS companion app](/documentation/ios) (Tasks require the one-time Pro unlock).
 
 Neither is "better" — they fit different workflows.
 
@@ -56,7 +56,7 @@ Neither is "better" — they fit different workflows.
 
 - **Pick massCode** if you want a standalone, cross-platform developer workspace where tasks are first-class notes that live next to snippets, HTTP requests, math sheets, and dev tools — all stored as plain Markdown on your own disk.
 - **Pick Obsidian Tasks** if your knowledge base is already in Obsidian and you want tasks distributed through that graph, with recurring rules and a powerful query language.
-- **Pick a dedicated task manager** if you primarily need reminders, recurring tasks, and mobile apps. Todoist, TickTick, and Apple Reminders also offer sharing; Things focuses on personal planning. Check the individual comparisons for storage and collaboration differences.
+- **Pick a dedicated task manager** if you primarily need reminders, recurring tasks, Android or wearable apps, and sharing. Todoist, TickTick, and Apple Reminders also offer sharing; Things focuses on personal planning. Check the individual comparisons for storage and collaboration differences.
 
 ## What you get with massCode tasks
 
@@ -69,7 +69,7 @@ Neither is "better" — they fit different workflows.
 - A [Notes Graph](/documentation/notes/dashboard) visualizes how notes (including tasks) connect through internal links
 - Lives in the same app as [Code](/documentation/code/library), [Notes](/documentation/notes/), [HTTP](/documentation/http/), [Math](/documentation/math/), [Drawings](/documentation/drawings/), and [Tools](/documentation/tools/)
 - Free and open source under [AGPL v3](https://github.com/massCodeIO/massCode/blob/master/LICENSE)
-- Cross-platform: macOS, Windows, Linux
+- Cross-platform: macOS, Windows, Linux, plus a native [iOS & iPadOS companion app](/documentation/ios) (free read & search, one-time Pro unlock for Tasks & editing)
 - No required account, sync via the service you already trust
 
 ## Honest limits
@@ -79,10 +79,10 @@ A markdown-first task list is not a replacement for a full task manager. Be awar
 - **No reminders or notifications in massCode.** Due dates are visible in the list and the Today / Upcoming views, but the app does not push alerts.
 - **No recurring tasks in massCode.** A task has a single `due` date.
 - **No first-class subtasks in massCode.** Checklists inside the body are markdown, not separate entities.
-- **No mobile in massCode.** Desktop only.
+- **iOS & iPadOS only for mobile (no Android or watchOS).** The native [iOS & iPadOS companion app](/documentation/ios) covers Code, Notes, and Tasks (with Tasks requiring the one-time Pro unlock), while Android and wearables are not supported.
 - **No team workspace in massCode.** Sharing happens at the file layer.
 
-These are current massCode limitations, not limitations of Markdown storage. Obsidian Tasks supports recurring tasks and mobile use while keeping Markdown files. Choose it or a dedicated task manager if those capabilities are essential.
+These are current massCode limitations, not limitations of Markdown storage. Obsidian Tasks supports recurring tasks and Android mobile use while keeping Markdown files. Choose it or a dedicated task manager if Android, push reminders, or recurrence are essential.
 
 ## Related comparisons
 

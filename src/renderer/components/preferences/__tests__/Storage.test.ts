@@ -63,6 +63,7 @@ async function setup(results: IpcResults) {
     callOrder.push('clear-note-updates')
   })
   const loaded = async () => true
+  const getSnippetsCounts = vi.fn(async () => ({ data: { total: 0, trash: 0 } }))
 
   vi.doMock('@/electron', () => ({
     i18n: { t: (key: string) => key },
@@ -150,11 +151,12 @@ async function setup(results: IpcResults) {
   vi.doMock('~/renderer/services/api', () => ({
     api: {
       snippets: {
-        getSnippetsCounts: async () => ({ data: { total: 0, trash: 0 } }),
+        getSnippetsCounts,
       },
     },
   }))
 
+  const { notifyStorageSynced } = await import('@/composables/useStorageMutation')
   const Storage = (await import('../Storage.vue')).default
   const renderer = createRenderer({
     patchProp() {},
@@ -169,6 +171,7 @@ async function setup(results: IpcResults) {
     nextSibling: () => null,
   })
   let bindings!: {
+    counts: { total: number, trash: number }
     openVaultStorage: () => Promise<{ status: string }>
     moveVaultStorage: () => Promise<{ status: string }>
     executeVaultMove: (targetPath: string) => Promise<{ status: string }>
@@ -197,8 +200,11 @@ async function setup(results: IpcResults) {
     flushPendingDrawingWrites,
     flushPendingNoteContent,
     flushSnippetUpdates,
+    getSnippetsCounts,
+    notifyStorageSynced,
     preferences,
     resetVaultHistory,
+    unmount: () => app.unmount(),
   }
 }
 
@@ -334,5 +340,37 @@ describe('storage vault switch history', () => {
 
     expect(result.status).toBe('done')
     expect(callOrder).toContain('ipc-move-vault')
+  })
+
+  it('refreshes snippet counts on code/all storage-synced events and unsubscribes on unmount', async () => {
+    const { bindings, getSnippetsCounts, notifyStorageSynced, unmount }
+      = await setup({})
+
+    await Promise.resolve()
+    expect(getSnippetsCounts).toHaveBeenCalledTimes(1)
+    expect(bindings.counts).toEqual({ total: 0, trash: 0 })
+
+    getSnippetsCounts.mockResolvedValueOnce({ data: { total: 42, trash: 3 } })
+    notifyStorageSynced(['notes'])
+    await Promise.resolve()
+    expect(getSnippetsCounts).toHaveBeenCalledTimes(1)
+
+    notifyStorageSynced(['code'])
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(getSnippetsCounts).toHaveBeenCalledTimes(2)
+    expect(bindings.counts).toEqual({ total: 42, trash: 3 })
+
+    getSnippetsCounts.mockResolvedValueOnce({ data: { total: 50, trash: 5 } })
+    notifyStorageSynced()
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(getSnippetsCounts).toHaveBeenCalledTimes(3)
+    expect(bindings.counts).toEqual({ total: 50, trash: 5 })
+
+    unmount()
+    notifyStorageSynced(['code'])
+    await Promise.resolve()
+    expect(getSnippetsCounts).toHaveBeenCalledTimes(3)
   })
 })

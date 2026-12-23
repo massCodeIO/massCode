@@ -2,12 +2,26 @@ const MUTATION_COOLDOWN_MS = 1500
 const EDIT_DEBOUNCE_MS = 1000
 
 const mutationListeners = new Set<() => void>()
+const storageSyncedListeners = new Set<(spaces?: string[]) => void>()
 
 export function subscribeStorageMutations(listener: () => void): () => void {
   mutationListeners.add(listener)
   return () => {
     mutationListeners.delete(listener)
   }
+}
+
+export function subscribeStorageSynced(
+  listener: (spaces?: string[]) => void,
+): () => void {
+  storageSyncedListeners.add(listener)
+  return () => {
+    storageSyncedListeners.delete(listener)
+  }
+}
+
+export function notifyStorageSynced(spaces?: string[]): void {
+  for (const listener of storageSyncedListeners) listener(spaces)
 }
 
 let lastMutationTimestamp = 0

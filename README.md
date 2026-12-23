@@ -38,6 +38,17 @@
   <sub>Available for macOS, Windows, and Linux</sub>
 </p>
 
+<p align="center">
+  <a href="https://apps.apple.com/app/id6850101128">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/app-store-badge-white.svg">
+      <img src="./.github/assets/app-store-badge-black.svg" alt="Download on the App Store" height="40">
+    </picture>
+  </a>
+  <br>
+  <sub>Companion app for iPhone &amp; iPad (syncs via iCloud Drive or Files)</sub>
+</p>
+
 <!--
   DEMO VIDEO SLOT (25–30s Code -> Notes -> HTTP -> MCP walkthrough)
 

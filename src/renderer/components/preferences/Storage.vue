@@ -41,6 +41,7 @@ import {
 import { httpRuntimeNavigation } from '@/composables/spaces/http/runtimeNavigation'
 import { useCommandPalette } from '@/composables/useCommandPalette'
 import { i18n, ipc, store } from '@/electron'
+import { isMac } from '@/utils'
 import { AlertTriangle, Check, LoaderCircle } from 'lucide-vue-next'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '~/renderer/services/api'
@@ -386,20 +387,14 @@ async function openVaultStorage(
   }
 }
 
-async function moveVaultStorage(
+async function executeVaultMove(
+  targetPath: string,
   current: () => boolean = () => true,
 ): Promise<NativeBridgeResult> {
   const source = effectiveVaultPath.value
   if (isMovingVault.value) {
     return { status: 'unavailable' }
   }
-
-  const targetPath = await ipc.invoke<DialogOptions, string>(
-    'main-menu:open-dialog',
-    {
-      properties: ['openDirectory', 'createDirectory'],
-    },
-  )
 
   if (!targetPath || !(await httpRuntimeNavigation.confirmLeave())) {
     return { status: 'cancelled' }
@@ -465,6 +460,23 @@ async function moveVaultStorage(
   finally {
     isMovingVault.value = false
   }
+}
+
+async function moveVaultStorage(
+  current: () => boolean = () => true,
+): Promise<NativeBridgeResult> {
+  if (isMovingVault.value) {
+    return { status: 'unavailable' }
+  }
+
+  const targetPath = await ipc.invoke<DialogOptions, string>(
+    'main-menu:open-dialog',
+    {
+      properties: ['openDirectory', 'createDirectory'],
+    },
+  )
+
+  return executeVaultMove(targetPath, current)
 }
 
 async function scanVaultDoctor(): Promise<NativeBridgeResult> {
@@ -1106,5 +1118,12 @@ onMounted(() => {
         </template>
       </UiMenuFormItem>
     </UiMenuFormSection>
+
+    <PreferencesIosCompanionSection
+      v-if="isMac"
+      :is-moving-vault="isMovingVault"
+      :vault-path="effectiveVaultPath"
+      :move-to-path="executeVaultMove"
+    />
   </div>
 </template>

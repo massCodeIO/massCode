@@ -63,6 +63,32 @@
       },
       "moreWarnings": "+{{count}} more warnings",
       "warnings": "Warnings"
+    },
+    "iosCompanion": {
+      "label": "iOS & iPadOS Companion",
+      "app": {
+        "label": "App Store",
+        "description": "Native companion app for reading and searching your Markdown Vault on iPhone and iPad. Free to browse; optional one-time Pro unlock with no subscription. Desktop stays free and open source.",
+        "euNote": "Not yet available in the EU App Store.",
+        "openAppStore": "Open in App Store",
+        "setupGuide": "Setup guide"
+      },
+      "sync": {
+        "label": "iCloud Sync for iOS",
+        "readyBadge": "Ready for iOS",
+        "readyDescription": "Your vault is inside the massCode iCloud Drive container and ready to open on iPhone and iPad.",
+        "customIcloudBadge": "Custom iCloud folder",
+        "customIcloudWarning": "Your vault is in a regular iCloud Drive folder. Move it into the massCode iCloud container to avoid duplicate massCode folders in Finder and keep live sync reliable with iOS.",
+        "keepDownloadedTip": "Tip: on macOS 15+, right-click the vault folder in Finder and choose Keep Downloaded before moving.",
+        "otherDescription": "Move your vault into the massCode iCloud Drive container to sync it with iPhone and iPad in one step.",
+        "containerMissing": "Open massCode on iPhone or iPad once with iCloud Drive enabled so macOS creates the app container, then check again.",
+        "containerFound": "iCloud container detected. You can now move your vault.",
+        "containerStillMissing": "iCloud container not found yet. Open massCode on iPhone or iPad with iCloud Drive enabled, then try again.",
+        "moveAction": "Move to iCloud for iOS",
+        "moveConfirmTitle": "Move vault to iCloud for iOS?",
+        "moveConfirmContent": "Your vault will be moved to iCloud Drive -> massCode/{{folder}} so iPhone and iPad can open it automatically.",
+        "checkAgain": "Check again"
+      }
     }
   },
   "editor": {

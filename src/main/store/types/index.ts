@@ -191,6 +191,9 @@ export interface AppStore {
     lastNotifiedUpdateVersion: string
     lastWhatsNewVersion: string
   }
+  announcements: {
+    iosCompanionV1Seen: boolean
+  }
   license: {
     key: string | null
     name: string | null

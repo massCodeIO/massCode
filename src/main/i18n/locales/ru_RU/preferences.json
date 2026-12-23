@@ -61,6 +61,32 @@
       },
       "moreWarnings": "+{{count}} предупреждений",
       "warnings": "Предупреждения"
+    },
+    "iosCompanion": {
+      "label": "Компаньон для iOS и iPadOS",
+      "app": {
+        "label": "App Store",
+        "description": "Нативный компаньон для просмотра и поиска по вашему Markdown Vault на iPhone и iPad. Чтение бесплатно; опциональный разовый Pro без подписки. Десктоп остаётся бесплатным и open source.",
+        "euNote": "Пока недоступно в App Store стран ЕС.",
+        "openAppStore": "Открыть в App Store",
+        "setupGuide": "Инструкция по настройке"
+      },
+      "sync": {
+        "label": "iCloud-синхронизация с iOS",
+        "readyBadge": "Готово для iOS",
+        "readyDescription": "Vault уже находится в системном контейнере massCode в iCloud Drive и готов к открытию на iPhone и iPad.",
+        "customIcloudBadge": "Обычная папка iCloud",
+        "customIcloudWarning": "Vault лежит в обычной папке iCloud Drive. Перенесите его в системный контейнер massCode, чтобы избежать дублей папок massCode в Finder и обеспечить стабильный live-синк с iOS.",
+        "keepDownloadedTip": "Совет: на macOS 15+ нажмите правой кнопкой по папке Vault в Finder и выберите «Сохранить загруженную копию» (Keep Downloaded) перед переносом.",
+        "otherDescription": "Перенесите Vault в системный контейнер massCode в iCloud Drive, чтобы синхронизировать его с iPhone и iPad в один шаг.",
+        "containerMissing": "Откройте massCode на iPhone или iPad один раз с включённым iCloud Drive, чтобы система создала контейнер приложения, затем проверьте снова.",
+        "containerFound": "Контейнер iCloud найден. Теперь можно перенести Vault.",
+        "containerStillMissing": "Контейнер iCloud пока не найден. Откройте massCode на iPhone или iPad с включённым iCloud Drive и попробуйте снова.",
+        "moveAction": "Перенести в iCloud для iOS",
+        "moveConfirmTitle": "Перенести Vault в iCloud для iOS?",
+        "moveConfirmContent": "Vault будет перенесён в iCloud Drive -> massCode/{{folder}}, чтобы iPhone и iPad могли открывать его автоматически.",
+        "checkAgain": "Проверить снова"
+      }
     }
   },
   "editor": {

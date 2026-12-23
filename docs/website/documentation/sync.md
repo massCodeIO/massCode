@@ -42,3 +42,7 @@ For the smoothest experience, tell your cloud service to keep the vault folder d
 - **OneDrive**: right-click the vault folder and choose **Always keep on this device**.
 - **Google Drive**: mark the vault folder as **Available offline**.
 - **Dropbox**: set the vault folder to **Make available offline**.
+
+## Syncing with iOS & iPadOS
+
+The native [massCode for iOS & iPadOS](https://apps.apple.com/app/id6850101128) companion app opens your Markdown Vault over iCloud Drive or Files. See the [iOS & iPadOS guide](/documentation/ios) for setup steps, the one-click **Move to iCloud for iOS** flow on macOS, and troubleshooting duplicate `massCode` folders in iCloud Drive.

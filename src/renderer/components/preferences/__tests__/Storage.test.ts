@@ -171,6 +171,7 @@ async function setup(results: IpcResults) {
   let bindings!: {
     openVaultStorage: () => Promise<{ status: string }>
     moveVaultStorage: () => Promise<{ status: string }>
+    executeVaultMove: (targetPath: string) => Promise<{ status: string }>
   }
   const app = renderer.createApp(
     defineComponent({
@@ -322,5 +323,16 @@ describe('storage vault switch history', () => {
     expect(clearPendingSnippetUpdates).not.toHaveBeenCalled()
     expect(clearPendingNoteContent).not.toHaveBeenCalled()
     expect(clearPendingNoteUpdates).not.toHaveBeenCalled()
+  })
+
+  it('supports direct vault move without opening a folder picker dialog', async () => {
+    const { bindings, callOrder } = await setup({
+      moveVault: () => ({ vaultPath: '/icloud-container/vault-a' }),
+    })
+
+    const result = await bindings.executeVaultMove('/icloud-container/vault-a')
+
+    expect(result.status).toBe('done')
+    expect(callOrder).toContain('ipc-move-vault')
   })
 })

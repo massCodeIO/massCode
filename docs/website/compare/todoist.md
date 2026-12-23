@@ -19,7 +19,7 @@ If you need a dedicated task manager for personal and team productivity, with mo
 | | massCode | Todoist |
 | --- | --- | --- |
 | License | Open source (AGPL v3, desktop) | Proprietary |
-| Pricing | Free on desktop; iOS & iPadOS read/search free, one-time Pro unlock for editing & Tasks | Free; Pro US$5/user/mo (US$60/year); Business US$8/user/mo (US$96/year), billed annually |
+| Pricing | Free on desktop; iOS & iPadOS read/search free, one-time Pro unlock for editing & Tasks | Free; Pro $5/user/mo ($60/year); Business $8/user/mo ($96/year), billed annually |
 | Data location | Local Markdown Vault on your disk | Cloud sync across devices |
 | Platforms | macOS, Windows, Linux; [iOS & iPadOS companion](/documentation/ios) | macOS, Windows, Linux, iOS, Android, web, browser extensions, wearables |
 | Task model | Notes with `status`, `priority`, and `due` properties | Projects, sections, tasks, subtasks, labels, descriptions |

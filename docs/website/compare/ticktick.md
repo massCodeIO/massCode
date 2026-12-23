@@ -19,7 +19,7 @@ If you want a single task app that also handles habits, time-boxing, and reviews
 | | massCode | TickTick |
 | --- | --- | --- |
 | License | Open source (AGPL v3, desktop) | Proprietary |
-| Pricing | Free on desktop; iOS & iPadOS read/search free, one-time Pro unlock for editing & Tasks | Free; Premium US$49.99/year on the website |
+| Pricing | Free on desktop; iOS & iPadOS read/search free, one-time Pro unlock for editing & Tasks | Free; Premium $49.99/year on the website |
 | Data location | Local Markdown Vault on your disk | Cloud sync across devices |
 | Platforms | macOS, Windows, Linux; [iOS & iPadOS companion](/documentation/ios) | macOS, Windows, Linux, web, iOS, Android, Apple Watch, Wear OS, browser extensions |
 | Task model | Notes with `status`, `priority`, and `due` properties | Lists, sections, tasks, subtasks, tags |

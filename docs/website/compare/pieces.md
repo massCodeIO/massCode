@@ -19,7 +19,7 @@ Both store data locally. The decision is whether you want automatic work-context
 | | massCode | Pieces |
 | --- | --- | --- |
 | License | Open source (AGPL v3, desktop) | Proprietary |
-| Pricing | Free on desktop; iOS & iPadOS read/search free, one-time Pro unlock | Pro US$18.99/user/month; Enterprise US$22.99/user/month, billed monthly |
+| Pricing | Free on desktop; iOS & iPadOS read/search free, one-time Pro unlock | Pro $18.99/user/month; Enterprise $22.99/user/month, billed monthly |
 | Free use | No paid tier on desktop (optional one-time Pro unlock on iOS/iPadOS) | 7-day trial with a payment card; no ongoing free plan |
 | Storage | Local Markdown Vault | Work memories saved on-device |
 | Main workflow | Save and organize reusable code and notes | Capture activity and recall context with AI |

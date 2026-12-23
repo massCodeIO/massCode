@@ -23,7 +23,7 @@ Looking specifically at task management? See [massCode vs Obsidian Tasks](/compa
 | --- | --- | --- |
 | Category | Open-source developer workspace | Extensible Markdown knowledge base (PKM) |
 | License | Open source ([AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE), desktop) | Proprietary core; open Markdown and JSON Canvas formats |
-| Pricing | Free on desktop; iOS & iPadOS companion has free read/search + optional one-time Pro unlock | App is free for personal and commercial use; optional Commercial license US$50/user/year, Obsidian Sync from US$4/month (annual) or US$5/month (monthly), Obsidian Publish from US$8/site/month (annual) or US$10/month (monthly) |
+| Pricing | Free on desktop; iOS & iPadOS companion has free read/search + optional one-time Pro unlock | App is free for personal and commercial use; optional Commercial license $50/user/year, Obsidian Sync from $4/month (annual) or $5/month (monthly), Obsidian Publish from $8/site/month (annual) or $10/month (monthly) |
 | Storage | Local [Markdown Vault](/documentation/storage) (plain `.md` files and `.excalidraw` drawings) | Local folder of plain `.md` files and `.canvas` files |
 | Account required | No | No (optional account for Sync, Publish, or licenses) |
 | Platforms | macOS, Windows, Linux; [iOS & iPadOS companion](/documentation/ios) (Code, Notes, Tasks) | macOS, Windows, Linux, iOS, Android |

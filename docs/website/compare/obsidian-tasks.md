@@ -22,7 +22,7 @@ If you already live in Obsidian for note-taking and want tasks dispersed across 
 | | massCode | Obsidian Tasks plugin |
 | --- | --- | --- |
 | License | AGPL v3 (desktop) | MIT |
-| Pricing | Free on desktop; iOS & iPadOS read/search free, one-time Pro unlock for Tasks & editing | Free; Obsidian is free for personal and commercial use; optional commercial support license is US$50/user/year |
+| Pricing | Free on desktop; iOS & iPadOS read/search free, one-time Pro unlock for Tasks & editing | Free; Obsidian is free for personal and commercial use; optional commercial support license is $50/user/year |
 | Host application | Standalone app | Plugin inside Obsidian |
 | Data location | Local Markdown Vault | Local Obsidian vault |
 | Platforms | macOS, Windows, Linux + [iOS & iPadOS companion](/documentation/ios) (Tasks in Pro) | Obsidian on macOS, Windows, Linux, iOS, Android |

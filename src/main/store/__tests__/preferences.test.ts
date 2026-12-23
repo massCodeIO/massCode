@@ -696,4 +696,39 @@ describe('app store sanitization', () => {
 
     expect(app.get('notes.route' as any)).toBe('notes-space/dashboard')
   })
+
+  it('defaults announcements.iosCompanionV1Seen to false', async () => {
+    const { default: app } = await import('../module/app')
+
+    expect(app.get('announcements.iosCompanionV1Seen' as any)).toBe(false)
+  })
+
+  it('keeps explicit true for announcements.iosCompanionV1Seen and prunes stale keys', async () => {
+    persistedStateByName.app = {
+      announcements: {
+        iosCompanionV1Seen: true,
+        stale: 'ignored',
+      },
+    }
+
+    const { default: app } = await import('../module/app')
+
+    expect(app.get('announcements.iosCompanionV1Seen' as any)).toBe(true)
+    expect(app.get('announcements.stale' as any)).toBeUndefined()
+  })
+
+  it.each(['true', 1, null, undefined])(
+    'coerces invalid announcements.iosCompanionV1Seen (%s) to false',
+    async (value) => {
+      persistedStateByName.app = {
+        announcements: {
+          iosCompanionV1Seen: value,
+        },
+      }
+
+      const { default: app } = await import('../module/app')
+
+      expect(app.get('announcements.iosCompanionV1Seen' as any)).toBe(false)
+    },
+  )
 })

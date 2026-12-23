@@ -47,6 +47,7 @@ import {
   moveVault,
 } from '../../storage/providers/markdown/runtime/moveVault'
 import { getVaultPath } from '../../storage/providers/markdown/runtime/paths'
+import { getICloudSyncStatus } from '../../storage/providers/markdown/runtime/shared/icloudContainer'
 import {
   startMarkdownWatcher,
   stopMarkdownWatcher,
@@ -273,6 +274,14 @@ export function registerSystemHandlers() {
     'system:get-directory-state',
     (_, payload: { path: string }) => {
       return getDirectoryState(payload.path)
+    },
+    mainOnly,
+  )
+
+  handleTrustedIpc(
+    'system:get-icloud-sync-status',
+    () => {
+      return getICloudSyncStatus(getVaultPath())
     },
     mainOnly,
   )

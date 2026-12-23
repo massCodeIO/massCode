@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDown, Check, Copy, Download, Terminal } from 'lucide-vue-next'
+import { ArrowDown, Check, Copy, Download, Smartphone, Terminal } from 'lucide-vue-next'
 import { withBase } from 'vitepress'
 import { ref } from 'vue'
 
@@ -90,6 +90,18 @@ async function copyBrewCommand() {
         }}
       </p>
     </details>
+    <a
+      class="ios-link"
+      href="https://apps.apple.com/app/id6850101128"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <Smartphone
+        :size="15"
+        aria-hidden="true"
+      />
+      Also available on iPhone &amp; iPad
+    </a>
   </section>
 </template>
 
@@ -216,6 +228,20 @@ h1 span {
   margin-top: 4px;
   font-size: 12px;
   color: var(--home-muted);
+}
+.ios-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--home-muted);
+  transition: color 160ms;
+}
+.ios-link:hover {
+  color: var(--home-highlight);
 }
 .homebrew summary:focus-visible,
 .brew-command button:focus-visible {

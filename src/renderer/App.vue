@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  IOS_COMPANION_ANNOUNCEMENT_KEY,
+  shouldShowIosCompanionAnnouncement,
+} from '@/components/ios-companion/constants'
 import * as Tooltip from '@/components/ui/shadcn/tooltip'
 import {
   useActivityTracker,
@@ -18,6 +22,7 @@ import { useEventListener } from '@vueuse/core'
 import { LoaderCircle } from 'lucide-vue-next'
 import { useRoute } from 'vue-router'
 import { Toaster } from 'vue-sonner'
+import { api } from '~/renderer/services/api'
 import { repository, version } from '../../package.json'
 import { registerIPCListeners } from './ipc'
 
@@ -25,6 +30,10 @@ const { isAppLoading, isSponsored } = useApp()
 const route = useRoute()
 
 const showLoader = ref(false)
+const isIosCompanionDialogOpen = ref(false)
+const isAuxiliaryWindow
+  = window.location.hash === '#/http-console'
+    || window.location.hash === '#/global-picker'
 
 const isMainRoute = computed(() => route.name === RouterName.main)
 const isLoaderVisible = computed(() => isMainRoute.value && isAppLoading.value)
@@ -218,7 +227,66 @@ function restoreSavedSpace() {
   }
 }
 
+function scheduleIosCompanionOrWhatsNew(
+  hadPriorSession: boolean,
+  hasConfiguredVaultPath: boolean,
+) {
+  let isHandled = false
+
+  const stop = watch(
+    [isAppLoading, () => route.name],
+    async ([loading, routeName]) => {
+      if (isHandled || loading || !isSpaceRouteName(routeName)) {
+        return
+      }
+      isHandled = true
+      queueMicrotask(() => stop())
+
+      let snippetsTotal = 0
+      if (!hadPriorSession && !hasConfiguredVaultPath) {
+        try {
+          const { data } = await api.snippets.getSnippetsCounts()
+          snippetsTotal = data.total
+        }
+        catch {
+          snippetsTotal = 0
+        }
+      }
+
+      const shouldShow = shouldShowIosCompanionAnnouncement({
+        isMac,
+        isAuxiliaryWindow,
+        alreadySeen:
+          store.app.get<boolean>(IOS_COMPANION_ANNOUNCEMENT_KEY) === true,
+        hasPriorSession: hadPriorSession,
+        hasConfiguredVaultPath,
+        snippetsTotal,
+      })
+
+      if (shouldShow) {
+        // Не дублируем тост What's New в запуске с одноразовой модалкой iOS.
+        store.app.set('notifications.lastWhatsNewVersion', version)
+        isIosCompanionDialogOpen.value = true
+      }
+      else {
+        showWhatsNewOnce()
+      }
+    },
+    { immediate: true },
+  )
+}
+
 async function init() {
+  const hadPriorSession = Boolean(
+    store.app.get<string>('notifications.lastWhatsNewVersion')
+    || store.app.get<string>('donations.lastActiveDay'),
+  )
+  const hasConfiguredVaultPath = Boolean(
+    store.preferences.get<string | null>('storage.vaultPath')?.trim(),
+  )
+  const iosCompanionAlreadySeen
+    = store.app.get<boolean>(IOS_COMPANION_ANNOUNCEMENT_KEY) === true
+
   registerIPCListeners()
   restoreSavedSpace()
   useActivityTracker()
@@ -226,13 +294,14 @@ async function init() {
   if (!isSponsored.value) {
     useDonationTriggers()
   }
-  showWhatsNewOnce()
+  if (isMac && !iosCompanionAlreadySeen) {
+    scheduleIosCompanionOrWhatsNew(hadPriorSession, hasConfiguredVaultPath)
+  }
+  else {
+    showWhatsNewOnce()
+  }
   checkVaultHealth()
 }
-
-const isAuxiliaryWindow
-  = window.location.hash === '#/http-console'
-    || window.location.hash === '#/global-picker'
 
 if (!isAuxiliaryWindow)
   init()
@@ -261,6 +330,10 @@ if (!isAuxiliaryWindow)
       <ImportsImportDialog />
       <CommandPalette />
       <HttpRuntimeLeaveDialog />
+      <IosCompanionDialog
+        v-if="isMac"
+        v-model:open="isIosCompanionDialogOpen"
+      />
       <div
         v-if="isLoaderVisible"
         class="bg-background absolute inset-0 z-50 flex flex-col items-center justify-center"

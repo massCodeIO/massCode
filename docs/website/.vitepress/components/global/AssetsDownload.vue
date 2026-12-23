@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { withBase } from 'vitepress'
 import { event } from 'vue-gtag'
 import assets from '../../_data/assets.json'
+
+const appStoreUrl = 'https://apps.apple.com/app/id6850101128'
 
 function trackDownload(platform: string, variant: string, url: string) {
   if (!import.meta.env.VITE_GA)
@@ -36,6 +39,34 @@ function trackDownload(platform: string, variant: string, url: string) {
 
   <p>macOS 10.13+</p>
 
+  <h2>iOS &amp; iPadOS</h2>
+
+  <a
+    :href="appStoreUrl"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="app-store-link"
+    @click="trackDownload('ios', 'app-store', appStoreUrl)"
+  >
+    <img
+      class="app-store-badge app-store-badge--light"
+      :src="withBase('/app-store-badge-black.svg')"
+      alt="Download on the App Store"
+      width="120"
+      height="40"
+    >
+    <img
+      class="app-store-badge app-store-badge--dark"
+      :src="withBase('/app-store-badge-white.svg')"
+      alt="Download on the App Store"
+      width="120"
+      height="40"
+    >
+  </a>
+
+  <p>Companion app for your Markdown Vault via iCloud Drive or Files. Free to read and search; optional one-time Pro unlock with no subscription.</p>
+  <p>Not yet available in the EU App Store. <a :href="withBase('/documentation/ios')">Setup guide &amp; iCloud sync</a>.</p>
+
   <h2>Windows</h2>
 
   <div style="display: flex; gap: 12px">
@@ -67,3 +98,22 @@ function trackDownload(platform: string, variant: string, url: string) {
 
   <p>Ubuntu</p>
 </template>
+
+<style scoped>
+.app-store-link {
+  display: inline-block;
+  margin: 8px 0;
+}
+
+.app-store-badge--dark {
+  display: none;
+}
+
+:global(.dark) .app-store-badge--light {
+  display: none;
+}
+
+:global(.dark) .app-store-badge--dark {
+  display: block;
+}
+</style>

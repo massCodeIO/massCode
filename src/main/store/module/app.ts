@@ -110,6 +110,9 @@ const APP_STORE_DEFAULTS: AppStore = {
     lastNotifiedUpdateVersion: '',
     lastWhatsNewVersion: '',
   },
+  announcements: {
+    iosCompanionV1Seen: false,
+  },
   license: {
     key: null,
     name: null,
@@ -710,6 +713,7 @@ function sanitizeAppStore(value: unknown): AppStore {
   const httpSource = asRecord(source.http)
   const notesSource = asRecord(source.notes)
   const notificationsSource = asRecord(source.notifications)
+  const announcementsSource = asRecord(source.announcements)
   const commandPaletteSource = asRecord(source.commandPalette)
   const globalPickerSource = asRecord(source.globalPicker)
   const legacySizes = asRecord(source.sizes)
@@ -959,6 +963,9 @@ function sanitizeAppStore(value: unknown): AppStore {
         typeof notificationsSource.lastWhatsNewVersion === 'string'
           ? notificationsSource.lastWhatsNewVersion
           : APP_STORE_DEFAULTS.notifications.lastWhatsNewVersion,
+    },
+    announcements: {
+      iosCompanionV1Seen: announcementsSource.iosCompanionV1Seen === true,
     },
     license: (() => {
       const licenseSource = asRecord(source.license)

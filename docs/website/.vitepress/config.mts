@@ -212,6 +212,7 @@ export default defineConfig({
             { text: 'Search', link: '/documentation/search' },
             { text: 'Storage', link: '/documentation/storage' },
             { text: 'Sync', link: '/documentation/sync' },
+            { text: 'iOS & iPadOS', link: '/documentation/ios' },
             { text: 'Imports', link: '/documentation/imports' },
             { text: 'Clipper', link: '/documentation/clipper' },
             { text: 'Appearance', link: '/documentation/themes' },

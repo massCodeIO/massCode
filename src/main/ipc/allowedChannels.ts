@@ -49,6 +49,7 @@ const EXACT_ALLOWED_CHANNELS = new Set([
   'system:currency-rates-refresh',
   'system:crypto-rates-refresh',
   'system:get-directory-state',
+  'system:get-icloud-sync-status',
   'system:tasks-cleanup',
   'system:tasks-cleanup-undo',
   'system:reload',

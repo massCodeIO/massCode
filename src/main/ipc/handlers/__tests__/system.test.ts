@@ -18,6 +18,13 @@ const moveVault = vi.fn()
 const startMarkdownWatcher = vi.fn()
 const stopMarkdownWatcher = vi.fn()
 const getVaultPath = vi.fn(() => '/current-vault')
+const getICloudSyncStatus = vi.fn(() => ({
+  supported: true,
+  containerExists: true,
+  containerDocumentsPath: '/Users/tester/Library/Mobile Documents/iCloud~io~masscode~ios/Documents',
+  vaultLocation: 'other',
+  suggestedTargetPath: '/Users/tester/Library/Mobile Documents/iCloud~io~masscode~ios/Documents/current-vault',
+}))
 const getPaths = vi.fn((vaultPath: string) => ({ vaultPath }))
 interface SnippetFileLookup {
   filePath: string
@@ -105,6 +112,11 @@ vi.mock('../../../storage/providers/markdown/notes/runtime', () => ({
 }))
 
 vi.mock('../../../storage/providers/markdown/runtime/moveVault', () => ({
+  assertMovePathsValid: vi.fn((sourcePath: string, targetPath: string) => ({
+    sourcePath,
+    targetPath,
+  })),
+  findVaultCloudPlaceholders: vi.fn(() => []),
   getDirectoryState,
   moveVault,
 }))
@@ -117,6 +129,10 @@ vi.mock('../../../storage/providers/markdown/runtime', () => ({
 
 vi.mock('../../../storage/providers/markdown/runtime/paths', () => ({
   getVaultPath,
+}))
+
+vi.mock('../../../storage/providers/markdown/runtime/shared/icloudContainer', () => ({
+  getICloudSyncStatus,
 }))
 
 vi.mock('../../../storage/providers/markdown/watcher', () => ({
@@ -618,5 +634,23 @@ describe('registerSystemHandlers', () => {
 
     expect(showItemInFolder).not.toHaveBeenCalled()
     expect(result).toBe(false)
+  })
+
+  it('returns iCloud sync status for the active vault', async () => {
+    const { registerSystemHandlers } = await import('../system')
+
+    registerSystemHandlers()
+
+    const result = registeredHandlers.get(
+      'system:get-icloud-sync-status',
+    )?.(trustedEvent)
+
+    expect(getVaultPath).toHaveBeenCalled()
+    expect(getICloudSyncStatus).toHaveBeenCalledWith('/current-vault')
+    expect(result).toMatchObject({
+      supported: true,
+      containerExists: true,
+      vaultLocation: 'other',
+    })
   })
 })

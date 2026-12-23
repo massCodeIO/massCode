@@ -56,6 +56,7 @@ type SystemAction =
   | 'currency-rates-refresh'
   | 'crypto-rates-refresh'
   | 'get-directory-state'
+  | 'get-icloud-sync-status'
   | 'tasks-cleanup'
   | 'tasks-cleanup-undo'
   | 'reload'
@@ -177,6 +178,16 @@ export type Channel =
 export interface DialogOptions {
   properties?: OpenDialogOptions['properties']
   filters?: OpenDialogOptions['filters']
+}
+
+export type ICloudVaultLocation = 'icloud-container' | 'icloud-custom' | 'other'
+
+export interface ICloudSyncStatus {
+  supported: boolean
+  containerExists: boolean
+  containerDocumentsPath: string
+  vaultLocation: ICloudVaultLocation
+  suggestedTargetPath: string
 }
 
 export interface PrettierOptions {

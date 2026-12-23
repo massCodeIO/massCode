@@ -145,5 +145,22 @@
   },
   "globalPicker": {
     "copiedFallback": "Copied to clipboard — paste with ⌘V / Ctrl+V."
+  },
+  "announcements": {
+    "iosCompanion": {
+      "title": "massCode is now on iPhone & iPad",
+      "description": "A native companion app for your existing Markdown Vault over iCloud Drive or Files.",
+      "qrAlt": "QR code to download massCode on the App Store",
+      "points": {
+        "sync": "Browse Code snippets, Notes, and Tasks synced through iCloud Drive with no massCode servers or accounts.",
+        "pricing": "Free to read, search, and copy. Optional one-time Pro unlock with no subscription.",
+        "desktop": "Desktop massCode stays free and open source forever."
+      },
+      "euNote": "Not yet available in the EU App Store.",
+      "actions": {
+        "dismiss": "Got it",
+        "openAppStore": "Open in App Store"
+      }
+    }
   }
 }

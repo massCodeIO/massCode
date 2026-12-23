@@ -26,6 +26,7 @@ import {
   useStorageMutation,
   useTags,
 } from '@/composables'
+import { notifyStorageSynced } from '@/composables/useStorageMutation'
 import { i18n, ipc } from '@/electron'
 import { router, RouterName } from '@/router'
 import { getActiveSpaceId } from '@/spaceDefinitions'
@@ -280,6 +281,7 @@ export function registerSystemListeners() {
       pendingSyncedSpaces = 'all'
     }
     scheduleStorageSyncRefresh()
+    notifyStorageSynced(payload?.spaces)
   })
 
   ipc.on('system:notes-asset-ready', (_, fileName: unknown) => {

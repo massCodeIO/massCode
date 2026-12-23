@@ -51,6 +51,10 @@ Use [AI Assistant](/documentation/ai) with your own provider or local model to e
 
 Connect Antigravity, Claude Code, Codex, Cursor, VS Code Copilot, or any other MCP-compatible client to your local Markdown Vault through the built-in MCP server to work with snippets, linked notes, and saved HTTP requests. Start with the [MCP Quickstart](/documentation/mcp/), explore cross-space [MCP Workflows](/documentation/mcp/workflows), or browse the [MCP Reference](/documentation/mcp/reference).
 
+## iOS & iPadOS
+
+The native [iOS & iPadOS companion app](/documentation/ios) opens your Markdown Vault on iPhone and iPad over iCloud Drive or Files, covering Code, Notes, and Tasks with free read & search and an optional one-time Pro unlock.
+
 ## General Settings
 
 ### Sidebars

@@ -21,11 +21,11 @@ If you already live in Obsidian for note-taking and want tasks dispersed across 
 
 | | massCode | Obsidian Tasks plugin |
 | --- | --- | --- |
-| License | AGPL v3 | MIT |
-| Pricing | Free | Free; Obsidian is free for personal and commercial use; optional commercial support license is US$50/user/year |
+| License | AGPL v3 (desktop) | MIT |
+| Pricing | Free on desktop; iOS & iPadOS read/search free, one-time Pro unlock for Tasks & editing | Free; Obsidian is free for personal and commercial use; optional commercial support license is US$50/user/year |
 | Host application | Standalone app | Plugin inside Obsidian |
 | Data location | Local Markdown Vault | Local Obsidian vault |
-| Platforms | macOS, Windows, Linux | Obsidian on macOS, Windows, Linux, iOS, Android |
+| Platforms | macOS, Windows, Linux + [iOS & iPadOS companion](/documentation/ios) (Tasks in Pro) | Obsidian on macOS, Windows, Linux, iOS, Android |
 | Task unit | One note = one task | One checklist line in any note = one task |
 | Statuses | Todo, In Progress, Done, Blocked | Customizable status characters (default: open / done) |
 | Priority | None, Low, Medium, High | Emoji or supported Dataview priority fields |
@@ -46,7 +46,7 @@ Obsidian Tasks is a strong choice when your notes are already in Obsidian and yo
 - **You want recurring tasks.** The plugin supports recurrences natively through the 🔁 shorthand.
 - **You want fully customizable statuses.** You can define your own status characters and meanings beyond open/done.
 - **You want a powerful query language.** Query blocks let you assemble views of tasks from across the vault — by tag, folder, due date, priority, or status — in any note.
-- **You want mobile.** Obsidian has iOS and Android apps, so the plugin works on phones and tablets.
+- **You want Android or free mobile task editing.** Obsidian has iOS and Android apps, so the plugin works on phones and tablets on both platforms. massCode has an [iOS & iPadOS companion](/documentation/ios) with free read/search and a one-time Pro unlock for Tasks, but no Android app.
 - **You already pay for Obsidian Sync** or have set up Obsidian sync the way you like.
 
 ## Where massCode fits better
@@ -65,7 +65,7 @@ massCode is a strong choice when "task" means "a piece of in-flight engineering 
 - **No queries across the vault.** massCode has fixed views (Tasks, Today, Upcoming, Completed) plus folders, tags, and search. There is no equivalent to Obsidian Tasks' query language.
 - **No recurring tasks.** Obsidian Tasks has 🔁; massCode does not.
 - **No first-class subtasks.** A markdown checklist inside the task body is just markdown — those items are not separate task entities.
-- **No mobile.** Obsidian runs on iOS and Android; massCode is desktop-only.
+- **No Android app.** Obsidian runs on iOS and Android; massCode offers a native [iOS & iPadOS companion](/documentation/ios) (covering Code, Notes, and Tasks with Tasks in Pro), but no Android app.
 - **No customizable status set.** massCode has a fixed `Todo / In Progress / Done / Blocked`; Obsidian Tasks lets you define your own.
 - **Smaller plugin ecosystem.** massCode ships a [Notes Graph](/documentation/notes/dashboard), [internal links](/documentation/notes/internal-links), [mindmap](/documentation/notes/mindmap), [mermaid](/documentation/notes/mermaid), and a [presentation mode](/documentation/notes/presentation) out of the box, but it does not have Obsidian's community plugin ecosystem (such as Dataview; Canvas is an Obsidian core plugin).
 

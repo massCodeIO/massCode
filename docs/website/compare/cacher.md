@@ -18,10 +18,10 @@ If you need a managed cloud with shared team libraries and GitHub Gist sync, Cac
 
 | | massCode | Cacher |
 | --- | --- | --- |
-| License | Open source (AGPL v3) | Proprietary |
-| Pricing | Free | Free: 15 private snippets and 3 private labels; Expert US$9.99/mo and Teams US$29.99/mo for 5 seats, billed annually |
+| License | Open source (AGPL v3, desktop) | Proprietary |
+| Pricing | Free on desktop; iOS & iPadOS read/search free, one-time Pro unlock | Free: 15 private snippets and 3 private labels; Expert US$9.99/mo and Teams US$29.99/mo for 5 seats, billed annually |
 | Data location | Local Markdown Vault on your disk | Cloud-hosted account |
-| Platforms | macOS, Windows, Linux | macOS, Windows, Linux, web app |
+| Platforms | macOS, Windows, Linux; [iOS & iPadOS companion](/documentation/ios) | macOS, Windows, Linux, web app |
 | Snippets | Yes, with folders, tags, and fragments | Yes, with color-coded labels |
 | Imports | VS Code snippets JSON, Raycast snippets JSON, SnippetsLab JSON, public GitHub Gist URLs, Obsidian markdown folders | GitHub Gist sync and app import/export workflows |
 | GitHub Gist sync | No | Yes, first-party |
@@ -61,7 +61,7 @@ massCode is a strong choice when you value local control, a single combined work
 
 - **No native team workspace in massCode.** Sharing happens at the file level — a shared Git repo or a shared cloud folder. That works well for small teams but is not a substitute for Cacher's role-based team product.
 - **No GitHub Gist round-trip in massCode.** If your workflow lives in Gists, that is Cacher's home turf, not massCode's.
-- **No web app in massCode.** massCode is a desktop application for macOS, Windows, and Linux.
+- **No web app in massCode.** massCode is a desktop application for macOS, Windows, and Linux plus a native [iOS & iPadOS companion](/documentation/ios), with no hosted web app.
 - **Fewer IDE integrations.** massCode ships a VS Code and a Raycast extension; Cacher has wider IDE coverage.
 
 ## Who should pick which

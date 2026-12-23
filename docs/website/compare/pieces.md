@@ -18,9 +18,9 @@ Both store data locally. The decision is whether you want automatic work-context
 
 | | massCode | Pieces |
 | --- | --- | --- |
-| License | Open source (AGPL v3) | Proprietary |
-| Pricing | Free | Pro US$18.99/user/month; Enterprise US$22.99/user/month, billed monthly |
-| Free use | No paid tier | 7-day trial with a payment card; no ongoing free plan |
+| License | Open source (AGPL v3, desktop) | Proprietary |
+| Pricing | Free on desktop; iOS & iPadOS read/search free, one-time Pro unlock | Pro US$18.99/user/month; Enterprise US$22.99/user/month, billed monthly |
+| Free use | No paid tier on desktop (optional one-time Pro unlock on iOS/iPadOS) | 7-day trial with a payment card; no ongoing free plan |
 | Storage | Local Markdown Vault | Work memories saved on-device |
 | Main workflow | Save and organize reusable code and notes | Capture activity and recall context with AI |
 | AI | Optional BYOK / local [AI Assistant](/documentation/ai) + built-in local [MCP server](/documentation/mcp/) (user-triggered, no passive activity capture) | Conversational recall and summaries |
@@ -28,7 +28,7 @@ Both store data locally. The decision is whether you want automatic work-context
 | Other workspaces | Notes, tasks, HTTP, math, drawings, tools | Work-context memory across applications |
 | Portability | Snippets and notes readable as `.md` files | Check export options for your installed version |
 
-Sources: [Pieces product overview](https://pieces.app/) and [pricing](https://pieces.app/pricing), checked September 6, 2026; massCode capabilities updated December 12, 2026. Prices above use monthly USD web billing; annual options differ. Older descriptions of a free snippet tier or a contact-only Teams plan do not reflect that pricing page.
+Sources: [Pieces product overview](https://pieces.app/) and [pricing](https://pieces.app/pricing), checked September 6, 2026; massCode capabilities updated December 23, 2026. Prices above use monthly USD web billing; annual options differ. Older descriptions of a free snippet tier or a contact-only Teams plan do not reflect that pricing page.
 
 ## When Pieces is a better fit
 

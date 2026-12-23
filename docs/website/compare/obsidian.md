@@ -22,11 +22,11 @@ Looking specifically at task management? See [massCode vs Obsidian Tasks](/compa
 | | massCode | Obsidian |
 | --- | --- | --- |
 | Category | Open-source developer workspace | Extensible Markdown knowledge base (PKM) |
-| License | Open source ([AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE)) | Proprietary core; open Markdown and JSON Canvas formats |
-| Pricing | Free | App is free for personal and commercial use; optional Commercial license US$50/user/year, Obsidian Sync from US$4/month (annual) or US$5/month (monthly), Obsidian Publish from US$8/site/month (annual) or US$10/month (monthly) |
+| License | Open source ([AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE), desktop) | Proprietary core; open Markdown and JSON Canvas formats |
+| Pricing | Free on desktop; iOS & iPadOS companion has free read/search + optional one-time Pro unlock | App is free for personal and commercial use; optional Commercial license US$50/user/year, Obsidian Sync from US$4/month (annual) or US$5/month (monthly), Obsidian Publish from US$8/site/month (annual) or US$10/month (monthly) |
 | Storage | Local [Markdown Vault](/documentation/storage) (plain `.md` files and `.excalidraw` drawings) | Local folder of plain `.md` files and `.canvas` files |
 | Account required | No | No (optional account for Sync, Publish, or licenses) |
-| Platforms | macOS, Windows, Linux | macOS, Windows, Linux, iOS, Android |
+| Platforms | macOS, Windows, Linux; [iOS & iPadOS companion](/documentation/ios) (Code, Notes, Tasks) | macOS, Windows, Linux, iOS, Android |
 | Built-in dev workspaces | Code snippets, HTTP/GraphQL/WebSocket client, Math notebook, Drawings (Excalidraw), dev tools | Notes and Canvas out of the box; developer tools require plugins or separate apps |
 | Notes & linking | Markdown editor with Live Preview, editable tables, `[[internal links]]` across notes/snippets/HTTP, Notes Graph, Mermaid, Mindmap, Presentation | Markdown editor, `[[wikilinks]]`, block/heading references, backlinks, Graph View, Canvas, Mermaid |
 | Tasks | Built-in note-level [Tasks](/documentation/notes/tasks) with status, priority, due date, and smart views | Checklists out of the box; queryable tasks and recurrence via community plugins |
@@ -55,7 +55,7 @@ massCode is the stronger choice when you want a ready-to-use developer workspace
 Obsidian is the stronger choice when your primary goal is a deeply customizable, long-term PKM across mobile and desktop—or when you rely on plugins and managed hosting that massCode intentionally skips.
 
 - **Deep PKM and community plugin ecosystem.** Obsidian's plugins (such as Dataview, Templater, Kanban, and Obsidian Tasks), CSS snippets, heading/block IDs (`^block`), and custom YAML properties go further than massCode's lighter note model, whereas massCode has no third-party plugin marketplace or vault query language.
-- **Mobile apps on iOS and Android.** Obsidian runs on phones and tablets with access to themes and plugins; massCode is desktop-only (macOS, Windows, Linux).
+- **Mobile apps on iOS and Android with full plugin support.** Obsidian runs on phones and tablets with access to themes and plugins. massCode offers a native [iOS & iPadOS companion](/documentation/ios) for Code, Notes, and Tasks (free read/search, one-time Pro unlock for editing), but has no Android app, no mobile plugins, and keeps `HTTP`, `Math`, `Drawings`, and `Tools` desktop-only.
 - **Official encrypted sync and hosted publishing.** Obsidian Sync and Obsidian Publish provide turnkey E2EE sync and web hosting. massCode syncs its [Markdown Vault](/documentation/storage) via iCloud, Dropbox, Google Drive, OneDrive, Syncthing, or Git (with safe handling for [offloaded cloud files](/documentation/sync#offloaded-online-only-files)), and exports notes to HTML, PDF, or static sites locally.
 - **Arbitrary vault folders.** Obsidian opens any folder of Markdown files directly without top-level space directories (`code`, `notes`, `http`, `drawings`) or vault metadata files.
 
@@ -84,7 +84,7 @@ Start by importing one active engineering folder instead of an entire multi-year
 
 ## Who should pick which
 
-- Pick **Obsidian** if you want a general-purpose knowledge base with mobile apps, official encrypted sync or publishing, and a massive plugin ecosystem to build custom workflows.
+- Pick **Obsidian** if you want a general-purpose knowledge base with Android and iOS mobile apps running plugins, official encrypted sync or publishing, and a massive plugin ecosystem to build custom workflows.
 - Pick **massCode** if you want a free, open-source, desktop developer workspace where Markdown notes and tasks sit natively beside code snippets, an HTTP client, math, drawings, a BYOK AI assistant, and a local MCP server—without managing plugins.
 - **Use both** if Obsidian holds your long-term personal knowledge base and mobile reading notes, while massCode serves as your daily engineering desk for reusable snippets, project notes, in-flight tasks, API collections, and coding-agent context via MCP.
 
@@ -104,7 +104,7 @@ Yes, built in without plugins. Notes support `[[internal links]]` across notes, 
 
 ### Does massCode have mobile apps or built-in sync like Obsidian Sync?
 
-No. massCode is desktop-only (macOS, Windows, Linux) and has no hosted sync service. You sync your vault folder with iCloud, Dropbox, Google Drive, OneDrive, Syncthing, or Git. See [Sync](/documentation/sync).
+Yes, for Apple mobile devices. massCode offers a native [iOS & iPadOS companion app](/documentation/ios) for Code, Notes, and Tasks (free read & search, optional one-time Pro unlock for editing and Tasks; no Android app). There is no hosted sync service like Obsidian Sync—you sync your vault folder across desktop and iOS/iPadOS via iCloud Drive, Files (Working Copy/Git), Dropbox, Google Drive, OneDrive, or Syncthing. See [Sync](/documentation/sync).
 
 ### How do tasks compare between massCode and Obsidian?
 

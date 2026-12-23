@@ -20,11 +20,11 @@ description: "Compare massCode and AFFiNE as local-first workspaces: plain Markd
 | | massCode | AFFiNE |
 | --- | --- | --- |
 | Category | Open-source developer workspace | Local-first Notion + Miro workspace |
-| License | Open source ([AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE)) | Mixed: MIT/MPL client and editor; source-available server backend |
-| Pricing | Free for personal and commercial use | Free local use and Cloud Free ($0, 10 GB); Pro (~$6.75/mo annual or $7.99 monthly); Team ($10/seat/mo); AI add-on (~$8.90/mo or BYOK); free self-hosting up to 10 seats |
+| License | Open source ([AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE), desktop) | Mixed: MIT/MPL client and editor; source-available server backend |
+| Pricing | Free on desktop (personal and commercial); iOS & iPadOS companion has free read/search + optional one-time Pro unlock | Free local use and Cloud Free ($0, 10 GB); Pro (~$6.75/mo annual or $7.99 monthly); Team ($10/seat/mo); AI add-on (~$8.90/mo or BYOK); free self-hosting up to 10 seats |
 | Storage | Local [Markdown Vault](/documentation/storage) (`.md` files and `.excalidraw` drawings) | Local-first block storage with optional cloud sync or self-hosted server |
 | Account required | No | Optional for local use; required for AFFiNE Cloud sync and team workspaces |
-| Platforms | macOS, Windows, Linux | Web, macOS, Windows, Linux, iOS, Android |
+| Platforms | macOS, Windows, Linux; [iOS & iPadOS companion](/documentation/ios) (Code, Notes, Tasks) | Web, macOS, Windows, Linux, iOS, Android |
 | Document & canvas model | Plain Markdown Notes (`Editor`, `Live Preview`, `Preview`, editable tables) + separate `.excalidraw` [Drawings](/documentation/drawings/) embedded into notes | Dual-mode documents combining **Page mode** (block editor) and **Edgeless mode** (infinite canvas) in one document |
 | Databases & task views | Note-level [Tasks](/documentation/notes/tasks) (`status`, `priority`, `due`) with **Tasks**, **Today**, **Upcoming**, and **Completed** views | Relational databases, Kanban boards, and Calendar views |
 | Linking & visualization | Cross-space `[[internal links]]` (notes, snippets, HTTP), planned placeholders (`[[...]]`), Notes Graph, Mermaid, Mindmap, Presentation mode | Bi-directional page links, frame presentations, mind maps, and freeform canvas layouts in Edgeless mode |
@@ -53,7 +53,7 @@ AFFiNE is the stronger choice when you want a visual, collaborative workspace co
 
 - **Page + Edgeless hybrid in one document.** Toggle a single document between Notion-style blocks (**Page mode**) and an infinite canvas (**Edgeless mode**) when writing specs, wireframes, and architecture sketches belong on the same surface. In massCode, Notes are plain Markdown documents and [Excalidraw Drawings](/documentation/drawings/) are stored as separate `.excalidraw` files that embed into notes rather than flipping one note into an infinite canvas.
 - **Databases, Kanban, and Calendar views.** Model structured data with relational database properties and switch between table, Kanban board, and Calendar layouts for project tracking. massCode's note-level [Tasks](/documentation/notes/tasks) track `status`, `priority`, and `due` frontmatter across **Tasks**, **Today**, **Upcoming**, and **Completed** views without database rollups or Kanban boards.
-- **Real-time multiplayer, hosted sync, and mobile apps.** Edit simultaneously with teammates on Web, macOS, Windows, Linux, iOS, and Android via AFFiNE Cloud ($0 for 10 GB on Free, Pro at ~$6.75/month annual or $7.99 monthly, Team at $10/seat/month) or self-host the Docker stack free for up to 10 seats. massCode is single-user and desktop-only (macOS, Windows, Linux); you sync your [Markdown Vault](/documentation/sync) with iCloud, Dropbox, Google Drive, OneDrive, Syncthing, or Git, and local [semantic search](/documentation/search#search-by-meaning) is unavailable on Intel Macs.
+- **Real-time multiplayer, hosted sync, and mobile apps.** Edit simultaneously with teammates on Web, macOS, Windows, Linux, iOS, and Android via AFFiNE Cloud ($0 for 10 GB on Free, Pro at ~$6.75/month annual or $7.99 monthly, Team at $10/seat/month) or self-host the Docker stack free for up to 10 seats. massCode is single-user with desktop apps (macOS, Windows, Linux) plus an [iOS & iPadOS companion](/documentation/ios) for Code, Notes, and Tasks (no Web or Android app); you sync your [Markdown Vault](/documentation/sync) with iCloud, Dropbox, Google Drive, OneDrive, Syncthing, or Git, and local [semantic search](/documentation/search#search-by-meaning) is unavailable on Intel Macs.
 
 ## Migrating from AFFiNE to massCode
 
@@ -85,7 +85,7 @@ Yes, in a separate space. massCode includes an Excalidraw-powered [Drawings](/do
 
 ### Does massCode offer managed cloud sync or real-time collaboration?
 
-No. massCode is single-user and desktop-only with no hosted sync service. Sync your [Markdown Vault](/documentation/storage) across computers using iCloud, Dropbox, Google Drive, OneDrive, Syncthing, or Git. See [Sync](/documentation/sync).
+No. massCode is single-user with no hosted sync service. Sync your [Markdown Vault](/documentation/storage) across desktop and [iOS & iPadOS](/documentation/ios) using iCloud Drive, Files/Git, Dropbox, Google Drive, OneDrive, or Syncthing. See [Sync](/documentation/sync).
 
 ### Can I import my AFFiNE pages and Edgeless canvases into massCode?
 

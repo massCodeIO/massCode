@@ -59,10 +59,10 @@ Build HTTP and GraphQL workflows, exchange WebSocket messages, and share authent
 - If you need a **launcher with text expansion**, look at Raycast Snippets.
 - If you need **API mocks, monitors, or managed team governance**, look at Postman.
 - If you need a **dedicated local-first API client with native `.bru` collections and scripted CLI automation**, look at Bruno.
-- If you need a **full-featured cross-device task manager** with reminders, recurring tasks, mobile apps, and AI assists, look at Todoist or TickTick.
+- If you need a **full-featured cross-device task manager** with reminders, recurring tasks, mobile apps on iOS/Android, and AI assists, look at Todoist or TickTick.
 - If you want a **paid Apple-only task manager** with a polished native UI, look at Things 3.
 - If you only need a **free Apple-built-in task app**, Apple Reminders is already on your devices.
-- If you want a **general-purpose Markdown knowledge base** with mobile apps, official encrypted sync, and a massive plugin ecosystem, look at [Obsidian](/compare/obsidian).
+- If you want a **general-purpose Markdown knowledge base** with plugin-enabled iOS/Android mobile apps, official encrypted sync, and a massive plugin ecosystem, look at [Obsidian](/compare/obsidian).
 - If you want an **all-in-one document and infinite canvas workspace** with relational databases and real-time multiplayer, look at [AFFiNE](/compare/affine).
 - If your notes already live in **Obsidian** and you want tasks scattered through that vault, look at the [Obsidian Tasks plugin](/compare/obsidian-tasks).
 - If you need a **dedicated lightweight API client** with gRPC, plugins, and encrypted Git YAML mirror, look at [Yaak](/compare/yaak).
@@ -74,7 +74,7 @@ Build HTTP and GraphQL workflows, exchange WebSocket messages, and share authent
 
 - Free and open source under [AGPL v3](https://github.com/massCodeIO/massCode/blob/main/LICENSE)
 - Local-first [Markdown Vault](/documentation/storage) — your data stays as plain `.md` files on disk
-- Cross-platform: macOS, Windows, Linux
+- Cross-platform: macOS, Windows, Linux, plus a native [iOS & iPadOS companion app](/documentation/ios) for Code, Notes, and Tasks
 - More than snippets: [Code](/documentation/code/library), [Notes](/documentation/notes/), [Tasks](/documentation/notes/tasks), [HTTP](/documentation/http/), [Math](/documentation/math/), [Drawings](/documentation/drawings/), [Tools](/documentation/tools/)
 - Built-in BYOK / local [AI Assistant](/documentation/ai) and local [MCP server](/documentation/mcp/) for Antigravity, Claude Code, Codex, Cursor, VS Code Copilot, and any other MCP-compatible client (Code, Notes, and HTTP)
 - Offline [semantic search](/documentation/search#search-by-meaning) powered by a local model (macOS Apple Silicon, Windows, Linux)

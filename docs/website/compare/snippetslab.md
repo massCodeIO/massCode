@@ -18,9 +18,9 @@ Both tools are free. The real question is whether you live entirely on macOS and
 
 | | massCode | SnippetsLab |
 | --- | --- | --- |
-| License | Open source (AGPL v3) | Proprietary |
-| Pricing | Free | Free — "no ads, no in-app purchases, and no subscriptions" |
-| Platforms | macOS, Windows, Linux | macOS only (13.5+) |
+| License | Open source (AGPL v3, desktop) | Proprietary |
+| Pricing | Free on desktop; iOS & iPadOS read/search free, one-time Pro unlock | Free — "no ads, no in-app purchases, and no subscriptions" |
+| Platforms | macOS, Windows, Linux; [iOS & iPadOS companion](/documentation/ios) | macOS only (13.5+) |
 | Data location | Local Markdown Vault on your disk | Local library, with iCloud Sync between Macs |
 | Snippets | Yes, with folders, tags, and fragments | Yes, with nesting folders, tags, smart groups, shortcuts |
 | Imports | SnippetsLab JSON, VS Code snippets JSON, Raycast snippets JSON, public GitHub Gist URLs, Obsidian markdown folders | SnippetsLab library import/export |
@@ -50,6 +50,7 @@ SnippetsLab is a strong choice if you stay on macOS and want a single-purpose Ma
 massCode is a strong choice when you cross platforms or need more than snippets.
 
 - **You work on Windows or Linux too.** massCode runs on macOS, Windows, and Linux. Your snippets travel with you across all three.
+- **Access snippets and notes on iPhone & iPad.** The native [iOS & iPadOS companion](/documentation/ios) syncs your Markdown Vault over iCloud Drive or Files/Git with free read/search and an optional one-time Pro unlock.
 - **You want one workspace, not five apps.** massCode includes [Code](/documentation/code/library), [Notes](/documentation/notes/), [HTTP](/documentation/http/), [Math](/documentation/math/), [Drawings](/documentation/drawings/), and [Tools](/documentation/tools/). SnippetsLab focuses on snippets.
 - **You want plain Markdown files on disk.** massCode's [Markdown Vault](/documentation/storage) keeps everything as `.md` files with frontmatter — readable in any editor, easy to back up, trivial to put in Git.
 - **You want a direct import path from SnippetsLab.** Export SnippetsLab JSON, preview it in massCode, then import snippets, folders, tags, descriptions, and fragments into Code.

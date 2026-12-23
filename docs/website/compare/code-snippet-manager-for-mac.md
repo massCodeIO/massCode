@@ -28,6 +28,7 @@ This page covers what matters in a snippet manager on the Mac, and where [massCo
 - **Full-text search** across snippet names, descriptions, and the contents of every fragment, plus your notes.
 - **Keyboard-first.** Open the [Command Palette](/documentation/command-palette) with <kbd>Cmd+P</kbd> to jump to any snippet, or scope with `@code`, a `#tag`, or a `/folder`.
 - **Plays well with the Mac.** massCode ships a [Raycast extension](https://www.raycast.com/antonreshetov/masscode), so you can search your massCode snippets straight from Raycast.
+- **Companion app for iPhone & iPad.** The native [iOS & iPadOS companion](/documentation/ios) opens the same Markdown Vault over iCloud Drive (one-click **Move to iCloud for iOS** on macOS) or Files/Git, with free read & search and an optional one-time Pro unlock—no subscription.
 - **Yours to keep.** [AGPL v3](https://github.com/massCodeIO/massCode/blob/master/LICENSE), no required account. Sync the vault yourself with iCloud, Dropbox, or [any service you trust](/documentation/sync).
 - **Easy to adopt.** Import from VS Code snippets, Raycast snippets, SnippetsLab, public GitHub Gists, and Obsidian.
 

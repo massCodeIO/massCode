@@ -19,7 +19,7 @@ If you need a managed cloud with shared team libraries and GitHub Gist sync, Cac
 | | massCode | Cacher |
 | --- | --- | --- |
 | License | Open source (AGPL v3, desktop) | Proprietary |
-| Pricing | Free on desktop; iOS & iPadOS read/search free, one-time Pro unlock | Free: 15 private snippets and 3 private labels; Expert US$9.99/mo and Teams US$29.99/mo for 5 seats, billed annually |
+| Pricing | Free on desktop; iOS & iPadOS read/search free, one-time Pro unlock | Free: 15 private snippets and 3 private labels; Expert $9.99/mo and Teams $29.99/mo for 5 seats, billed annually |
 | Data location | Local Markdown Vault on your disk | Cloud-hosted account |
 | Platforms | macOS, Windows, Linux; [iOS & iPadOS companion](/documentation/ios) | macOS, Windows, Linux, web app |
 | Snippets | Yes, with folders, tags, and fragments | Yes, with color-coded labels |
@@ -33,7 +33,7 @@ If you need a managed cloud with shared team libraries and GitHub Gist sync, Cac
 | Account required | No | Yes |
 | IDE integrations | VS Code and Raycast extensions | VS Code, IntelliJ, Raycast, plus a CLI |
 
-USD web prices checked September 6, 2026. Additional Teams seats cost US$8/month on annual billing. Cacher also offers [self-hosting for organizations](https://www.cacher.io/pricing); its hosted service is not the only deployment option.
+USD web prices checked September 6, 2026. Additional Teams seats cost $8/month on annual billing. Cacher also offers [self-hosting for organizations](https://www.cacher.io/pricing); its hosted service is not the only deployment option.
 
 Source for Cacher features and pricing: [cacher.io](https://www.cacher.io/) and [cacher.io/pricing](https://www.cacher.io/pricing).
 

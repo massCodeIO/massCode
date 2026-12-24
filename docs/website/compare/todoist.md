@@ -26,7 +26,7 @@ If you need a dedicated task manager for personal and team productivity, with mo
 | Statuses | Todo, In Progress, Done, Blocked | Open / completed |
 | Priority | None, Low, Medium, High | P1–P4 |
 | Due dates | Yes, calendar picker | Yes, with natural-language parsing |
-| Reminders / notifications | No | Yes (Pro for custom reminders) |
+| Reminders / notifications | None on desktop; opt-in local daily reminder & badge on iOS | Yes (Pro for custom reminders) |
 | Recurring tasks | No | Yes |
 | Subtasks | Markdown checklist inside the note body | First-class subtasks |
 | Views | Tasks, Today, Upcoming, Completed | List, Calendar, Board, Today, Upcoming, custom filters |
@@ -38,7 +38,7 @@ If you need a dedicated task manager for personal and team productivity, with mo
 
 Annual USD web prices checked September 6, 2026; regional prices, taxes, and monthly billing differ. Beginner includes 5 personal projects and task reminders; Pro adds calendar layout and custom reminders.
 
-Sources for Todoist features and pricing: [todoist.com/features](https://todoist.com/features) and [todoist.com/pricing](https://todoist.com/pricing). massCode capabilities updated December 23, 2026.
+Sources for Todoist features and pricing: [todoist.com/features](https://todoist.com/features) and [todoist.com/pricing](https://todoist.com/pricing). massCode capabilities updated December 24, 2026.
 
 ## Where massCode fits better
 
@@ -53,7 +53,7 @@ massCode tasks are a strong choice when the task is an active engineering note r
 
 Todoist is a strong choice when personal or team task scheduling is the core job—covering mobile workflows and automation outside massCode's desktop workspace.
 
-- **Cross-device apps, push reminders, and recurring tasks.** Todoist runs on iOS, Android, web, and wearables with cloud sync, natural-language Quick Add, custom reminders, and recurring schedules. massCode offers desktop apps (macOS, Windows, Linux) and a native [iOS & iPadOS companion](/documentation/ios) (Tasks require the one-time Pro unlock), without Android, web, wearables, push reminders, or recurrence; tasks support a single `due` date surfaced in **Today** and **Upcoming** views.
+- **Cross-device apps, push reminders, and recurring tasks.** Todoist runs on iOS, Android, web, and wearables with cloud sync, natural-language Quick Add, custom reminders, and recurring schedules. massCode offers desktop apps (macOS, Windows, Linux) and a native [iOS & iPadOS companion](/documentation/ios) (Tasks require the one-time Pro unlock), without Android, web, wearables, per-task push reminders, or recurrence; tasks support a single `due` date surfaced in **Today** and **Upcoming** views.
 - **Richer task hierarchy and managed team collaboration.** Todoist adds projects, sections, first-class subtasks, labels, shared team workspaces, and 80+ integrations. massCode uses checklist items inside the note body rather than separate subtask entities, and collaborates at the file level via Git or shared folders.
 - **Built-in productivity AI assists.** Todoist offers Task Assist, Filter Assist, Email Assist, and Ramble voice capture tuned for task triage.
 

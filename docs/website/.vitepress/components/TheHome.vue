@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import HomeAi from './home/HomeAi.vue'
 import HomeClosing from './home/HomeClosing.vue'
+import HomeCompanion from './home/HomeCompanion.vue'
 import HomeDeveloperTools from './home/HomeDeveloperTools.vue'
 import HomeHero from './home/HomeHero.vue'
 import HomeLocal from './home/HomeLocal.vue'
@@ -19,6 +20,7 @@ import HomeWorkflows from './home/HomeWorkflows.vue'
     <HomeMcp />
     <HomeDeveloperTools />
     <HomeLocal />
+    <HomeCompanion />
     <HomeClosing />
     <HomeSponsors />
   </div>

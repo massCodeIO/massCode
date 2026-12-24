@@ -76,7 +76,7 @@ Neither is "better" — they fit different workflows.
 
 A markdown-first task list is not a replacement for a full task manager. Be aware:
 
-- **No reminders or notifications in massCode.** Due dates are visible in the list and the Today / Upcoming views, but the app does not push alerts.
+- **No desktop alerts or per-task reminders in massCode.** Due dates are visible in the list and Today / Upcoming views; on iOS & iPadOS, massCode offers an opt-in local Daily Task Reminder and App Icon Badge, but there are no desktop notifications, per-task time alerts, snooze, or push servers.
 - **No recurring tasks in massCode.** A task has a single `due` date.
 - **No first-class subtasks in massCode.** Checklists inside the body are markdown, not separate entities.
 - **iOS & iPadOS only for mobile (no Android or watchOS).** The native [iOS & iPadOS companion app](/documentation/ios) covers Code, Notes, and Tasks (with Tasks requiring the one-time Pro unlock), while Android and wearables are not supported.

@@ -64,7 +64,7 @@ massCode is a strong choice when Reminders' Apple-only constraint is a problem, 
 ## Honest trade-offs
 
 - **No watchOS, visionOS, or Android apps.** Reminders runs on every Apple device plus iCloud.com; massCode offers a native [iOS & iPadOS companion](/documentation/ios) (free read/search, one-time Pro unlock for Tasks and editing), without watchOS, visionOS, Android, or web access.
-- **No reminders or notifications in massCode.** Despite the name, "reminders" — alerts, snooze, location triggers, Siri capture — are not part of massCode.
+- **No per-task alerts or location reminders in massCode.** massCode has no desktop notifications, per-task time alerts, snooze, location triggers, or Siri capture (the iOS & iPadOS companion offers only an opt-in local Daily Task Reminder and App Icon Badge).
 - **No recurring tasks in massCode.** A task has a single `due` date.
 - **No first-class subtasks in massCode.** You can write a markdown checklist inside the body, but those checklist items are not separate task entities.
 - **No shared lists.** Reminders has iCloud-shared lists; massCode does not.

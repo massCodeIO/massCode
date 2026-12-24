@@ -87,4 +87,14 @@ describe('useNotesApp', () => {
     expect(notesApp.isNotesSidebarHidden.value).toBe(true)
     expect(notesApp.isNotesListHidden.value).toBe(true)
   })
+
+  it('persists hideCompletedTasks under notes.hideCompletedTasks', async () => {
+    const notesApp = await setup()
+    expect(notesApp.hideCompletedTasks.value).toBe(false)
+
+    notesApp.hideCompletedTasks.value = true
+    await nextTick()
+
+    expect(storeSet).toHaveBeenCalledWith('notes.hideCompletedTasks', true)
+  })
 })

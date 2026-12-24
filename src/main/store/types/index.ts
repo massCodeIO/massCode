@@ -147,7 +147,7 @@ export interface AppStore {
     contentSort: ContentSortState
     route: NotesRouteName
     editorMode: NotesEditorMode
-    hideCompletedTasksInFolders: boolean
+    hideCompletedTasks: boolean
     lastTasksCleanupAt: number
     dashboard: {
       widgets: NotesDashboardWidgets

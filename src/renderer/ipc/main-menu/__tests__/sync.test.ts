@@ -2,13 +2,17 @@ import { expect, it, vi } from 'vitest'
 import { reactive, ref, watch } from 'vue'
 
 const mock = vi.hoisted(() => ({
+  activeSpaceId: 'code' as 'code' | 'notes',
+  hideCompletedTasks: { value: false } as any,
   send: vi.fn(),
   snippets: {} as any,
   app: {} as any,
 }))
 Object.assign(globalThis, { watch })
 vi.mock('@/electron', () => ({ ipc: { send: mock.send } }))
-vi.mock('@/spaceDefinitions', () => ({ getActiveSpaceId: () => 'code' }))
+vi.mock('@/spaceDefinitions', () => ({
+  getActiveSpaceId: () => mock.activeSpaceId,
+}))
 vi.mock('@/composables', () => ({
   useApp: () => mock.app,
   useSnippets: () => mock.snippets,
@@ -19,7 +23,7 @@ vi.mock('@/composables', () => ({
     isNotesPresentationShown: ref(false),
     notesEditorMode: ref('raw'),
     notesLayoutMode: ref('all-panels'),
-    hideCompletedTasksInFolders: ref(false),
+    hideCompletedTasks: mock.hideCompletedTasks,
   }),
   useHttpApp: () => ({ httpLayoutMode: ref('all-panels'), httpState: {} }),
   useHttpExecute: () => ({ isExecuting: ref(false) }),
@@ -49,6 +53,9 @@ vi.mock('@/composables/useSpacePanels', () => ({
   }),
 }))
 it('synchronizes format availability for supported, loaded single-selection fragments only', async () => {
+  mock.activeSpaceId = 'code'
+  mock.hideCompletedTasks = ref(false)
+  mock.send.mockClear()
   mock.app = {
     state: reactive({ snippetId: 1 }),
     codeLayoutMode: ref('all-panels'),
@@ -87,4 +94,31 @@ it('synchronizes format availability for supported, loaded single-selection frag
   mock.snippets.selectedSnippetIds.value = [1]
   mock.app.state.snippetId = 3
   await vi.waitFor(() => expect(enabled()).toBe(false))
+})
+
+it('synchronizes isHideCompletedTasks when toggled in notes space', async () => {
+  vi.resetModules()
+  mock.activeSpaceId = 'notes'
+  mock.hideCompletedTasks = ref(false)
+  mock.send.mockClear()
+  mock.app = {
+    state: reactive({ snippetId: 1 }),
+    codeLayoutMode: ref('all-panels'),
+    isCompactListMode: ref(false),
+    isShowCodePreview: ref(false),
+    isShowJsonVisualizer: ref(false),
+  }
+  mock.snippets = {
+    isAvailableToCodePreview: ref(false),
+    selectedSnippet: ref(undefined),
+    selectedSnippetContent: ref(undefined),
+    selectedSnippetIds: ref([]),
+    selectedSnippetRecordStatus: ref('idle'),
+  }
+  const { registerMainMenuContextSync } = await import('../sync')
+  registerMainMenuContextSync()
+  const isHidden = () => mock.send.mock.calls.at(-1)![1].view.isHideCompletedTasks
+  expect(isHidden()).toBe(false)
+  mock.hideCompletedTasks.value = true
+  await vi.waitFor(() => expect(isHidden()).toBe(true))
 })

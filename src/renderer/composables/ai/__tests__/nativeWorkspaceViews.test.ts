@@ -6,7 +6,10 @@ const mock = vi.hoisted(() => ({
     isNotesPresentationShown: { value: false },
     notesInspectorTab: { value: 'outline' },
     isNotesInspectorOpen: { value: false },
+    hideCompletedTasks: { value: false },
+    notesState: { noteId: 9 as number | undefined },
   },
+  space: 'http' as 'http' | 'notes',
   route: { value: { name: 'http' } },
   dashboard: {
     dashboardError: { value: null },
@@ -31,6 +34,8 @@ const mock = vi.hoisted(() => ({
   },
   aiOpen: vi.fn(),
   fetchHttp: vi.fn(),
+  fetchNotes: vi.fn(async () => true),
+  reconcileNotesSelection: vi.fn(),
   stored: vi.fn(),
   sort: { sort: 'name', order: 'ASC' },
 }))
@@ -41,7 +46,10 @@ vi.mock('@/composables/spaces/notes/useNotesApp', () => ({
   useNotesApp: () => mock.notes,
 }))
 vi.mock('@/composables/spaces/notes/useNotes', () => ({
-  useNotes: () => ({}),
+  useNotes: () => ({
+    getNotes: mock.fetchNotes,
+    reconcileSelectionAfterListChange: mock.reconcileNotesSelection,
+  }),
 }))
 vi.mock('@/composables/spaces/notes/useNotesDashboard', () => ({
   useNotesDashboard: () => mock.dashboard,
@@ -78,7 +86,7 @@ vi.mock('../useAi', () => ({ useAi: () => ({ setOpen: mock.aiOpen }) }))
 vi.mock('../nativeActions', () => ({
   matchesNativeTarget: () => true,
   readNativeState: () => ({
-    space: 'http',
+    space: mock.space,
     selectedIds: [],
     canGoBack: false,
     canGoForward: false,
@@ -88,8 +96,11 @@ const { executeWorkspaceView } = await import('../nativeWorkspaceViews')
 beforeEach(() => {
   vi.clearAllMocks()
   vi.stubGlobal('nextTick', async () => {})
+  mock.space = 'http'
   mock.notes.isNotesMindmapShown.value = false
   mock.notes.isNotesPresentationShown.value = false
+  mock.notes.hideCompletedTasks.value = false
+  mock.notes.notesState.noteId = 9
   mock.stored.mockReturnValue(mock.sort)
 })
 it('does not report a sorted HTTP list as ready when native loading failed', async () => {
@@ -208,4 +219,22 @@ it('waits for graph loading and its render tick before reporting the page ready'
   resolve()
   expect(await pending).toMatchObject({ status: 'done' })
   expect(ticks).toHaveBeenCalledTimes(2)
+})
+
+it('toggles hideCompleted in notes space, persists notes.hideCompletedTasks, and refreshes notes', async () => {
+  mock.space = 'notes'
+  mock.stored.mockImplementation((key: string) =>
+    key === 'notes.hideCompletedTasks' ? true : mock.sort,
+  )
+
+  const result = await executeWorkspaceView(
+    { action: 'listView', space: 'notes', hideCompleted: true },
+    () => true,
+  )
+
+  expect(mock.notes.hideCompletedTasks.value).toBe(true)
+  expect(mock.fetchNotes).toHaveBeenCalledOnce()
+  expect(mock.reconcileNotesSelection).toHaveBeenCalledWith(9)
+  expect(mock.stored).toHaveBeenCalledWith('notes.hideCompletedTasks')
+  expect(result).toMatchObject({ status: 'done', persisted: true })
 })

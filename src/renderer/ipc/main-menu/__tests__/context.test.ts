@@ -16,7 +16,7 @@ describe('createMainMenuContext', () => {
       const context = createMainMenuContext({
         activeSpaceId: 'code',
         compactListMode: true,
-        hideCompletedTasksInFolders: false,
+        hideCompletedTasks: false,
         contentSort,
         code: {
           canFormat,
@@ -48,7 +48,7 @@ describe('createMainMenuContext', () => {
       expect(context.view).toEqual({
         canToggleCompactMode: true,
         canToggleHideCompletedTasks: false,
-        isHideCompletedTasksInFolders: false,
+        isHideCompletedTasks: false,
         canToggleMindmap: false,
         canTogglePresentation: false,
         contentSortField: 'updatedAt',
@@ -77,7 +77,7 @@ describe('createMainMenuContext', () => {
     const context = createMainMenuContext({
       activeSpaceId: 'notes',
       compactListMode: false,
-      hideCompletedTasksInFolders: false,
+      hideCompletedTasks: false,
       contentSort,
       code: {
         canFormat: true,
@@ -110,7 +110,7 @@ describe('createMainMenuContext', () => {
       notesInspector: { open: false, enabled: false },
       canToggleCompactMode: true,
       canToggleHideCompletedTasks: true,
-      isHideCompletedTasksInFolders: false,
+      isHideCompletedTasks: false,
       canToggleMindmap: true,
       canTogglePresentation: true,
       contentSortField: 'name',
@@ -138,7 +138,7 @@ describe('createMainMenuContext', () => {
     const context = createMainMenuContext({
       activeSpaceId: 'math',
       compactListMode: true,
-      hideCompletedTasksInFolders: false,
+      hideCompletedTasks: false,
       contentSort,
       code: {
         canFormat: true,
@@ -170,7 +170,7 @@ describe('createMainMenuContext', () => {
     expect(context.view).toEqual({
       canToggleCompactMode: true,
       canToggleHideCompletedTasks: false,
-      isHideCompletedTasksInFolders: false,
+      isHideCompletedTasks: false,
       canToggleMindmap: false,
       canTogglePresentation: false,
       contentSortField: 'updatedAt',
@@ -198,7 +198,7 @@ describe('createMainMenuContext', () => {
     const context = createMainMenuContext({
       activeSpaceId: 'drawings',
       compactListMode: false,
-      hideCompletedTasksInFolders: false,
+      hideCompletedTasks: false,
       contentSort,
       code: {
         canFormat: true,
@@ -224,7 +224,7 @@ describe('createMainMenuContext', () => {
     expect(context.view).toEqual({
       canToggleCompactMode: false,
       canToggleHideCompletedTasks: false,
-      isHideCompletedTasksInFolders: false,
+      isHideCompletedTasks: false,
       canToggleMindmap: false,
       canTogglePresentation: false,
       contentSortField: 'name',
@@ -241,7 +241,7 @@ describe('createMainMenuContext', () => {
     const context = createMainMenuContext({
       activeSpaceId: 'http',
       compactListMode: false,
-      hideCompletedTasksInFolders: false,
+      hideCompletedTasks: false,
       contentSort,
       code: {
         canFormat: true,
@@ -273,7 +273,7 @@ describe('createMainMenuContext', () => {
     expect(context.view).toEqual({
       canToggleCompactMode: false,
       canToggleHideCompletedTasks: false,
-      isHideCompletedTasksInFolders: false,
+      isHideCompletedTasks: false,
       canToggleMindmap: false,
       canTogglePresentation: false,
       contentSortField: 'createdAt',
@@ -307,7 +307,7 @@ describe('createMainMenuContext', () => {
     const context = createMainMenuContext({
       activeSpaceId: 'tools',
       compactListMode: true,
-      hideCompletedTasksInFolders: false,
+      hideCompletedTasks: false,
       contentSort,
       code: {
         canFormat: true,
@@ -333,7 +333,7 @@ describe('createMainMenuContext', () => {
     expect(context.view).toEqual({
       canToggleCompactMode: false,
       canToggleHideCompletedTasks: false,
-      isHideCompletedTasksInFolders: false,
+      isHideCompletedTasks: false,
       canToggleMindmap: false,
       canTogglePresentation: false,
       contentSortField: null,
@@ -344,5 +344,46 @@ describe('createMainMenuContext', () => {
       layoutMode: null,
       layoutModes: [],
     })
+  })
+
+  it('exposes isHideCompletedTasks=true only in notes space when enabled', () => {
+    const baseOptions = {
+      compactListMode: false,
+      hideCompletedTasks: true,
+      contentSort,
+      code: {
+        canFormat: false,
+        canPreviewCode: false,
+        canPreviewJson: false,
+        isCodePreviewShown: false,
+        isJsonPreviewShown: false,
+        layoutMode: 'all-panels' as const,
+      },
+      notes: {
+        hasSelectedNote: false,
+        isMindmapShown: false,
+        isPresentationShown: false,
+        layoutMode: 'all-panels' as const,
+        mode: 'livePreview' as const,
+      },
+      http: {
+        layoutMode: 'all-panels' as const,
+        canSendRequest: false,
+      },
+    }
+
+    const notesContext = createMainMenuContext({
+      ...baseOptions,
+      activeSpaceId: 'notes',
+    })
+    expect(notesContext.view.canToggleHideCompletedTasks).toBe(true)
+    expect(notesContext.view.isHideCompletedTasks).toBe(true)
+
+    const codeContext = createMainMenuContext({
+      ...baseOptions,
+      activeSpaceId: 'code',
+    })
+    expect(codeContext.view.canToggleHideCompletedTasks).toBe(false)
+    expect(codeContext.view.isHideCompletedTasks).toBe(false)
   })
 })

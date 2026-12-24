@@ -29,7 +29,7 @@ const {
   isNotesPresentationShown,
   notesEditorMode,
   notesLayoutMode,
-  hideCompletedTasksInFolders,
+  hideCompletedTasks,
 } = useNotesApp()
 const { bottomOpen, inspectorOpen } = useHttpPanels()
 const { httpLayoutMode, httpState } = useHttpApp()
@@ -73,7 +73,7 @@ export function registerMainMenuContextSync() {
         isNotesPresentationShown.value,
         notesLayoutMode.value,
         notesEditorMode.value,
-        hideCompletedTasksInFolders.value,
+        hideCompletedTasks.value,
         httpLayoutMode.value,
         bottomOpen.value,
         inspectorOpen.value,
@@ -109,7 +109,7 @@ export function registerMainMenuContextSync() {
               }
             : undefined,
           compactListMode: isCompactListMode.value,
-          hideCompletedTasksInFolders: hideCompletedTasksInFolders.value,
+          hideCompletedTasks: hideCompletedTasks.value,
           contentSort: {
             code: { ...contentSortState.code },
             notes: { ...contentSortState.notes },

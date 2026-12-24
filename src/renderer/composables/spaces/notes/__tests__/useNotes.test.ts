@@ -39,7 +39,7 @@ async function setup(options: SetupOptions = {}) {
   const notesCreateKind = ref<'note' | 'task'>('note')
   const isSearch = ref(options.isSearch ?? false)
   const searchQuery = ref(options.searchQuery ?? '')
-  const hideCompletedTasksInFolders = ref(false)
+  const hideCompletedTasks = ref(false)
   const nextNotes = options.nextNotes ?? [{ id: 2 }]
   const markPersistedStorageMutation = vi.fn()
   const patchNotesByIdProperties = vi.fn(async () => undefined)
@@ -128,7 +128,7 @@ async function setup(options: SetupOptions = {}) {
   vi.doMock('../useNotesApp', () => ({
     useNotesApp: () => ({
       focusNoteNameInput: vi.fn(),
-      hideCompletedTasksInFolders,
+      hideCompletedTasks,
       notesCreateKind,
       notesState,
     }),
@@ -143,6 +143,7 @@ async function setup(options: SetupOptions = {}) {
   const { selectedNoteIds, useNotes } = await import('../useNotes')
 
   return {
+    hideCompletedTasks,
     invoke,
     getNotes,
     getNotesById,
@@ -478,6 +479,193 @@ describe('useNotes', () => {
       propertyStatusNot: 'done',
       propertyType: 'task',
       search: 'release',
+    })
+  })
+
+  it.each([
+    ['folders', { folderId: 4 }, { folderId: 4, hideCompletedTasks: 1 }],
+    ['tasks', { libraryFilter: 'tasks' }, { propertyType: 'task', hideCompletedTasks: 1 }],
+    ['all', { libraryFilter: 'all' }, { isDeleted: 0, hideCompletedTasks: 1 }],
+    ['inbox', { libraryFilter: 'inbox' }, { isInbox: 1, hideCompletedTasks: 1 }],
+    ['favorites', { libraryFilter: 'favorites' }, { isFavorites: 1, hideCompletedTasks: 1 }],
+    ['tag', { tagId: 12 }, { tagId: 12, hideCompletedTasks: 1 }],
+  ])(
+    'applies hideCompletedTasks=1 in %s view when hideCompletedTasks is enabled',
+    async (_, setupOptions, expectedQuery) => {
+      const context = await setup(setupOptions)
+      context.hideCompletedTasks.value = true
+
+      await context.useNotes().getNotes()
+
+      expect(context.getNotes).toHaveBeenCalledWith(expectedQuery)
+    },
+  )
+
+  it.each([
+    ['completed', { libraryFilter: 'completed' }, { propertyStatus: 'done', propertyType: 'task' }],
+    ['trash', { libraryFilter: 'trash' }, { isDeleted: 1 }],
+  ])(
+    'never hides completed tasks in %s view even when hideCompletedTasks is enabled',
+    async (_, setupOptions, expectedQuery) => {
+      const context = await setup(setupOptions)
+      context.hideCompletedTasks.value = true
+
+      await context.useNotes().getNotes()
+      await context.useNotes().getNotes(expectedQuery)
+
+      expect(context.getNotes).toHaveBeenNthCalledWith(1, expectedQuery)
+      expect(context.getNotes).toHaveBeenNthCalledWith(2, expectedQuery)
+    },
+  )
+
+  it('never hides completed tasks when explicit trash or completed queries are passed from other scopes', async () => {
+    const context = await setup({ folderId: 4, libraryFilter: 'all' })
+    context.hideCompletedTasks.value = true
+
+    await context.useNotes().getNotes({ folderId: 4, isDeleted: 1 })
+    await context.useNotes().getNotes({
+      propertyStatus: 'done',
+      propertyType: 'task',
+      search: 'done',
+    })
+
+    expect(context.getNotes).toHaveBeenNthCalledWith(1, {
+      folderId: 4,
+      isDeleted: 1,
+    })
+    expect(context.getNotes).toHaveBeenNthCalledWith(2, {
+      propertyStatus: 'done',
+      propertyType: 'task',
+      search: 'done',
+    })
+  })
+
+  it('does not apply hideCompletedTasks when hideCompletedTasks is disabled', async () => {
+    const context = await setup({ folderId: 4 })
+    context.hideCompletedTasks.value = false
+
+    await context.useNotes().getNotes()
+    await context.useNotes().getNotes({ propertyType: 'task' })
+
+    expect(context.getNotes).toHaveBeenNthCalledWith(1, { folderId: 4 })
+    expect(context.getNotes).toHaveBeenNthCalledWith(2, { propertyType: 'task' })
+  })
+
+  it('applies hideCompletedTasks during search in working views but not in completed or trash', async () => {
+    const tasksContext = await setup({
+      isSearch: true,
+      libraryFilter: 'tasks',
+      searchQuery: 'release',
+    })
+    tasksContext.hideCompletedTasks.value = true
+    await tasksContext.useNotes().getNotes()
+    expect(tasksContext.getNotes).toHaveBeenCalledWith({
+      hideCompletedTasks: 1,
+      propertyType: 'task',
+      search: 'release',
+    })
+
+    const completedContext = await setup({
+      isSearch: true,
+      libraryFilter: 'completed',
+      searchQuery: 'release',
+    })
+    completedContext.hideCompletedTasks.value = true
+    await completedContext.useNotes().getNotes()
+    expect(completedContext.getNotes).toHaveBeenCalledWith({
+      propertyStatus: 'done',
+      propertyType: 'task',
+      search: 'release',
+    })
+
+    const trashContext = await setup({
+      isSearch: true,
+      libraryFilter: 'trash',
+      searchQuery: 'release',
+    })
+    trashContext.hideCompletedTasks.value = true
+    await trashContext.useNotes().getNotes()
+    expect(trashContext.getNotes).toHaveBeenCalledWith({
+      isDeleted: 1,
+      search: 'release',
+    })
+  })
+
+  it('preserves explicit hideCompletedTasks=0 even when hideCompletedTasks is enabled', async () => {
+    const context = await setup({ folderId: 4 })
+    context.hideCompletedTasks.value = true
+
+    await context.useNotes().getNotes({ folderId: 4, hideCompletedTasks: 0 })
+
+    expect(context.getNotes).toHaveBeenCalledWith({
+      folderId: 4,
+      hideCompletedTasks: 0,
+    })
+  })
+
+  it('reconciles selection after list changes hide the current note, empty the list, or hide multi-selected notes', async () => {
+    const hiddenCurrent = await setup({
+      nextNotes: [{ id: 2 }],
+      noteId: 1,
+    })
+    const notes = hiddenCurrent.useNotes()
+    hiddenCurrent.selectedNoteIds.value = [1, 2]
+    await notes.getNotes()
+    notes.reconcileSelectionAfterListChange(1)
+    expect(hiddenCurrent.notesState.noteId).toBe(2)
+    expect(hiddenCurrent.selectedNoteIds.value).toEqual([2])
+
+    const emptied = await setup({
+      nextNotes: [],
+      noteId: 1,
+    })
+    const emptiedNotes = emptied.useNotes()
+    emptied.selectedNoteIds.value = [1]
+    await emptiedNotes.getNotes()
+    emptiedNotes.reconcileSelectionAfterListChange(1)
+    expect(emptied.notesState.noteId).toBeUndefined()
+    expect(emptied.selectedNoteIds.value).toEqual([])
+
+    const prunedMulti = await setup({
+      nextNotes: [{ id: 2 }, { id: 3 }],
+      noteId: 2,
+    })
+    const prunedNotes = prunedMulti.useNotes()
+    prunedMulti.selectedNoteIds.value = [1, 2, 3]
+    prunedNotes.lastSelectedNoteId.value = 1
+    await prunedNotes.getNotes()
+    prunedNotes.reconcileSelectionAfterListChange(2)
+    expect(prunedMulti.notesState.noteId).toBe(2)
+    expect(prunedMulti.selectedNoteIds.value).toEqual([2, 3])
+    expect(prunedNotes.lastSelectedNoteId.value).toBe(3)
+  })
+
+  it('keeps duplicated completed task in Completed view when hideCompletedTasks is enabled', async () => {
+    const context = await setup({
+      libraryFilter: 'completed',
+      nextNotes: [{ id: 1, folder: null, name: 'Done Task' }],
+    })
+    context.hideCompletedTasks.value = true
+    const apiModule = await import('~/renderer/services/api')
+    vi.mocked(apiModule.api.notes.getNotesById).mockResolvedValueOnce({
+      data: {
+        content: '',
+        description: null,
+        folder: null,
+        id: 1,
+        isDeleted: 0,
+        name: 'Done Task',
+        properties: { status: 'done', type: 'task' },
+        tags: [],
+      },
+    } as never)
+
+    await context.useNotes().duplicateNote(1)
+
+    expect(context.notesState.libraryFilter).toBe('completed')
+    expect(context.getNotes).toHaveBeenLastCalledWith({
+      propertyStatus: 'done',
+      propertyType: 'task',
     })
   })
 

@@ -80,7 +80,7 @@ const APP_STORE_DEFAULTS: AppStore = {
     },
     route: 'notes-space',
     editorMode: 'livePreview',
-    hideCompletedTasksInFolders: false,
+    hideCompletedTasks: false,
     lastTasksCleanupAt: 0,
     dashboard: {
       widgets: {
@@ -875,10 +875,12 @@ function sanitizeAppStore(value: unknown): AppStore {
           APP_STORE_DEFAULTS.notes.editorMode,
         ) as NotesEditorMode,
       ),
-      hideCompletedTasksInFolders:
-        typeof notesSource.hideCompletedTasksInFolders === 'boolean'
-          ? notesSource.hideCompletedTasksInFolders
-          : APP_STORE_DEFAULTS.notes.hideCompletedTasksInFolders,
+      hideCompletedTasks:
+        typeof notesSource.hideCompletedTasks === 'boolean'
+          ? notesSource.hideCompletedTasks
+          : typeof notesSource.hideCompletedTasksInFolders === 'boolean'
+            ? notesSource.hideCompletedTasksInFolders
+            : APP_STORE_DEFAULTS.notes.hideCompletedTasks,
       lastTasksCleanupAt: readNumber(
         notesSource,
         'lastTasksCleanupAt',

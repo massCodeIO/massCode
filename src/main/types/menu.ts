@@ -39,7 +39,7 @@ export interface MainMenuViewContext {
   canToggleCompactMode: boolean
   isCompactMode: boolean
   canToggleHideCompletedTasks: boolean
-  isHideCompletedTasksInFolders: boolean
+  isHideCompletedTasks: boolean
   canToggleMindmap: boolean
   isMindmapShown: boolean
   canTogglePresentation: boolean

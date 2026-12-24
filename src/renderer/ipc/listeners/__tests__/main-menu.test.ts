@@ -7,6 +7,7 @@ async function setup() {
   Object.assign(globalThis, { watch: vi.fn() })
 
   const selectedNote = ref<{ id: number }>()
+  const hideCompletedTasks = ref(false)
   const isNotesInspectorOpen = ref(false)
   const isNotesMindmapShown = ref(false)
   const bottomOpen = ref(true)
@@ -36,7 +37,9 @@ async function setup() {
   const createNoteAndSelect = vi.fn()
   const createTaskAndSelect = vi.fn()
   const getHttpRequests = vi.fn(async () => undefined)
-  const getNotes = vi.fn(async () => undefined)
+  const getNotes = vi.fn(async () => true)
+  const reconcileSelectionAfterListChange = vi.fn()
+  const notesState = { noteId: 5 as number | undefined }
   const getSnippets = vi.fn(async () => undefined)
   const setContentSortField = vi.fn()
   const setContentSortOrder = vi.fn()
@@ -83,14 +86,17 @@ async function setup() {
       createNoteAndSelect,
       createTaskAndSelect,
       getNotes,
+      reconcileSelectionAfterListChange,
       selectedNote,
     }),
     useNotesApp: () => ({
+      hideCompletedTasks,
       hideNotesViewModes: vi.fn(),
       isNotesMindmapShown,
       isNotesInspectorOpen,
       isNotesPresentationShown: ref(false),
       notesEditorMode: ref('livePreview'),
+      notesState,
       setNotesLayoutMode: vi.fn(),
       showNotesMindmap: vi.fn(),
       showNotesPresentation: vi.fn(),
@@ -177,6 +183,8 @@ async function setup() {
     getHttpRequests,
     getNotes,
     getSnippets,
+    hideCompletedTasks,
+    reconcileSelectionAfterListChange,
     isExecuting,
     navigateBack,
     navigateForward,
@@ -320,4 +328,19 @@ it('dispatches both sidebar shortcuts through the shared controller', async () =
   expect(state.toggleHttpSidebar).toHaveBeenCalledOnce()
   state.ipcHandlers.get('main-menu:toggle-secondary-sidebar')!()
   expect(state.inspectorOpen.value).toBe(true)
+})
+
+it('toggles hideCompletedTasks only in notes space and refreshes notes list', async () => {
+  const state = await setup()
+
+  await state.ipcHandlers.get('main-menu:toggle-hide-completed-tasks')?.()
+  expect(state.hideCompletedTasks.value).toBe(false)
+  expect(state.getNotes).not.toHaveBeenCalled()
+  expect(state.reconcileSelectionAfterListChange).not.toHaveBeenCalled()
+
+  state.getActiveSpaceId.mockReturnValue('notes')
+  await state.ipcHandlers.get('main-menu:toggle-hide-completed-tasks')?.()
+  expect(state.hideCompletedTasks.value).toBe(true)
+  expect(state.getNotes).toHaveBeenCalledTimes(1)
+  expect(state.reconcileSelectionAfterListChange).toHaveBeenCalledWith(5)
 })

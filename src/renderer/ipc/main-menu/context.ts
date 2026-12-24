@@ -35,7 +35,7 @@ interface CreateMainMenuContextOptions {
   sidebars?: MainMenuContext['view']['sidebars']
   activeSpaceId: SpaceId | null
   compactListMode: boolean
-  hideCompletedTasksInFolders: boolean
+  hideCompletedTasks: boolean
   contentSort: {
     code: { sort: ContentSortField, order: ContentSortOrder }
     notes: { sort: ContentSortField, order: ContentSortOrder }
@@ -75,7 +75,7 @@ export function createMainMenuContext(
         canToggleMindmap: false,
         isCompactMode: options.compactListMode,
         canToggleHideCompletedTasks: false,
-        isHideCompletedTasksInFolders: false,
+        isHideCompletedTasks: false,
         isMindmapShown: false,
         canTogglePresentation: false,
         isPresentationShown: false,
@@ -119,7 +119,7 @@ export function createMainMenuContext(
         canToggleMindmap: options.notes.hasSelectedNote,
         isCompactMode: options.compactListMode,
         canToggleHideCompletedTasks: true,
-        isHideCompletedTasksInFolders: options.hideCompletedTasksInFolders,
+        isHideCompletedTasks: options.hideCompletedTasks,
         isMindmapShown: options.notes.isMindmapShown,
         canTogglePresentation: options.notes.hasSelectedNote,
         isPresentationShown: options.notes.isPresentationShown,
@@ -162,7 +162,7 @@ export function createMainMenuContext(
         canToggleMindmap: false,
         isCompactMode: false,
         canToggleHideCompletedTasks: false,
-        isHideCompletedTasksInFolders: false,
+        isHideCompletedTasks: false,
         isMindmapShown: false,
         canTogglePresentation: false,
         isPresentationShown: false,
@@ -199,7 +199,7 @@ export function createMainMenuContext(
         canToggleMindmap: false,
         isCompactMode: options.compactListMode,
         canToggleHideCompletedTasks: false,
-        isHideCompletedTasksInFolders: false,
+        isHideCompletedTasks: false,
         isMindmapShown: false,
         canTogglePresentation: false,
         isPresentationShown: false,
@@ -236,7 +236,7 @@ export function createMainMenuContext(
         canToggleMindmap: false,
         isCompactMode: false,
         canToggleHideCompletedTasks: false,
-        isHideCompletedTasksInFolders: false,
+        isHideCompletedTasks: false,
         isMindmapShown: false,
         canTogglePresentation: false,
         isPresentationShown: false,
@@ -270,7 +270,7 @@ export function createMainMenuContext(
       contentSortOrder: null,
       canToggleCompactMode: false,
       canToggleHideCompletedTasks: false,
-      isHideCompletedTasksInFolders: false,
+      isHideCompletedTasks: false,
       canToggleMindmap: false,
       isCompactMode: false,
       isMindmapShown: false,

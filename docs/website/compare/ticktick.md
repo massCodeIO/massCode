@@ -26,7 +26,7 @@ If you want a single task app that also handles habits, time-boxing, and reviews
 | Statuses | Todo, In Progress, Done, Blocked | Open / completed |
 | Priority | None, Low, Medium, High | Four priority levels |
 | Due dates | Yes, calendar picker | Yes, with natural-language parsing |
-| Reminders / notifications | No | Yes, including "annoying alert" repeats |
+| Reminders / notifications | None on desktop; opt-in local daily reminder & badge on iOS | Yes, including "annoying alert" repeats |
 | Recurring tasks | No | Yes (weekly, monthly, yearly, custom) |
 | Subtasks | Markdown checklist inside the note body | First-class subtasks |
 | Views | Tasks, Today, Upcoming, Completed | List, Calendar, Kanban, Timeline, Eisenhower Matrix |
@@ -35,7 +35,7 @@ If you want a single task app that also handles habits, time-boxing, and reviews
 | Collaboration | File-level (shared folder, Git) | Built-in list and task sharing |
 | Account required | No | Yes |
 
-Sources for TickTick features and pricing: [TickTick features](https://ticktick.com) and [Premium pricing](https://ticktick.com/upgrade). The annual USD web price was checked on September 6, 2026; app-store and regional prices may differ. massCode capabilities updated December 23, 2026.
+Sources for TickTick features and pricing: [TickTick features](https://ticktick.com) and [Premium pricing](https://ticktick.com/upgrade). The annual USD web price was checked on September 6, 2026; app-store and regional prices may differ. massCode capabilities updated December 24, 2026.
 
 ## Where massCode fits better
 
@@ -50,7 +50,7 @@ massCode is a strong choice when engineering tasks belong inside the same local 
 
 TickTick is a strong choice when you want one cross-device productivity app covering personal habits, time-boxing, and recurring reminders.
 
-- **Cross-device apps, push reminders, and recurring tasks.** TickTick runs on mobile, web, and watches with real-time cloud sync, custom recurring rules, natural-language quick add, and repeating alerts. massCode offers desktop apps (macOS, Windows, Linux) and a native [iOS & iPadOS companion](/documentation/ios) (Tasks require the one-time Pro unlock), without Android, web, watches, push notifications, or recurrence; tasks support a single `due` date surfaced in **Today** and **Upcoming** views.
+- **Cross-device apps, push reminders, and recurring tasks.** TickTick runs on mobile, web, and watches with real-time cloud sync, custom recurring rules, natural-language quick add, and repeating alerts. massCode offers desktop apps (macOS, Windows, Linux) and a native [iOS & iPadOS companion](/documentation/ios) (Tasks require the one-time Pro unlock), without Android, web, watches, per-task push alerts, or recurrence; tasks support a single `due` date surfaced in **Today** and **Upcoming** views.
 - **Built-in Pomodoro, habit tracker, and planning views.** TickTick includes a focus timer, habit statistics, Calendar, Kanban, Timeline, and Eisenhower Matrix views alongside first-class subtasks. massCode uses Markdown checklists inside the task body rather than separate subtask entities.
 - **Managed list sharing.** TickTick provides built-in task assignment and shared lists, whereas massCode shares files through Git or folder sync.
 

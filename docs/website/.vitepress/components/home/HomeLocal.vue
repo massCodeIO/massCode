@@ -18,7 +18,7 @@ import HomeCard from './HomeCard.vue'
   >
     <header class="local-heading">
       <h2 id="local-title">
-        Your work. On your machine.
+        Your work. Always yours.
       </h2>
       <p>
         Keep your whole workspace close. Local files, open formats, and control

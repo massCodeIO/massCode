@@ -92,9 +92,7 @@ async function copyBrewCommand() {
     </details>
     <a
       class="ios-link"
-      href="https://apps.apple.com/app/id6850101128"
-      target="_blank"
-      rel="noopener noreferrer"
+      href="#ios"
     >
       <Smartphone
         :size="15"

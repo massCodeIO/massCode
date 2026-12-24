@@ -41,12 +41,14 @@ The desktop massCode app remains free and open source forever. On iOS & iPadOS, 
   - Browse folders, tags, Inbox, Favorites, and Trash
   - Offline full-text search across snippets and notes
   - Multi-fragment Code snippets with syntax highlighting and 1-tap Copy
-  - Markdown Notes rendering with tables, code blocks, internal links, and checklists
+  - Markdown Notes rendering with tables, code blocks, images (Vault attachments & HTTPS), internal links, and checklists
   - Native iPadOS split view layout with keyboard shortcuts
-  - Home Screen Recent Items and Search widgets
+  - Home Screen & Lock Screen widgets for Recent Items, Search, and Today & Tasks
+  - Opt-in App Icon Badge (Tasks Due, Notes Inbox, or Snippets Inbox) and local Daily Task Reminders
+  - Interactive Sample Vault with local editing, checklists, and folder management unlocked so you can try the full workflow before purchasing
 - **massCode Pro (One-Time Purchase):**
   - Create and edit Code snippets, multi-fragment code blocks, Markdown Notes, and interactive checklists
-  - Tasks workflow with Tasks, Today, Upcoming, and Completed views, statuses, priorities, and due dates
+  - Tasks workflow with Tasks, Today, Upcoming, and Completed views, statuses, priorities, due dates, hide completed filter, and completed task cleanup
   - Create, rename, move, and delete folders on device with safe iCloud conflict handling
   - Share Extension (`massCode Capture`) to save code, text, and links from Safari and other apps directly into your Vault
   - Home Screen and Lock Screen Quick Capture widgets

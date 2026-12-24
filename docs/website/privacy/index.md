@@ -9,7 +9,7 @@ editLink: false
 
 # Privacy Policy — massCode for iOS & iPadOS
 
-**Effective date:** December 20, 2026
+**Effective date:** December 24, 2026
 
 massCode for iOS & iPadOS ("massCode") is a local-first companion app for your massCode Markdown Vault. **We do not collect your personal data.**
 
@@ -34,6 +34,12 @@ Security-scoped folder bookmarks and local widget preview caches are stored on-d
 ## Share Extension & Widgets
 
 Items captured via the Share Extension are saved directly into your Vault. Recent item previews for Home Screen and Lock Screen widgets stay inside the local App Group container on your device.
+
+## Notifications & Background Refresh
+
+Optional App Icon Badge counts and Daily Task Reminders are scheduled strictly locally on your device using your synced Vault.
+
+Background App Refresh (`UIBackgroundModes: fetch`) runs locally on device only to keep Home/Lock Screen widgets, the optional App Icon Badge, and local Daily Task Reminders up to date. No push notification servers, device tokens, analytics, or tracking are used.
 
 ## In-App Purchases
 

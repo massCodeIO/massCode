@@ -8,7 +8,7 @@ description: "Connect your massCode Markdown Vault to the native iOS & iPadOS co
 The native [massCode for iOS & iPadOS](https://apps.apple.com/app/id6850101128) companion app opens your existing Markdown Vault on iPhone and iPad with no massCode servers, accounts, or subscriptions.
 
 <p>
-  <a href="https://apps.apple.com/app/id6850101128" target="_blank" rel="noopener noreferrer" class="ios-doc-badge">
+  <a href="https://apps.apple.com/app/id6850101128" target="_blank" rel="noopener noreferrer" class="ios-doc-badge" data-download-variant="docs-ios-badge">
     <img class="ios-doc-badge__light" :src="withBase('/app-store-badge-black.svg')" alt="Download on the App Store" width="120" height="40" />
     <img class="ios-doc-badge__dark" :src="withBase('/app-store-badge-white.svg')" alt="Download on the App Store" width="120" height="40" />
   </a>

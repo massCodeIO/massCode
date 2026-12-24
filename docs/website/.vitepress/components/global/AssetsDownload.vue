@@ -1,21 +1,9 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress'
-import { event } from 'vue-gtag'
 import assets from '../../_data/assets.json'
+import { trackDownload } from '../../composables/analytics'
 
 const appStoreUrl = 'https://apps.apple.com/app/id6850101128'
-
-function trackDownload(platform: string, variant: string, url: string) {
-  if (!import.meta.env.VITE_GA)
-    return
-
-  event('download_click', {
-    platform,
-    variant,
-    link_url: url,
-    transport_type: 'beacon',
-  })
-}
 </script>
 
 <template>
@@ -46,6 +34,7 @@ function trackDownload(platform: string, variant: string, url: string) {
     target="_blank"
     rel="noopener noreferrer"
     class="app-store-link"
+    data-download-tracked
     @click="trackDownload('ios', 'app-store', appStoreUrl)"
   >
     <img

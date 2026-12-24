@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ArrowRight } from 'lucide-vue-next'
 import { withBase } from 'vitepress'
+import { trackDownload } from '../../composables/analytics'
 import HomeCard from './HomeCard.vue'
 
 const appStoreUrl = 'https://apps.apple.com/app/id6850101128'
@@ -32,6 +33,8 @@ const appStoreUrl = 'https://apps.apple.com/app/id6850101128'
           :href="appStoreUrl"
           target="_blank"
           rel="noopener noreferrer"
+          data-download-tracked
+          @click="trackDownload('ios', 'home-companion', appStoreUrl)"
         >
           <img
             class="app-store-badge"

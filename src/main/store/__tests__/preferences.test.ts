@@ -731,4 +731,20 @@ describe('app store sanitization', () => {
       expect(app.get('announcements.iosCompanionV1Seen' as any)).toBe(false)
     },
   )
+
+  it('defaults notes.hideCompletedTasks to false and migrates legacy notes.hideCompletedTasksInFolders', async () => {
+    const { default: freshApp } = await import('../module/app')
+    expect(freshApp.get('notes.hideCompletedTasks' as any)).toBe(false)
+
+    vi.resetModules()
+    persistedStateByName.app = {
+      notes: {
+        hideCompletedTasksInFolders: true,
+      },
+    }
+
+    const { default: migratedApp } = await import('../module/app')
+    expect(migratedApp.get('notes.hideCompletedTasks' as any)).toBe(true)
+    expect(migratedApp.get('notes.hideCompletedTasksInFolders' as any)).toBeUndefined()
+  })
 })

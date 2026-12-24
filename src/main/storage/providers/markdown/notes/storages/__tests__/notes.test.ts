@@ -911,6 +911,112 @@ describe('notes storage validations', () => {
     }
   })
 
+  it('hides done tasks across working views when hideCompletedTasks is set', () => {
+    const folders = createNotesFoldersStorage()
+    const storage = createNotesNotesStorage()
+    const tags = createNoteTagsStorage()
+
+    const folder = folders.createFolder({ name: 'Work' })
+    const tag = tags.createTag('focus')
+
+    const folderDoneTask = storage.createNote({
+      folderId: folder.id,
+      name: 'Folder Done Task',
+      properties: { status: 'done', type: 'task' },
+    })
+    const folderTodoTask = storage.createNote({
+      folderId: folder.id,
+      name: 'Folder Todo Task',
+      properties: { status: 'todo', type: 'task' },
+    })
+    const folderNote = storage.createNote({
+      folderId: folder.id,
+      name: 'Folder Note',
+    })
+    const inboxDoneTask = storage.createNote({
+      name: 'Inbox Done Task',
+      properties: { status: 'done', type: 'task' },
+    })
+    const inboxTodoTask = storage.createNote({
+      name: 'Inbox Todo Task',
+      properties: { status: 'todo', type: 'task' },
+    })
+
+    storage.updateNote(folderDoneTask.id, { isFavorites: 1 })
+    storage.updateNote(folderTodoTask.id, { isFavorites: 1 })
+    storage.addTagToNote(folderDoneTask.id, tag.id)
+    storage.addTagToNote(folderTodoTask.id, tag.id)
+    storage.addTagToNote(folderNote.id, tag.id)
+
+    expect(
+      storage
+        .getNotes({ folderId: folder.id, hideCompletedTasks: 1 })
+        .map(note => note.id),
+    ).toEqual(expect.arrayContaining([folderTodoTask.id, folderNote.id]))
+    expect(
+      storage
+        .getNotes({ folderId: folder.id, hideCompletedTasks: 1 })
+        .map(note => note.id),
+    ).not.toContain(folderDoneTask.id)
+
+    expect(
+      storage
+        .getNotes({ propertyType: 'task', hideCompletedTasks: 1 })
+        .map(note => note.id),
+    ).toEqual(expect.arrayContaining([folderTodoTask.id, inboxTodoTask.id]))
+    expect(
+      storage
+        .getNotes({ propertyType: 'task', hideCompletedTasks: 1 })
+        .map(note => note.id),
+    ).not.toContain(folderDoneTask.id)
+    expect(
+      storage
+        .getNotes({ propertyType: 'task', hideCompletedTasks: 1 })
+        .map(note => note.id),
+    ).not.toContain(inboxDoneTask.id)
+
+    expect(
+      storage
+        .getNotes({ isDeleted: 0, hideCompletedTasks: 1 })
+        .map(note => note.id),
+    ).toEqual(
+      expect.arrayContaining([folderTodoTask.id, folderNote.id, inboxTodoTask.id]),
+    )
+    expect(
+      storage
+        .getNotes({ isDeleted: 0, hideCompletedTasks: 1 })
+        .map(note => note.id),
+    ).not.toContain(folderDoneTask.id)
+    expect(
+      storage
+        .getNotes({ isDeleted: 0, hideCompletedTasks: 1 })
+        .map(note => note.id),
+    ).not.toContain(inboxDoneTask.id)
+
+    expect(
+      storage
+        .getNotes({ isInbox: 1, hideCompletedTasks: 1 })
+        .map(note => note.id),
+    ).toEqual([inboxTodoTask.id])
+
+    expect(
+      storage
+        .getNotes({ isFavorites: 1, hideCompletedTasks: 1 })
+        .map(note => note.id),
+    ).toEqual([folderTodoTask.id])
+
+    expect(
+      storage
+        .getNotes({ tagId: tag.id, hideCompletedTasks: 1 })
+        .map(note => note.id),
+    ).toEqual(expect.arrayContaining([folderTodoTask.id, folderNote.id]))
+    expect(
+      storage
+        .getNotes({ tagId: tag.id, hideCompletedTasks: 1 })
+        .map(note => note.id),
+    ).not.toContain(folderDoneTask.id)
+  })
+
   it('filters date-only due dates by the local day', () => {
     const previousTimeZone = process.env.TZ
     process.env.TZ = 'America/Los_Angeles'

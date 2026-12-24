@@ -144,8 +144,12 @@ export async function executeWorkspaceView(
     if (!current())
       return { ...creation, status: 'stale' }
   }
+  const previousNoteId
+    = action.space === 'notes' && action.hideCompleted !== undefined
+      ? useNotesApp().notesState?.noteId
+      : undefined
   if (action.hideCompleted !== undefined)
-    useNotesApp().hideCompletedTasksInFolders.value = action.hideCompleted
+    useNotesApp().hideCompletedTasks.value = action.hideCompleted
   const { setContentSortField, setContentSortOrder, getContentSortQuery }
     = useContentSort()
   if (action.sort)
@@ -171,12 +175,14 @@ export async function executeWorkspaceView(
           : await useHttpRequests().getHttpRequests()
     if (!loaded)
       return { ...creation, status: 'failed' }
+    if (action.space === 'notes' && action.hideCompleted !== undefined)
+      useNotes().reconcileSelectionAfterListChange(previousNoteId)
   }
   const query = getContentSortQuery(action.space)
   const stored = store.app.get<typeof query>(`${action.space}.contentSort`)
   const persisted
     = (action.hideCompleted === undefined
-      || store.app.get('notes.hideCompletedTasksInFolders')
+      || store.app.get('notes.hideCompletedTasks')
       === action.hideCompleted)
     && (!action.sort || stored?.sort === action.sort)
     && (!action.order || stored?.order === action.order)

@@ -46,9 +46,8 @@ const notesCreateKind = ref<NotesCreateKind>(
   normalizeNotesCreateKind(store.app.get('notes.create.kind')),
 )
 
-const hideCompletedTasksInFolders = ref<boolean>(
-  (store.app.get('notes.hideCompletedTasksInFolders') as boolean | undefined)
-  ?? false,
+const hideCompletedTasks = ref<boolean>(
+  (store.app.get('notes.hideCompletedTasks') as boolean | undefined) ?? false,
 )
 
 watch(notesEditorMode, (mode) => {
@@ -59,8 +58,8 @@ watch(notesCreateKind, (kind) => {
   store.app.set('notes.create.kind', kind)
 })
 
-watch(hideCompletedTasksInFolders, (value) => {
-  store.app.set('notes.hideCompletedTasksInFolders', value)
+watch(hideCompletedTasks, (value) => {
+  store.app.set('notes.hideCompletedTasks', value)
 })
 
 const notesInspectorTab = ref<'outline' | 'links' | 'annotations'>(
@@ -230,7 +229,7 @@ export function useNotesApp() {
     isNotesPresentationShown,
     notesEditorMode,
     notesCreateKind,
-    hideCompletedTasksInFolders,
+    hideCompletedTasks,
     isNotesSidebarHidden,
     isNotesSpaceInitialized,
     pendingNotesNavigation,

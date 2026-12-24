@@ -64,7 +64,7 @@ function createNotesContext(
       contentSortOrder: 'DESC',
       canToggleCompactMode: true,
       canToggleHideCompletedTasks: false,
-      isHideCompletedTasksInFolders: false,
+      isHideCompletedTasks: false,
       canToggleMindmap: options.canToggleMindmap ?? true,
       isCompactMode: false,
       isMindmapShown: options.isMindmapShown ?? false,
@@ -108,7 +108,7 @@ describe('createMainMenu', () => {
         contentSortOrder: 'DESC',
         canToggleCompactMode: true,
         canToggleHideCompletedTasks: false,
-        isHideCompletedTasksInFolders: false,
+        isHideCompletedTasks: false,
         canToggleMindmap: false,
         isCompactMode: true,
         isMindmapShown: false,
@@ -273,7 +273,7 @@ describe('createMainMenu', () => {
         contentSortOrder: null,
         canToggleCompactMode: false,
         canToggleHideCompletedTasks: false,
-        isHideCompletedTasksInFolders: false,
+        isHideCompletedTasks: false,
         canToggleMindmap: false,
         isCompactMode: false,
         isMindmapShown: false,
@@ -324,7 +324,7 @@ describe('createMainMenu', () => {
         contentSortOrder: 'DESC',
         canToggleCompactMode: true,
         canToggleHideCompletedTasks: false,
-        isHideCompletedTasksInFolders: false,
+        isHideCompletedTasks: false,
         canToggleMindmap: false,
         isCompactMode: false,
         isMindmapShown: false,
@@ -381,7 +381,7 @@ describe('createMainMenu', () => {
         contentSortOrder: null,
         canToggleCompactMode: true,
         canToggleHideCompletedTasks: false,
-        isHideCompletedTasksInFolders: false,
+        isHideCompletedTasks: false,
         canToggleMindmap: false,
         isCompactMode: true,
         isMindmapShown: false,
@@ -452,7 +452,7 @@ describe('createMainMenu', () => {
         contentSortOrder: 'ASC',
         canToggleCompactMode: false,
         canToggleHideCompletedTasks: false,
-        isHideCompletedTasksInFolders: false,
+        isHideCompletedTasks: false,
         canToggleMindmap: false,
         isCompactMode: false,
         isMindmapShown: false,
@@ -651,3 +651,31 @@ it.each([true, false])(
     })
   },
 )
+
+it('renders checked hideCompletedTasks checkbox in View menu and dispatches toggle', async () => {
+  const { createMainMenu } = await import('../main')
+  const context = createNotesContext()
+  context.view.canToggleHideCompletedTasks = true
+  context.view.isHideCompletedTasks = true
+  buildFromTemplate.mockClear()
+  send.mockClear()
+  createMainMenu(context)
+  const template = buildFromTemplate.mock.calls[0]![0] as Array<{
+    label?: string
+    submenu?: Array<{
+      label?: string
+      type?: string
+      checked?: boolean
+      click?: () => void
+    }>
+  }>
+  const item = template
+    .find(menu => menu.label === 'menu:view.label')!
+    .submenu!.find(menuItem => menuItem.label === 'menu:view.hideCompletedTasks')!
+  expect(item).toMatchObject({
+    type: 'checkbox',
+    checked: true,
+  })
+  item.click!()
+  expect(send).toHaveBeenCalledWith('main-menu:toggle-hide-completed-tasks')
+})

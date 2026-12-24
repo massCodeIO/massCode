@@ -29,8 +29,13 @@ import { registerMainMenuContextSync } from '../main-menu/sync'
 
 const { createSnippetAndSelect, addFragment, getSnippets } = useSnippets()
 const { createFolderAndSelect } = useFolders()
-const { createNoteAndSelect, createTaskAndSelect, getNotes, selectedNote }
-  = useNotes()
+const {
+  createNoteAndSelect,
+  createTaskAndSelect,
+  getNotes,
+  reconcileSelectionAfterListChange,
+  selectedNote,
+} = useNotes()
 const { createNoteFolderAndSelect } = useNoteFolders()
 const { createSheet } = useMathNotebook()
 const { settings: editorSettings } = useEditor()
@@ -46,10 +51,11 @@ const {
   isNotesMindmapShown,
   isNotesPresentationShown,
   notesEditorMode,
+  notesState,
   setNotesLayoutMode,
   showNotesMindmap,
   showNotesPresentation,
-  hideCompletedTasksInFolders,
+  hideCompletedTasks,
 } = useNotesApp()
 const { setHttpLayoutMode, toggleHttpSidebar } = useHttpApp()
 const { executeCurrentRequest, isExecuting } = useHttpExecute()
@@ -179,8 +185,12 @@ export function registerMainMenuListeners() {
       return
     }
 
-    hideCompletedTasksInFolders.value = !hideCompletedTasksInFolders.value
-    await getNotes()
+    const previousNoteId = notesState.noteId
+    hideCompletedTasks.value = !hideCompletedTasks.value
+    const loaded = await getNotes()
+    if (loaded) {
+      reconcileSelectionAfterListChange(previousNoteId)
+    }
   })
 
   ipc.on('main-menu:goto-math-notebook', () => {

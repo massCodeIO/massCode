@@ -18,7 +18,7 @@ const {
   notesState,
   focusNoteNameInput,
   notesCreateKind,
-  hideCompletedTasksInFolders,
+  hideCompletedTasks,
 } = useNotesApp()
 const { getContentSortQuery } = useContentSort()
 
@@ -443,12 +443,71 @@ function selectFirstNoteIfCurrentSelectionIsMissing(previousNoteId?: number) {
   }
 }
 
+function reconcileSelectionAfterListChange(
+  previousNoteId = notesState.noteId,
+) {
+  if (
+    previousNoteId !== undefined
+    && notesState.noteId === previousNoteId
+    && !hasDisplayedNote(previousNoteId)
+  ) {
+    selectFirstNote()
+    return
+  }
+
+  const visibleSelectedIds = selectedNoteIds.value.filter(id =>
+    hasDisplayedNote(id),
+  )
+
+  if (visibleSelectedIds.length !== selectedNoteIds.value.length) {
+    selectedNoteIds.value
+      = visibleSelectedIds.length > 0
+        ? visibleSelectedIds
+        : notesState.noteId !== undefined && hasDisplayedNote(notesState.noteId)
+          ? [notesState.noteId]
+          : []
+    if (
+      lastSelectedNoteId.value !== undefined
+      && !hasDisplayedNote(lastSelectedNoteId.value)
+    ) {
+      lastSelectedNoteId.value = selectedNoteIds.value.at(-1)
+    }
+  }
+}
+
 function isTaskCreatePayload(payload?: CreateNotePayload): boolean {
   return payload?.properties?.type === 'task'
 }
 
+function isDoneTaskCreatePayload(payload?: CreateNotePayload): boolean {
+  return (
+    isTaskCreatePayload(payload)
+    && payload?.properties?.status === NoteTaskStatus.Done
+  )
+}
+
 function ensureCreateResultCanBeListed(payload?: CreateNotePayload) {
   const isTask = isTaskCreatePayload(payload)
+  const isDoneTask = isDoneTaskCreatePayload(payload)
+
+  if (isDoneTask) {
+    if (notesState.libraryFilter === LibraryFilter.Completed) {
+      return
+    }
+
+    if (
+      hideCompletedTasks.value
+      || notesState.libraryFilter === LibraryFilter.Favorites
+      || notesState.libraryFilter === LibraryFilter.Trash
+      || notesState.libraryFilter === LibraryFilter.Today
+      || notesState.libraryFilter === LibraryFilter.Upcoming
+    ) {
+      notesState.folderId = undefined
+      notesState.tagId = undefined
+      notesState.libraryFilter = LibraryFilter.Completed
+      return
+    }
+  }
 
   if (
     isTask
@@ -495,6 +554,14 @@ async function getNoteNamesForCreate(
 
 // --- CRUD ---
 
+function shouldHideCompletedTasks(query: NotesQuery): boolean {
+  if (!hideCompletedTasks.value || query.hideCompletedTasks !== undefined) {
+    return false
+  }
+
+  return query.isDeleted !== 1 && query.propertyStatus !== 'done'
+}
+
 export async function getNotes(query?: NotesQuery) {
   return withNotesLoading(async () => {
     // Защита от гонки ответов: применяется только самый свежий запрос.
@@ -505,10 +572,7 @@ export async function getNotes(query?: NotesQuery) {
       ...getContentSortQuery('notes'),
     }
 
-    if (
-      resolvedQuery.folderId !== undefined
-      && hideCompletedTasksInFolders.value
-    ) {
+    if (shouldHideCompletedTasks(resolvedQuery)) {
       resolvedQuery.hideCompletedTasks = 1
     }
 
@@ -1109,6 +1173,7 @@ export function useNotes() {
     isSearch,
     lastSelectedNoteId,
     notes,
+    reconcileSelectionAfterListChange,
     refreshSelectedNote,
     retrySelectedNote,
     selectedNoteRecordStatus,

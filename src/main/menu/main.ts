@@ -40,7 +40,7 @@ const defaultMainMenuContext: MainMenuContext = {
     contentSortOrder: null,
     canToggleCompactMode: false,
     canToggleHideCompletedTasks: false,
-    isHideCompletedTasksInFolders: false,
+    isHideCompletedTasks: false,
     canToggleMindmap: false,
     isCompactMode: false,
     isMindmapShown: false,
@@ -508,7 +508,7 @@ function createViewMenuItems(context: MainMenuContext): MenuConfig[] {
     items.push({
       label: i18n.t('menu:view.hideCompletedTasks'),
       type: 'checkbox',
-      checked: context.view.isHideCompletedTasksInFolders,
+      checked: context.view.isHideCompletedTasks,
       click: () => send('main-menu:toggle-hide-completed-tasks'),
     })
   }

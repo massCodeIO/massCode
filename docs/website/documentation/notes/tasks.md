@@ -60,7 +60,7 @@ Tasks can still appear in **Inbox**, **Favorites**, **All Notes**, folders, tags
 
 ## Hiding Completed Tasks
 
-When you are reviewing folders, select **View** > **Hide Completed Tasks** to hide tasks with Done status from folder lists. This does not delete or change the tasks; it only keeps completed items out of folder views while the option is enabled.
+Select **View** > **Hide Completed Tasks** to hide tasks with Done status across working Notes views (Folders, Tasks, All Notes, Inbox, Favorites, and Tags). Completed tasks remain visible in **Completed** and **Trash**. This does not delete or change the tasks; it only filters them out of working lists while the option is enabled.
 
 ## Cleaning Up Completed Tasks
 

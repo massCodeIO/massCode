@@ -13,6 +13,10 @@ massCode Clipper saves web content from your browser into the local massCode app
 
 Install the Chrome version from the [Chrome Web Store](https://chromewebstore.google.com/detail/masscode-clipper/fkaaogdifollkhjbfoabbiocecehaaii). For Firefox, Safari, or local testing, download a build from this page or install the Clipper from a local repository build.
 
+::: info Capturing on iPhone & iPad
+On mobile, use the **massCode Capture** Share Extension inside the iOS & iPadOS companion app to save code, text, and links directly to your Vault from Safari and other apps. See [Share Extension](/documentation/ios#share-extension) for details.
+:::
+
 ## Enable The Local API
 
 The Clipper talks to massCode through the local Integration API.

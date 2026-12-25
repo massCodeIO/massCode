@@ -75,6 +75,10 @@ You can also open **Preferences** > **Notes Editor** and use the **Tasks** secti
 - **Auto-clean completed** - move completed tasks to Trash every day, every 7 days, every 30 days, or never.
 - **Clean up now** - start the same cleanup flow from Preferences.
 
+## Tasks on iPhone & iPad
+
+Task notes sync directly to the native [iOS & iPadOS companion app](/documentation/ios#workflows) through iCloud Drive or Files. Check overdue and upcoming work with **Today & Tasks** Home Screen and Lock Screen widgets, enable opt-in App Icon Badges and local Daily Task Reminders, and toggle checklists on the move without a subscription.
+
 <script setup>
 import { withBase } from 'vitepress'
 </script>

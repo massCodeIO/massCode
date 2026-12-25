@@ -94,10 +94,26 @@ export default defineConfig({
         'url': `${siteUrl}/`,
         'description': pageData.description || description,
         'applicationCategory': 'DeveloperApplication',
-        'operatingSystem': 'macOS, Windows, Linux',
+        'operatingSystem': 'macOS, Windows, Linux, iOS, iPadOS',
         'isAccessibleForFree': true,
         'license': 'https://www.gnu.org/licenses/agpl-3.0.html',
         'downloadUrl': `${siteUrl}/download/`,
+        'offers': { '@type': 'Offer', 'price': 0, 'priceCurrency': 'USD' },
+      })])
+    }
+
+    if (pageData.relativePath === 'documentation/ios.md' && !pageData.isNotFound) {
+      head.push(['script', { type: 'application/ld+json' }, JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'MobileApplication',
+        'name': 'massCode for iOS & iPadOS',
+        'url': resolvePageUrl(pageData.relativePath),
+        'description': pageData.description || description,
+        'applicationCategory': 'DeveloperApplication',
+        'operatingSystem': 'iOS, iPadOS',
+        'isAccessibleForFree': true,
+        'downloadUrl': 'https://apps.apple.com/app/id6850101128',
+        'installUrl': 'https://apps.apple.com/app/id6850101128',
         'offers': { '@type': 'Offer', 'price': 0, 'priceCurrency': 'USD' },
       })])
     }

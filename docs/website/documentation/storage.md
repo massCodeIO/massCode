@@ -27,7 +27,7 @@ In HTTP environments, use [secret variables](/documentation/http/environments#se
 
 The vault mirrors your folder structure. Each folder becomes a directory on disk, and each snippet or note becomes a `.md` file inside it. Metadata such as language, tags, and ordering is stored in frontmatter, while `.state.json` stores UI state like expanded folders and sort order.
 
-You can change the vault location in **Settings → Storage**.
+You can change the vault location in **Settings → Storage**. On macOS, use **Move to iCloud for iOS** there to share the same Vault with the native companion app—see [Connecting Your Vault on iOS & iPadOS](/documentation/ios#connecting-your-vault).
 
 ### File Name Restrictions
 

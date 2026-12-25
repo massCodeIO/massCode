@@ -1,6 +1,6 @@
 ---
-title: iOS & iPadOS
-description: "Connect your massCode Markdown Vault to the native iOS & iPadOS companion app via iCloud Drive or Files."
+title: iOS & iPadOS Companion App
+description: "Access your massCode Markdown Vault on iPhone and iPad via iCloud Drive or Git — code snippets, Markdown notes, tasks, widgets, and offline search with no subscription."
 ---
 
 # iOS & iPadOS
@@ -16,6 +16,29 @@ The native [massCode for iOS & iPadOS](https://apps.apple.com/app/id6850101128) 
 
 Not yet available in the EU App Store.
 
+<div class="ios-screenshots">
+  <img :src="withBase('/home-ios-snippet.png')" alt="massCode iOS snippet viewer with TypeScript syntax highlighting" />
+  <img :src="withBase('/home-ios-tasks.png')" alt="massCode iOS Today tasks view with priorities and checklists" />
+</div>
+
+## Workflows
+
+### Capture on the go, triage on desktop
+
+Save code snippets, text, or links from Safari and other apps using the `massCode Capture` Share Extension or Lock Screen **Quick Capture** widget. Everything lands directly in your Markdown Vault Inbox, syncs to your computer, and is immediately readable by your coding agent over [MCP](/documentation/mcp/workflows).
+
+### Tasks & daily focus away from the desk
+
+Markdown task notes you create on desktop sync to iPhone and iPad automatically. Review **Today** and **Upcoming** views, toggle checklists on the move, and stay on track with the **Today & Tasks** widget, opt-in App Icon Badge, and local Daily Task Reminders—without needing a separate task manager or subscription.
+
+### Pocket reference & on-call lookup
+
+Search your snippets, runbooks, and technical notes offline with full-text search across the entire Vault. Open multi-fragment snippets with syntax highlighting and copy any fragment in a single tap when you are away from your laptop.
+
+### iPad reading & editing companion
+
+On iPad, massCode uses a native split-view layout with hardware keyboard shortcuts. Pair it with a keyboard to review long Markdown docs, edit notes, and triage Inbox items in a focused workspace.
+
 ## Connecting Your Vault
 
 ### iCloud Drive (Recommended on macOS)
@@ -30,7 +53,49 @@ If you previously created a regular `massCode` folder inside iCloud Drive manual
 
 ### Files & Third-Party Providers (Git / Working Copy)
 
-In the iOS app, choose **Open Other Folder...** to select any folder exposed through the Files app, including local device folders and third-party providers such as Working Copy (Git).
+This option also works for **Windows and Linux** users who sync their desktop Markdown Vault with Git rather than iCloud Drive:
+
+1. Sync your desktop Vault folder to a Git repository.
+2. Clone that repository on iPhone or iPad using a Files-compatible Git client such as Working Copy.
+3. In massCode for iOS & iPadOS, choose **Open Other Folder...** and pick the cloned Vault directory exposed in the Files app.
+4. Pull and push changes from your Git client whenever you switch devices.
+
+You can also choose any local device folder or other third-party provider exposed through the Files app.
+
+## Widgets, Badges & Reminders
+
+Add massCode widgets to your Home Screen or Lock Screen to keep tasks and captures one glance away:
+
+| Widget | Locations & sizes | What it shows |
+| --- | --- | --- |
+| **Today & Tasks** | Home Screen (Small, Medium, Large) · Lock Screen (Circular, Rectangular, Inline) | Overdue and today's tasks from your Markdown Vault |
+| **Recent Items** | Home Screen (Medium, Large) | Jump back into recent snippets, notes, or favorites |
+| **Quick Capture** | Home Screen (Small, Medium) · Lock Screen (Circular, Rectangular) | Quickly create a snippet, create a note, or search your Vault (creating items requires Pro) |
+
+You can also enable optional local notifications—no cloud push servers involved:
+
+- **App Icon Badge** — opt-in badge count for **Tasks Due**, **Notes Inbox**, or **Snippets Inbox**.
+- **Daily Task Reminders** — local reminders scheduled directly on device.
+
+## Share Extension
+
+Use **massCode Capture** from the iOS Share Sheet to save selected code, text, and links from Safari and other apps straight into your `Code` or `Notes` space in the Vault.
+
+Quick Capture via the Share Extension is part of **massCode Pro** (a one-time unlock with no subscription). You can preview the full workflow locally in the interactive Sample Vault before purchasing.
+
+## iPadOS Keyboard Shortcuts
+
+When using iPad with a hardware keyboard:
+
+| Shortcut | Action |
+| --- | --- |
+| <kbd>Cmd+N</kbd> | Create a new snippet or note in the active space |
+| <kbd>Cmd+F</kbd> | Search the Vault |
+| <kbd>Cmd+R</kbd> | Refresh the Vault |
+| <kbd>Cmd+1</kbd> | Switch to Code |
+| <kbd>Cmd+2</kbd> | Switch to Notes |
+| <kbd>Cmd+,</kbd> | Open Settings |
+| <kbd>Cmd+S</kbd> | Save while editing a snippet or note |
 
 ## Free vs. Pro
 
@@ -64,6 +129,20 @@ The iOS app preserves unknown frontmatter fields and leaves unsupported space fo
 
 massCode for iOS & iPadOS requires no account and collects no analytics, telemetry, or tracking data. Your files stay in your own iCloud Drive or Files folder. See the [Privacy Policy](/privacy/) for details.
 
+## Troubleshooting
+
+### Changes aren't appearing right away
+
+iCloud Drive syncs in the background and can occasionally pause or offload files on macOS. Right-click your Vault folder in Finder on macOS 15+ and choose **Keep Downloaded**, check that both devices are pointing to the same `massCode` app container (with the app icon), or press <kbd>Cmd+R</kbd> / pull to refresh inside the iOS app.
+
+### Editing on Mac and iPhone at the same time
+
+massCode uses safe iCloud conflict handling and never overwrites files whose contents have not been downloaded yet. If you edit the same note or snippet on both devices before sync completes, resolve the conflict cleanly without losing either version.
+
+### Missing HTTP, Math, Drawings, or Tools spaces
+
+Only `Code` and `Notes` (including Tasks) are supported on iOS & iPadOS. Your `HTTP`, `Math Notebook`, `Drawings`, and `Tools` folders remain safely untouched in the shared Vault for desktop use.
+
 <script setup lang="ts">
 import { withBase } from 'vitepress'
 </script>
@@ -84,5 +163,28 @@ import { withBase } from 'vitepress'
 
 :global(.dark) .ios-doc-badge__dark {
   display: block;
+}
+
+.ios-screenshots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 680px;
+  margin: 20px 0 8px;
+}
+
+.ios-screenshots img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+  border: 1px solid var(--vp-c-divider);
+}
+
+@media (max-width: 600px) {
+  .ios-screenshots {
+    grid-template-columns: 1fr;
+    max-width: 340px;
+  }
 }
 </style>

@@ -107,6 +107,8 @@ Clean up unfiled notes or snippets accumulated during the week without risking p
 
 **Tools used:** `list_items` (`folderId: "inbox"`) → `list_structure` → `create_folder` → `move_items`; for tags and Trash: `get_item` → `update_note` / `update_snippet` / `trash_item` (and `restore_item` if needed).
 
+Items captured on iPhone or iPad via the `massCode Capture` Share Extension or Quick Capture widgets sync into the same local Vault Inbox, so your coding agent can triage mobile captures right alongside desktop notes. See [iOS & iPadOS workflows](/documentation/ios#workflows).
+
 ::: info Large library reorganizations
 For sweeping reorganizations across dozens of folders, use the built-in massCode **[AI Assistant](/documentation/ai#apply-preview-and-undo-changes)** instead: it lets you preview vault changes before applying them and undo completed edits.
 :::

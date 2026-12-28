@@ -49,7 +49,7 @@ massCode is a strong choice when Things' Apple-only lock-in or per-platform purc
 
 Things 3 is a strong choice when you are all-in on Apple devices and want a dedicated, system-integrated personal task manager.
 
-- **Apple-wide native apps and system integrations.** Things runs on Mac, iPad, iPhone, Apple Watch, and Vision Pro with widgets, Apple Shortcuts, and free Things Cloud sync. massCode has a native [iOS & iPadOS companion](/documentation/ios) (covering Code, Notes, and Tasks in Pro), but does not offer watchOS or visionOS apps, Apple Shortcuts, or push reminders.
+- **Apple-wide native apps and system integrations.** Things runs on Mac, iPad, iPhone, Apple Watch, and Vision Pro with widgets, Apple Shortcuts, and free Things Cloud sync. massCode has a native [iOS & iPadOS companion](/documentation/ios) with interactive widgets, Siri & Shortcuts, and iOS 18 Control Center controls (full editing, Tasks, and quick capture in Pro), but does not offer watchOS or visionOS apps or push reminders.
 - **Structured Areas, recurring tasks, and opinionated planning.** Areas, Projects, Today, This Evening, Upcoming, Anytime, Someday, and recurring tasks go deeper into personal GTD planning than massCode's **Tasks**, **Today**, **Upcoming**, and **Completed** views, single `due` date, and checklist-based subtasks inside the note body.
 - **One-time purchase model.** No subscription, though each Apple platform is a separate purchase.
 

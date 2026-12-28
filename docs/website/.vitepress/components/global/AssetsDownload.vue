@@ -53,7 +53,7 @@ const appStoreUrl = 'https://apps.apple.com/app/id6850101128'
     >
   </a>
 
-  <p>Companion app for your Markdown Vault via iCloud Drive or Files. Free to read and search; optional one-time Pro unlock with no subscription.</p>
+  <p>Companion app for your Markdown Vault via iCloud Drive or Files—with Spotlight search, interactive widgets, Siri Shortcuts, and Control Center controls. Free to read and search; optional one-time Pro unlock with no subscription.</p>
   <p>Not yet available in the EU App Store. <a :href="withBase('/documentation/ios')">Setup guide &amp; iCloud sync</a>.</p>
 
   <h2>Windows</h2>

@@ -1,6 +1,6 @@
 ---
 title: iOS & iPadOS Companion App
-description: "Access your massCode Markdown Vault on iPhone and iPad via iCloud Drive or Git — code snippets, Markdown notes, tasks, widgets, and offline search with no subscription."
+description: "Access your massCode Markdown Vault on iPhone and iPad via iCloud Drive or Git — code snippets, Markdown notes, tasks, interactive widgets, Siri Shortcuts, Control Center, and Spotlight search with no subscription."
 ---
 
 # iOS & iPadOS
@@ -25,15 +25,15 @@ Not yet available in the EU App Store.
 
 ### Capture on the go, triage on desktop
 
-Save code snippets, text, or links from Safari and other apps using the `massCode Capture` Share Extension or Lock Screen **Quick Capture** widget. Everything lands directly in your Markdown Vault Inbox, syncs to your computer, and is immediately readable by your coding agent over [MCP](/documentation/mcp/workflows).
+Save code snippets, text, or links from Safari and other apps using the `massCode Capture` Share Extension, Lock Screen **Quick Capture** widget, **Siri & Shortcuts**, Action Button, or iOS 18 **Control Center** controls. Everything lands directly in your Markdown Vault Inbox, syncs to your computer, and is immediately readable by your coding agent over [MCP](/documentation/mcp/workflows).
 
 ### Tasks & daily focus away from the desk
 
-Markdown task notes you create on desktop sync to iPhone and iPad automatically. Review **Today** and **Upcoming** views, toggle checklists on the move, and stay on track with the **Today & Tasks** widget, opt-in App Icon Badge, and local Daily Task Reminders—without needing a separate task manager or subscription.
+Markdown task notes you create on desktop sync to iPhone and iPad automatically. Review **Today** and **Upcoming** views, toggle checklists on the move, check off tasks directly from the Home Screen **Today & Tasks** widget (with a 3-second Undo window), and stay on track with the opt-in App Icon Badge and local Daily Task Reminders—without needing a separate task manager or subscription.
 
 ### Pocket reference & on-call lookup
 
-Search your snippets, runbooks, and technical notes offline with full-text search across the entire Vault. Open multi-fragment snippets with syntax highlighting and copy any fragment in a single tap when you are away from your laptop.
+Search your snippets, runbooks, and technical notes offline with full-text search or directly from system **iOS Spotlight Search**. Browse collapsible folders, tags, and Apple Notes-style subfolders, open multi-fragment snippets with syntax highlighting, and copy any fragment in a single tap when you are away from your laptop.
 
 ### iPad reading & editing companion
 
@@ -68,7 +68,7 @@ Add massCode widgets to your Home Screen or Lock Screen to keep tasks and captur
 
 | Widget | Locations & sizes | What it shows |
 | --- | --- | --- |
-| **Today & Tasks** | Home Screen (Small, Medium, Large) · Lock Screen (Circular, Rectangular, Inline) | Overdue and today's tasks from your Markdown Vault |
+| **Today & Tasks** | Home Screen (Small, Medium, Large) · Lock Screen (Circular, Rectangular, Inline) | Overdue and today's tasks from your Markdown Vault; Medium and Large Home Screen widgets support checking off tasks directly with a ~3-second Undo window (**Pro** and Sample Vault). Small and Lock Screen widgets are read-only. |
 | **Recent Items** | Home Screen (Medium, Large) | Jump back into recent snippets, notes, or favorites |
 | **Quick Capture** | Home Screen (Small, Medium) · Lock Screen (Circular, Rectangular) | Quickly create a snippet, create a note, or search your Vault (creating items requires Pro) |
 
@@ -82,6 +82,34 @@ You can also enable optional local notifications—no cloud push servers involve
 Use **massCode Capture** from the iOS Share Sheet to save selected code, text, and links from Safari and other apps straight into your `Code` or `Notes` space in the Vault.
 
 Quick Capture via the Share Extension is part of **massCode Pro** (a one-time unlock with no subscription). You can preview the full workflow locally in the interactive Sample Vault before purchasing.
+
+## Siri, Shortcuts & Control Center
+
+Run massCode actions from **Siri**, the **Shortcuts** app, automations, and the **Action Button** (iOS 17+):
+
+| Action | Access | What it does |
+| --- | --- | --- |
+| **Add Snippet** | Pro | Create a snippet in your Vault without opening the app |
+| **Add Note** | Pro | Create a Markdown note in your Vault without opening the app |
+| **Add Task** | Pro | Create a task note (with optional due date, priority, and folder) without opening the app |
+| **Search Vault** | Free | Search snippets, notes, and tasks and return matching items |
+| **Open Today** | Free | Jump straight to the **Today** tasks view |
+| **Open Vault Item** | Free | Open a specific snippet, note, or task (useful for chaining Shortcuts steps) |
+
+Creating items via Siri & Shortcuts requires **massCode Pro** on all Vaults, including the Sample Vault (matching the Share Extension and Quick Capture widgets).
+
+On **iOS 18+**, massCode also adds 5 one-tap controls for **Control Center**, the **Lock Screen**, and the **Action Button**:
+
+- **Free:** **Search Vault**, **Today**
+- **Pro:** **New Snippet**, **New Note**, **New Task**
+
+## Spotlight Search
+
+Find snippets, notes, and tasks directly from system **iOS Spotlight Search** without opening massCode first (available for **Free**).
+
+- On-device indexing is enabled by default for your connected Vault—no data is sent to any massCode or third-party server.
+- Items in **Trash** and the **Sample Vault** are excluded.
+- Toggle **Settings -> General -> Spotlight Search** at any time to pause indexing; turning it off or disconnecting your Vault immediately clears the Spotlight index.
 
 ## iPadOS Keyboard Shortcuts
 
@@ -103,18 +131,22 @@ The desktop massCode app remains free and open source forever. On iOS & iPadOS, 
 
 - **Free (Read & Search):**
   - Connect your Vault via iCloud Drive or Files
-  - Browse folders, tags, Inbox, Favorites, and Trash
-  - Offline full-text search across snippets and notes
+  - Browse collapsible folders, tags, subfolders, Inbox, Favorites, and Trash (with remembered folder state per space and native back-stack navigation on iPhone)
+  - Offline full-text search across snippets and notes, plus on-device iOS **Spotlight Search** (with a toggle in **Settings -> General -> Spotlight Search**)
   - Multi-fragment Code snippets with syntax highlighting and 1-tap Copy
   - Markdown Notes rendering with tables, code blocks, images (Vault attachments & HTTPS), internal links, and checklists
   - Native iPadOS split view layout with keyboard shortcuts
-  - Home Screen & Lock Screen widgets for Recent Items, Search, and Today & Tasks
+  - Home Screen & Lock Screen widgets for Recent Items, Search, and Today & Tasks (Small and Lock Screen are read-only)
+  - Free Siri & Shortcuts actions (**Search Vault**, **Open Today**, **Open Vault Item**) and iOS 18 Control Center controls (**Search Vault**, **Today**)
   - Opt-in App Icon Badge (Tasks Due, Notes Inbox, or Snippets Inbox) and local Daily Task Reminders
-  - Interactive Sample Vault with local editing, checklists, and folder management unlocked so you can try the full workflow before purchasing
+  - Interactive Sample Vault with local editing, checklists, interactive Today & Tasks widgets, and folder management unlocked so you can try the full workflow before purchasing
 - **massCode Pro (One-Time Purchase):**
   - Create and edit Code snippets, multi-fragment code blocks, Markdown Notes, and interactive checklists
   - Tasks workflow with Tasks, Today, Upcoming, and Completed views, statuses, priorities, due dates, hide completed filter, and completed task cleanup
+  - Interactive **Today & Tasks** Home Screen widgets (Medium & Large) to check off tasks without opening the app, with a ~3-second Undo window
   - Create, rename, move, and delete folders on device with safe iCloud conflict handling
+  - Siri & Shortcuts capture (**Add Snippet**, **Add Note**, **Add Task**) without opening the app
+  - iOS 18 Control Center, Lock Screen, and Action Button controls (**New Snippet**, **New Note**, **New Task**)
   - Share Extension (`massCode Capture`) to save code, text, and links from Safari and other apps directly into your Vault
   - Home Screen and Lock Screen Quick Capture widgets
 

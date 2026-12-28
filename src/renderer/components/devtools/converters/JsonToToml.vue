@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/shadcn/button'
 import { Switch } from '@/components/ui/shadcn/switch'
 import { useCopyToClipboard } from '@/composables'
 import { i18n } from '@/electron'
-import * as toml from 'toml'
+import { parse as parseToml } from 'smol-toml'
 
 const text = ref('')
 const error = ref('')
@@ -40,7 +40,7 @@ function convertTomlToJson(tomlString: string): string {
 
   try {
     error.value = ''
-    const tomlObject = toml.parse(tomlString)
+    const tomlObject = parseToml(tomlString)
     return JSON.stringify(tomlObject, null, 4)
   }
   catch {

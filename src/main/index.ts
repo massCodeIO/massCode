@@ -163,6 +163,23 @@ export function handleBeforeQuit(event: ElectronEvent): void {
   void requestLifecycleAction()
 }
 
+export function handleProcessSignal(window = mainWindow): void {
+  if (isQuitting()) {
+    app.exit(0)
+    return
+  }
+  setQuitting(true)
+  flushPendingVaultStateSafely('process-signal')
+  try {
+    prepareQuit()
+  }
+  catch {}
+  if (window && !window.isDestroyed()) {
+    window.destroy()
+  }
+  app.exit(0)
+}
+
 if (!benchmarkEnabled && process.defaultApp) {
   if (process.argv.length >= 2) {
     app.setAsDefaultProtocolClient('masscode', process.execPath, [
@@ -444,6 +461,9 @@ else {
       mainWindow.webContents.send('system:deep-link', url)
     }
   })
+
+  process.on('SIGINT', () => handleProcessSignal())
+  process.on('SIGTERM', () => handleProcessSignal())
 
   process.on('uncaughtException', (err) => {
     BrowserWindow.getFocusedWindow()?.webContents.send('system:error', {

@@ -15,10 +15,17 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "defuddle": "0.18.1"
+    "defuddle": "^0.19.1"
   },
   "devDependencies": {
     "typescript": "5.7.3",
-    "vite": "6.1.1"
+    "vite": "^6.4.6"
+  },
+  "pnpm": {
+    "overrides": {
+      "nanoid@^3.0.0": "^3.3.18",
+      "postcss@^8.0.0": "^8.5.23",
+      "source-map-js@^1.0.0": "^1.2.2"
+    }
   }
 }

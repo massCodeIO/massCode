@@ -195,7 +195,7 @@ export function registerSystemHandlers() {
     if (typeof value !== 'string')
       throw new Error(i18n.t('messages:error.copyFailed'))
 
-    clipboard.writeText(value)
+    return clipboard.writeText(value)
   })
 
   handleTrustedIpc(

@@ -14,7 +14,7 @@ const mock = vi.hoisted(() => ({
 }))
 vi.mock('electron', () => ({
   dialog: { showOpenDialog: mock.dialog },
-  clipboard: { readImage: mock.image },
+  clipboard: { read: mock.image },
 }))
 vi.mock('fs-extra', () => ({ lstat: mock.stat, readFile: mock.read }))
 vi.mock('../storage/providers/markdown/runtime', () => ({
@@ -109,11 +109,17 @@ it('rejects oversized/non-file selections and reports asset write errors', async
   })
 })
 
+function pngClipboardItem(bytes: Uint8Array) {
+  return [
+    {
+      types: ['image/png'],
+      getType: async () => new Blob([bytes], { type: 'image/png' }),
+    },
+  ]
+}
+
 it('captures only the clipboard image as a PNG through the existing asset writer', async () => {
-  mock.image.mockReturnValue({
-    isEmpty: () => false,
-    toPNG: () => Buffer.from([1, 2, 3]),
-  })
+  mock.image.mockResolvedValue(pngClipboardItem(Buffer.from([1, 2, 3])))
   expect(
     await pickNoteImage({ vault: '/vault', source: 'clipboardImage' }),
   ).toEqual({
@@ -130,10 +136,9 @@ it('captures only the clipboard image as a PNG through the existing asset writer
   )
 })
 it('rejects empty or oversized clipboard images without writing assets', async () => {
-  mock.image.mockReturnValueOnce({ isEmpty: () => true }).mockReturnValueOnce({
-    isEmpty: () => false,
-    toPNG: () => Buffer.alloc(10 * 1024 * 1024 + 1),
-  })
+  mock.image
+    .mockResolvedValueOnce([])
+    .mockResolvedValueOnce(pngClipboardItem(Buffer.alloc(10 * 1024 * 1024 + 1)))
   expect(
     await pickNoteImage({ vault: '/vault', source: 'clipboardImage' }),
   ).toEqual({ status: 'failed' })
@@ -147,10 +152,7 @@ it('rejects stale clipboard captures before reading and after an asynchronous as
     await pickNoteImage({ vault: '/old', source: 'clipboardImage' }),
   ).toEqual({ status: 'stale' })
   expect(mock.image).not.toHaveBeenCalled()
-  mock.image.mockReturnValue({
-    isEmpty: () => false,
-    toPNG: () => Buffer.from([1]),
-  })
+  mock.image.mockResolvedValue(pngClipboardItem(Buffer.from([1])))
   mock.write.mockImplementationOnce(async () => {
     mock.vault = '/other'
     return 'masscode-asset://notes/image.png'
@@ -172,10 +174,7 @@ it('accepts the default vault identity and writes into the resolved vault path',
   expect(() =>
     writeCapturedNoteImage('/root/markdown-vault', new ArrayBuffer(3), '.png'),
   ).toThrow('Stale')
-  mock.image.mockReturnValue({
-    isEmpty: () => false,
-    toPNG: () => Buffer.from([1]),
-  })
+  mock.image.mockResolvedValue(pngClipboardItem(Buffer.from([1])))
   expect(await pickNoteImage({ vault: '', source: 'clipboardImage' })).toEqual({
     status: 'saved',
     url: 'masscode-asset://notes/image.png',

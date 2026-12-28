@@ -4,8 +4,8 @@ import { executeClipboardOrPaste } from '../paste'
 
 vi.mock('electron', () => ({
   clipboard: {
-    readText: vi.fn(() => ''),
-    writeText: vi.fn(),
+    readText: vi.fn(async () => ''),
+    writeText: vi.fn(async () => {}),
   },
   Notification: class {
     static isSupported = () => false
@@ -69,7 +69,7 @@ describe('executeClipboardOrPaste', () => {
 
   it('pastes and restores previous clipboard when unchanged', async () => {
     let clipboardText = 'old clip'
-    let restoreCallback: (() => void) | undefined
+    let restoreCallback: (() => void | Promise<void>) | undefined
     const hidePicker = vi.fn()
     const runPasteCommand = vi.fn(async () => {})
 
@@ -100,13 +100,13 @@ describe('executeClipboardOrPaste', () => {
     expect(runPasteCommand).toHaveBeenCalledWith('darwin')
     expect(clipboardText).toBe('new snippet')
 
-    restoreCallback?.()
+    await restoreCallback?.()
     expect(clipboardText).toBe('old clip')
   })
 
   it('does not overwrite clipboard on restore if external app modified it', async () => {
     let clipboardText = 'old clip'
-    let restoreCallback: (() => void) | undefined
+    let restoreCallback: (() => void | Promise<void>) | undefined
 
     await executeClipboardOrPaste(
       {
@@ -131,7 +131,7 @@ describe('executeClipboardOrPaste', () => {
     )
 
     clipboardText = 'copied elsewhere'
-    restoreCallback?.()
+    await restoreCallback?.()
     expect(clipboardText).toBe('copied elsewhere')
   })
 

@@ -7,6 +7,11 @@ import {
   beginHttpExecution,
   finishHttpExecution,
 } from '../../http/runtime/session'
+import {
+  BLOCKED_METADATA_HOST_ERROR,
+  isBlockedMetadataAddress,
+  isBlockedMetadataUrl,
+} from '../../http/runtime/transportCore'
 import { getEnvironmentSecrets } from '../../http/secrets'
 import { useHttpStorage } from '../../storage'
 import { PartialCreateError } from '../../storage/partialCreateError'
@@ -68,20 +73,12 @@ function httpCollectionMetadata(
   }
 }
 
-const BLOCKED_METADATA_HOSTS = new Set([
-  '169.254.169.254',
-  '169.254.170.2',
-  'metadata.google.internal',
-  'metadata.goog',
-  'fd00:ec2::254',
-  '[fd00:ec2::254]',
-  '100.100.100.200',
-])
-
-function isBlockedMetadataHost(rawUrl: string): boolean {
+function isBlockedInitialMetadataUrl(rawUrl: string): boolean {
+  if (!rawUrl.includes('{{')) {
+    return isBlockedMetadataUrl(rawUrl)
+  }
   try {
-    const hostname = new URL(rawUrl).hostname.toLowerCase()
-    return BLOCKED_METADATA_HOSTS.has(hostname)
+    return isBlockedMetadataAddress(new URL(rawUrl).hostname)
   }
   catch {
     return false
@@ -372,9 +369,9 @@ export function registerHttpTools(server: McpServer) {
             'Send requests that upload local files from the massCode app.',
           )
         }
-        if (isBlockedMetadataHost(item.url)) {
+        if (isBlockedInitialMetadataUrl(item.url)) {
           return failure(
-            'BLOCKED_HOST',
+            BLOCKED_METADATA_HOST_ERROR,
             'Requests to cloud metadata endpoints are blocked.',
           )
         }
@@ -395,10 +392,17 @@ export function registerHttpTools(server: McpServer) {
               requestId: id,
               environmentId,
               runtime,
+              blockMetadataHosts: true,
             },
             undefined,
             controller.signal,
           )
+          if (response.error === BLOCKED_METADATA_HOST_ERROR) {
+            return failure(
+              BLOCKED_METADATA_HOST_ERROR,
+              'Requests to cloud metadata endpoints are blocked.',
+            )
+          }
           const sanitizedResponse = redactResponseSecrets(
             response,
             secretValues,

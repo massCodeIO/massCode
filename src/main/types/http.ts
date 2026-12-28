@@ -149,6 +149,7 @@ export interface HttpExecutePayload {
   skipCertificateVerification?: boolean
   timeoutMs?: number
   transport?: import('../../shared/httpTransport').HttpTransport
+  blockMetadataHosts?: boolean
 }
 
 export interface HttpGraphqlIntrospectPayload {

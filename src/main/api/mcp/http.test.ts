@@ -139,6 +139,7 @@ it('executes with the active environment and bounds saved transport overrides', 
     expect.objectContaining({
       requestId: 1,
       environmentId: 3,
+      blockMetadataHosts: true,
       runtime: expect.objectContaining({
         transport: {
           timeoutMs: 30_000,
@@ -394,4 +395,40 @@ it('caps saved history snapshots instead of returning oversized content', async 
   expect((await call('get_http_history', { id: 1 })).data.code).toBe(
     'CONTENT_TOO_LARGE',
   )
+})
+
+it.each([
+  'http://169.254.169.254/latest/meta-data/',
+  'http://[::ffff:169.254.169.254]/latest/meta-data/',
+  'http://[64:ff9b::169.254.169.254]/latest/meta-data/',
+  'http://metadata.google.internal./computeMetadata/v1/',
+  'http://169.254.169.254/{{path}}',
+])('rejects literal cloud metadata URLs before execution: %s', async (url) => {
+  state.item.url = url
+  const response = await call()
+  expect(response.isError).toBe(true)
+  expect(response.data.code).toBe('BLOCKED_HOST')
+  expect(state.execute).not.toHaveBeenCalled()
+})
+
+it('delegates templated URLs with blockMetadataHosts enabled and maps BLOCKED_HOST', async () => {
+  state.item.url = '{{host}}/latest/meta-data/'
+  state.execute.mockResolvedValue({
+    status: null,
+    body: '',
+    headers: [],
+    truncated: false,
+    error: 'BLOCKED_HOST',
+  })
+  const response = await call()
+  expect(state.execute).toHaveBeenCalledWith(
+    expect.objectContaining({
+      requestId: 1,
+      blockMetadataHosts: true,
+    }),
+    undefined,
+    expect.any(AbortSignal),
+  )
+  expect(response.isError).toBe(true)
+  expect(response.data.code).toBe('BLOCKED_HOST')
 })

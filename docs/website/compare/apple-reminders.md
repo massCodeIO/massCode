@@ -33,7 +33,7 @@ If you are entirely on Apple devices and want a zero-friction default task app, 
 | Recurring tasks | No | Yes |
 | Subtasks | Markdown checklist inside the note body | First-class subtasks |
 | Shared lists | No | Yes, via iCloud |
-| Voice input | No | Siri |
+| Voice input | Siri & Shortcuts on iOS/iPadOS (Pro); none on desktop | Siri |
 | Account required | No | Apple ID for iCloud sync |
 
 Sources: Apple's [Reminders user guide](https://support.apple.com/guide/reminders/welcome/mac) and [creating and deleting reminders on iCloud.com](https://support.apple.com/en-ie/guide/icloud/mmc0cd77d9/icloud).
@@ -64,11 +64,11 @@ massCode is a strong choice when Reminders' Apple-only constraint is a problem, 
 ## Honest trade-offs
 
 - **No watchOS, visionOS, or Android apps.** Reminders runs on every Apple device plus iCloud.com; massCode offers a native [iOS & iPadOS companion](/documentation/ios) (free read/search, one-time Pro unlock for Tasks and editing), without watchOS, visionOS, Android, or web access.
-- **No per-task alerts or location reminders in massCode.** massCode has no desktop notifications, per-task time alerts, snooze, location triggers, or Siri capture (the iOS & iPadOS companion offers only an opt-in local Daily Task Reminder and App Icon Badge).
+- **No per-task alerts or location reminders in massCode.** massCode has no desktop notifications, per-task time alerts, snooze, or location triggers (the iOS & iPadOS companion offers an opt-in local Daily Task Reminder, App Icon Badge, and Siri & Shortcuts capture in Pro).
 - **No recurring tasks in massCode.** A task has a single `due` date.
 - **No first-class subtasks in massCode.** You can write a markdown checklist inside the body, but those checklist items are not separate task entities.
 - **No shared lists.** Reminders has iCloud-shared lists; massCode does not.
-- **No voice input.** Siri-style capture does not exist in massCode.
+- **No desktop voice input.** Voice capture is available only on iOS & iPadOS via Siri & Shortcuts (Pro), not on macOS, Windows, or Linux.
 
 ## Who should pick which
 

@@ -76,7 +76,7 @@
 | Ad-hoc architecture sketches | **Drawings** | Built-in Excalidraw canvas embedded directly in notes |
 | Scratchpad math & converters | **Math & Dev Tools** | Natural-language calculations, live currencies/units, plus 26 offline encoders, formatters, testers & diffs |
 | Copy-pasting context to AI | **MCP + BYOK AI** | Built-in local MCP server for coding agents + optional BYOK / local-model AI assistant |
-| Separate mobile note/task apps | **iOS & iPadOS** | Native iPhone & iPad companion over iCloud Drive or Git — offline search, Tasks widgets, Share Extension, no subscription |
+| Separate mobile note/task apps | **iOS & iPadOS** | Native iPhone & iPad companion over iCloud Drive or Git — Spotlight search, interactive Tasks widgets, Siri Shortcuts, Control Center, no subscription |
 
 ---
 
@@ -193,9 +193,9 @@ Save web content from Chrome, Firefox, or Safari into the local massCode app.
 
 Open your Markdown Vault on iPhone and iPad with the native [massCode for iOS & iPadOS](https://apps.apple.com/app/id6850101128) companion app over iCloud Drive or Files (including Git via Working Copy)—no accounts, servers, or subscriptions.
 
-- Offline full-text search across `Code` snippets and `Notes`, with syntax highlighting and 1-tap fragment copy
-- Markdown Tasks with Today, Upcoming, and Completed views, checklists, `Today & Tasks` Home/Lock Screen widgets, App Icon Badge, and local Daily Task Reminders
-- Share Extension (`massCode Capture`) and Quick Capture widgets to save code, text, and links straight into your Vault Inbox
+- Offline full-text search and on-device iOS Spotlight Search across `Code` snippets, `Notes`, and tasks, with syntax highlighting and 1-tap fragment copy
+- Markdown Tasks with Today, Upcoming, and Completed views, checklists, interactive `Today & Tasks` Home Screen widgets (with Undo), App Icon Badge, and local Daily Task Reminders
+- Share Extension (`massCode Capture`), Quick Capture widgets, Siri Shortcuts, Action Button, and Control Center controls to save code, text, and links straight into your Vault Inbox
 - Native iPadOS split view layout with hardware keyboard shortcuts
 - Free read and search, with an optional one-time Pro unlock (and an interactive Sample Vault to try everything first)
 

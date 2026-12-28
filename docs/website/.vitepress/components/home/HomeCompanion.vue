@@ -23,9 +23,10 @@ const appStoreUrl = 'https://apps.apple.com/app/id6850101128'
       </h3>
       <p>
         Browse code snippets, Markdown notes, and tasks on iPhone and iPad over
-        iCloud Drive or Files—no account or subscription. Reading, search, and
-        Home &amp; Lock Screen widgets are free; unlock full editing and quick
-        capture with a one-time Pro purchase.
+        iCloud Drive or Files—no account or subscription. Reading, Spotlight
+        search, and Home &amp; Lock Screen widgets are free; unlock full
+        editing, interactive Tasks widgets, Siri Shortcuts, Control Center, and
+        quick capture with a one-time Pro purchase.
       </p>
       <div class="companion-actions">
         <a

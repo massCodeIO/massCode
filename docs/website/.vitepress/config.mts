@@ -26,11 +26,13 @@ function buildSeoHead({
   relativePath,
   pageTitle,
   pageDescription,
+  ogType = 'website',
   isNotFound,
 }: {
   relativePath: string
   pageTitle: string
   pageDescription: string
+  ogType?: 'website' | 'article'
   isNotFound?: boolean
 }): HeadConfig[] {
   if (isNotFound)
@@ -40,7 +42,7 @@ function buildSeoHead({
 
   return [
     ['link', { rel: 'canonical', href: pageUrl }],
-    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:type', content: ogType }],
     ['meta', { property: 'og:site_name', content: siteTitle }],
     ['meta', { property: 'og:title', content: pageTitle }],
     ['meta', { property: 'og:description', content: pageDescription }],
@@ -79,10 +81,14 @@ export default defineConfig({
     const socialTitle = titleTemplate === false || pageTitle === titleTemplate
       ? pageTitle
       : `${pageTitle} | ${titleTemplate === true ? siteTitle : titleTemplate}`
+    const isBlogArticle = pageData.relativePath.startsWith('blog/')
+      && pageData.relativePath !== 'blog/index.md'
+      && !pageData.isNotFound
     const head = buildSeoHead({
       relativePath: pageData.relativePath,
       pageTitle: socialTitle,
       pageDescription: pageData.description || description,
+      ogType: isBlogArticle ? 'article' : 'website',
       isNotFound: pageData.isNotFound,
     })
 
@@ -115,6 +121,62 @@ export default defineConfig({
         'downloadUrl': 'https://apps.apple.com/app/id6850101128',
         'installUrl': 'https://apps.apple.com/app/id6850101128',
         'offers': { '@type': 'Offer', 'price': 0, 'priceCurrency': 'USD' },
+      })])
+    }
+
+    if (pageData.relativePath.startsWith('blog/') && !pageData.isNotFound) {
+      const breadcrumbs = [
+        { name: 'Home', item: `${siteUrl}/` },
+        { name: 'Blog', item: `${siteUrl}/blog/` },
+      ]
+
+      if (isBlogArticle) {
+        breadcrumbs.push({
+          name: pageData.title,
+          item: resolvePageUrl(pageData.relativePath),
+        })
+
+        const publishedDate = pageData.frontmatter.date ? String(pageData.frontmatter.date) : undefined
+        const modifiedDate = pageData.frontmatter.updated ? String(pageData.frontmatter.updated) : publishedDate
+        if (publishedDate)
+          head.push(['meta', { property: 'article:published_time', content: publishedDate }])
+        if (modifiedDate && modifiedDate !== publishedDate)
+          head.push(['meta', { property: 'article:modified_time', content: modifiedDate }])
+
+        head.push(['script', { type: 'application/ld+json' }, JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'BlogPosting',
+          'headline': pageData.title,
+          'description': pageData.description || description,
+          'url': resolvePageUrl(pageData.relativePath),
+          'image': ogImage,
+          ...(publishedDate ? { datePublished: publishedDate } : {}),
+          ...(modifiedDate ? { dateModified: modifiedDate } : {}),
+          'author': {
+            '@type': 'Person',
+            'name': 'Anton Reshetov',
+            'url': 'https://antonreshetov.com/',
+          },
+          'publisher': {
+            '@type': 'Organization',
+            'name': siteTitle,
+            'url': `${siteUrl}/`,
+          },
+          'mainEntityOfPage': {
+            '@type': 'WebPage',
+            '@id': resolvePageUrl(pageData.relativePath),
+          },
+        })])
+      }
+
+      head.push(['script', { type: 'application/ld+json' }, JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        'itemListElement': breadcrumbs.map((breadcrumb, index) => ({
+          '@type': 'ListItem',
+          'position': index + 1,
+          ...breadcrumb,
+        })),
       })])
     }
 
@@ -183,6 +245,7 @@ export default defineConfig({
           text: 'Blog',
           items: [
             { text: 'Overview', link: '/blog/' },
+            { text: 'From Snippet Manager to Workspace', link: '/blog/from-snippet-manager-to-local-first-workspace' },
             { text: 'How to Organize Code Snippets', link: '/blog/how-to-organize-code-snippets' },
           ],
         },

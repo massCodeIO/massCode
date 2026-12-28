@@ -58,6 +58,12 @@ Things 3 is a strong choice when you are all-in on Apple devices and want a dedi
 - Pick **Things 3** if you are an Apple-only user who wants a beautifully designed, opinionated task manager with reminders, recurring tasks, and free cloud sync.
 - Pick **massCode** if you need a cross-platform, free, open-source workspace, and you want your tasks to live as plain markdown next to your snippets, notes, and HTTP requests.
 
+## Related reading
+
+- [From Snippet Manager to a Local-First Developer Workspace](/blog/from-snippet-manager-to-local-first-workspace)
+- [massCode vs Apple Reminders](/compare/apple-reminders)
+- [Markdown-First Task Manager](/compare/markdown-first-tasks)
+
 ## Using both
 
 If you already use Things 3 for personal task management, you can keep it. massCode is not designed to replace a dedicated task manager. Use it where the "task" is really a working note — a piece of code, a research thread, a bug investigation, a meeting follow-up — that you want to track with a status, a priority, and a due date.

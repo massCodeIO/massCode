@@ -1,12 +1,14 @@
 ---
 title: massCode Blog
-description: "Practical articles on organizing code snippets, working local-first, and getting more out of your developer workspace."
+titleTemplate: false
+description: "Real-world workflows, engineering notes, and guides on running a local-first developer workspace across desktop, iOS, and MCP."
 ---
 
 # Blog
 
-Practical writing on snippets, notes, and a local-first developer workflow.
+Real workflows, trade-offs, and notes on running a local-first developer workspace across desktop, iOS, and coding agents.
 
 ## Articles
 
-- [How to organize code snippets (without losing them)](/blog/how-to-organize-code-snippets) — a simple, durable system for saving and finding the code you reuse.
+- [From Snippet Manager to a Local-First Developer Workspace](/blog/from-snippet-manager-to-local-first-workspace): how I moved off Notion, Obsidian, Postman, and Things 3 into one local Markdown Vault across desktop and iOS.
+- [How to Organize Code Snippets](/blog/how-to-organize-code-snippets): a practical system for keeping verified patterns, queries, and configs searchable for both you and your coding agents.

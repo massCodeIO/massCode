@@ -117,6 +117,7 @@ Yes, massCode is free and open source under AGPL v3. Postman offers a free tier 
 - [massCode vs Bruno](/compare/bruno)
 - [massCode vs Yaak](/compare/yaak)
 - [All comparisons](/compare/)
+- [Story: From Snippet Manager to a Local-First Developer Workspace](/blog/from-snippet-manager-to-local-first-workspace)
 
 <script setup lang="ts">
 import { withBase } from 'vitepress'

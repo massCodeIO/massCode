@@ -39,6 +39,8 @@ Search your snippets, runbooks, and technical notes offline with full-text searc
 
 On iPad, massCode uses a native split-view layout with hardware keyboard shortcuts. Pair it with a keyboard to review long Markdown docs, edit notes, and triage Inbox items in a focused workspace.
 
+For a real-world look at how this fits alongside desktop notes, snippets, and MCP, see [From Snippet Manager to a Local-First Developer Workspace](/blog/from-snippet-manager-to-local-first-workspace).
+
 ## Connecting Your Vault
 
 ### iCloud Drive (Recommended on macOS)

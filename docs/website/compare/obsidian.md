@@ -118,6 +118,7 @@ massCode models each task as a whole note with frontmatter `status`, `priority`,
 
 - [massCode vs AFFiNE](/compare/affine)
 - [massCode vs Obsidian Tasks](/compare/obsidian-tasks)
+- [Story: From Snippet Manager to a Local-First Developer Workspace](/blog/from-snippet-manager-to-local-first-workspace)
 - [Local-first storage and file portability](/compare/local-first)
 - [Markdown-first task manager for developers](/compare/markdown-first-tasks)
 - [All comparisons](/compare/)

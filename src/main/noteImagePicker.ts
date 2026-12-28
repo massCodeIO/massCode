@@ -41,19 +41,25 @@ export async function pickNoteImage(
     return { status: 'stale' }
   if (source === 'clipboardImage') {
     try {
-      const image = clipboard.readImage()
-      if (image.isEmpty())
+      const items = await clipboard.read()
+      const imageItem = items.find(item =>
+        item.types.includes('image/png') || item.types.includes('image/jpeg'),
+      )
+      if (!imageItem)
         return { status: 'failed' }
-      const bytes = image.toPNG()
-      if (!bytes.length || bytes.length > 10 * 1024 * 1024)
+      const mimeType = imageItem.types.includes('image/png')
+        ? 'image/png'
+        : 'image/jpeg'
+      const ext = mimeType === 'image/png' ? '.png' : '.jpg'
+      const blob = await imageItem.getType(mimeType)
+      const payload = await blob.arrayBuffer()
+      if (!payload.byteLength || payload.byteLength > 10 * 1024 * 1024)
         return { status: 'failed' }
-      const payload = bytes.buffer.slice(
-        bytes.byteOffset,
-        bytes.byteOffset + bytes.byteLength,
-      ) as ArrayBuffer
-      const url = await writeCapturedNoteImage(vault, payload, '.png')
+      if (vaultIdentity() !== vault)
+        return { status: 'stale' }
+      const url = await writeCapturedNoteImage(vault, payload, ext)
       return vaultIdentity() === vault
-        ? { status: 'saved', url, bytes: bytes.length }
+        ? { status: 'saved', url, bytes: payload.byteLength }
         : { status: 'stale' }
     }
     catch {

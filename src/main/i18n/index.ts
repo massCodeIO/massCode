@@ -17,7 +17,7 @@ i18next.use(Backend).init({
   debug: false,
   ns: ['devtools', 'menu', 'messages', 'preferences', 'special', 'ui'],
   defaultNS: 'ui',
-  initImmediate: false,
+  initAsync: false,
   preload: readdirSync(join(__dirname, './locales')).filter((fileName) => {
     const joinedPath = join(join(__dirname, './locales'), fileName)
     const isDirectory = lstatSync(joinedPath).isDirectory()

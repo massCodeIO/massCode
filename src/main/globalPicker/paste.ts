@@ -14,11 +14,11 @@ const PASTE_COMMAND_TIMEOUT_MS = 2000
 
 export interface PasteDeps {
   detectPlatform?: () => GlobalPickerPlatformInfo
-  readClipboardText?: () => string
-  writeClipboardText?: (text: string) => void
+  readClipboardText?: () => string | Promise<string>
+  writeClipboardText?: (text: string) => void | Promise<void>
   runPasteCommand?: (platform: NodeJS.Platform) => Promise<void>
   delay?: (ms: number) => Promise<void>
-  scheduleRestore?: (fn: () => void, ms: number) => void
+  scheduleRestore?: (fn: () => void | Promise<void>, ms: number) => void
   notifyFallback?: () => void
 }
 
@@ -103,13 +103,13 @@ export async function executeClipboardOrPaste(
   const notifyFallback = deps.notifyFallback ?? defaultNotifyFallback
 
   if (input.mode === 'copy') {
-    writeClipboardText(input.text)
+    await writeClipboardText(input.text)
     return { outcome: 'copied' }
   }
 
   const platformInfo = (deps.detectPlatform ?? detectGlobalPickerPlatform)()
   if (!platformInfo.pasteSupported) {
-    writeClipboardText(input.text)
+    await writeClipboardText(input.text)
     await input.hidePicker()
     notifyFallback()
     return {
@@ -118,8 +118,8 @@ export async function executeClipboardOrPaste(
     }
   }
 
-  const previousText = input.restoreClipboard ? readClipboardText() : null
-  writeClipboardText(input.text)
+  const previousText = input.restoreClipboard ? await readClipboardText() : null
+  await writeClipboardText(input.text)
   await input.hidePicker()
   await delay(PASTE_FOCUS_DELAY_MS)
 
@@ -137,9 +137,14 @@ export async function executeClipboardOrPaste(
   }
 
   if (input.restoreClipboard && previousText !== null) {
-    scheduleRestore(() => {
-      if (readClipboardText() === input.text) {
-        writeClipboardText(previousText)
+    scheduleRestore(async () => {
+      try {
+        if ((await readClipboardText()) === input.text) {
+          await writeClipboardText(previousText)
+        }
+      }
+      catch {
+        // Ignore clipboard restore failures after paste has already succeeded.
       }
     }, RESTORE_CLIPBOARD_DELAY_MS)
   }

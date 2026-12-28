@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "lucide-vue-next": "^0.476.0",
-    "vue": "^3.5.17",
+    "vue": "^3.5.42",
     "vue-gtag": "^3.7.0"
   },
   "devDependencies": {
@@ -21,6 +21,15 @@
     "onlyBuiltDependencies": [
       "@parcel/watcher",
       "esbuild"
-    ]
+    ],
+    "overrides": {
+      "vite@>=5 <7": "^6.4.6",
+      "postcss@^8.0.0": "^8.5.23",
+      "nanoid@^3.0.0": "^3.3.18",
+      "immutable@^5.0.0": "^5.1.8",
+      "source-map-js@^1.0.0": "^1.2.2",
+      "esbuild@<0.26": "^0.25.0",
+      "@vue/server-renderer@^3.0.0": "^3.5.42"
+    }
   }
 }

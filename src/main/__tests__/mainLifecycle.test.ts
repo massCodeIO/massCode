@@ -1,12 +1,17 @@
 import type { Event as ElectronEvent } from 'electron'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { handleMainWindowClose, prepareQuit } from '../index'
+import {
+  handleMainWindowClose,
+  handleProcessSignal,
+  prepareQuit,
+} from '../index'
 
 const context = vi.hoisted(() => {
   const appHandlers = new Map<string, (...args: unknown[]) => void>()
 
   return {
     appHandlers,
+    appExit: vi.fn(),
     appQuit: vi.fn(),
     cleanupDockBadge: vi.fn(),
     flushPendingStateWrites: vi.fn(() => ({
@@ -31,6 +36,7 @@ vi.mock('electron', () => ({
     on: vi.fn((event: string, handler: (...args: unknown[]) => void) => {
       context.appHandlers.set(event, handler)
     }),
+    exit: context.appExit,
     quit: context.appQuit,
     requestSingleInstanceLock: () => true,
     setAsDefaultProtocolClient: vi.fn(),
@@ -219,5 +225,41 @@ describe('main process safe quit lifecycle', () => {
     expect(quitEvent.preventDefault).toHaveBeenCalledTimes(1)
     expect(window.destroy).not.toHaveBeenCalled()
     expect(window.hide).not.toHaveBeenCalled()
+  })
+
+  it('exits immediately on process signal after flushing state and cleaning up', () => {
+    const window = {
+      destroy: vi.fn(),
+      isDestroyed: () => false,
+    }
+
+    handleProcessSignal(window as never)
+
+    expect(context.setQuitting).toHaveBeenCalledWith(true)
+    expect(context.flushPendingStateWrites).toHaveBeenCalledTimes(1)
+    expect(context.stopMarkdownWatcher).toHaveBeenCalledTimes(1)
+    expect(context.stopThemeWatcher).toHaveBeenCalledTimes(1)
+    expect(context.stopTasksCleanupScheduler).toHaveBeenCalledTimes(1)
+    expect(context.cleanupDockBadge).toHaveBeenCalledTimes(1)
+    expect(context.stopBuiltinModel).toHaveBeenCalledTimes(1)
+    expect(window.destroy).toHaveBeenCalledTimes(1)
+    expect(context.appExit).toHaveBeenCalledWith(0)
+    expect(context.appQuit).not.toHaveBeenCalled()
+  })
+
+  it('still destroys the window and exits on process signal if watcher cleanup throws', () => {
+    const window = {
+      destroy: vi.fn(),
+      isDestroyed: () => false,
+    }
+    context.stopMarkdownWatcher.mockImplementationOnce(() => {
+      throw new Error('Pending state writes remain')
+    })
+
+    handleProcessSignal(window as never)
+
+    expect(window.destroy).toHaveBeenCalledTimes(1)
+    expect(context.appExit).toHaveBeenCalledWith(0)
+    expect(context.appQuit).not.toHaveBeenCalled()
   })
 })

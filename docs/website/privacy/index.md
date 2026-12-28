@@ -9,7 +9,7 @@ editLink: false
 
 # Privacy Policy — massCode for iOS & iPadOS
 
-**Effective date:** December 24, 2026
+**Effective date:** December 28, 2026
 
 massCode for iOS & iPadOS ("massCode") is a local-first companion app for your massCode Markdown Vault. **We do not collect your personal data.**
 
@@ -33,7 +33,11 @@ Security-scoped folder bookmarks and local widget preview caches are stored on-d
 
 ## Share Extension & Widgets
 
-Items captured via the Share Extension are saved directly into your Vault. Recent item previews for Home Screen and Lock Screen widgets stay inside the local App Group container on your device.
+Items captured via the Share Extension are saved directly into your Vault. Recent item previews for Home Screen and Lock Screen widgets stay inside the local App Group container on your device. When you check off a task from the interactive Today & Tasks Home Screen widget, the widget updates that task file's completion status directly in your local or iCloud Drive Vault.
+
+## Spotlight Search
+
+When enabled (default on for a connected Vault), massCode indexes your snippets, notes, and tasks locally on your device using Apple's CoreSpotlight so you can find them from iOS Search. Items in Trash and the Sample Vault are excluded. The index is never sent to any massCode or third-party server, and turning off **Settings -> General -> Spotlight Search** or disconnecting your Vault immediately clears it.
 
 ## Notifications & Background Refresh
 

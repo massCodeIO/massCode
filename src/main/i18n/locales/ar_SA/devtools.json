@@ -154,6 +154,98 @@
     "colorConverter": {
       "label": "محوّل الألوان",
       "description": "تحويل اللون بين صيغ مختلفة"
+    },
+    "cronParser": {
+      "label": "محلّل تعبيرات Cron",
+      "description": "شرح تعبيرات Cron بلغة مبسطة ومعاينة مرات التشغيل القادمة",
+      "expression": "تعبير Cron",
+      "expressionPlaceholder": "*/15 * * * *",
+      "presets": "تعبيرات جاهزة",
+      "timezone": "المنطقة الزمنية",
+      "timezoneLocal": "محلية",
+      "timezoneUtc": "UTC",
+      "runCount": "عدد مرات التشغيل القادمة",
+      "summary": "ملخص مبسّط",
+      "breakdown": "تفصيل الحقول",
+      "nextRuns": "مرات التشغيل القادمة",
+      "noUpcomingRuns": "لم يُعثر على مرات تشغيل مطابقة خلال السنوات الخمس القادمة",
+      "copyAll": "نسخ الكل",
+      "fields": {
+        "minute": "الدقيقة",
+        "hour": "الساعة",
+        "dayOfMonth": "يوم الشهر",
+        "month": "الشهر",
+        "dayOfWeek": "يوم الأسبوع"
+      },
+      "presetItems": {
+        "everyMinute": "كل دقيقة",
+        "every15Minutes": "كل 15 دقيقةً",
+        "hourly": "كل ساعة",
+        "dailyMidnight": "يوميًا 00:00",
+        "weekdays9am": "أيام العمل 09:00",
+        "weeklyMonday": "كل يوم اثنين 09:00",
+        "monthlyFirst": "أول كل شهر"
+      },
+      "errors": {
+        "invalidFieldCount": "يجب أن يتكون تعبير Cron من 5 حقول مفصولة بمسافات (الدقيقة الساعة اليوم الشهر يوم الأسبوع)",
+        "invalidField": "صياغة غير صالحة في الحقل \"{{field}}\"",
+        "invalidStep": "قيمة الخطوة غير صالحة في الحقل \"{{field}}\"",
+        "invalidRange": "نطاق غير صالح في الحقل \"{{field}}\"",
+        "outOfBounds": "القيمة خارج النطاق في الحقل \"{{field}}\""
+      }
+    },
+    "timestampConverter": {
+      "label": "محوّل الطوابع الزمنية",
+      "description": "تحويل الطوابع الزمنية بنظام Unix ونصوص ISO والتواريخ بين التوقيت المحلي و UTC والوقت النسبي",
+      "input": "الطابع الزمني أو التاريخ",
+      "placeholder": "1700000000 أو 2026-12-17T07:30:00Z",
+      "now": "الآن",
+      "unit": "وحدة المُدخل",
+      "units": {
+        "auto": "تلقائي",
+        "seconds": "ثوانٍ",
+        "milliseconds": "ملّي ثانية"
+      },
+      "detected": "النوع المكتشف",
+      "detectedTypes": {
+        "seconds": "ثوانٍ بنظام Unix",
+        "milliseconds": "ملّي ثانية بنظام Unix",
+        "date": "نص تاريخ"
+      },
+      "fields": {
+        "unixSeconds": "Unix (بالثواني)",
+        "unixMilliseconds": "Unix (ملّي ثانية)",
+        "isoUtc": "ISO 8601",
+        "local": "محلي",
+        "utc": "UTC",
+        "relative": "نسبي"
+      },
+      "errors": {
+        "invalidTimestamp": "أدخل طابعًا زمنيًا بنظام Unix أو نص تاريخ صالحًا"
+      }
+    },
+    "jsonFormatter": {
+      "label": "منسّق JSON",
+      "description": "تنسيق بيانات JSON أو تصغيرها أو ترتيب مفاتيحها أو تهريبها أو إلغاء تهريبها",
+      "modes": {
+        "pretty": "تنسيق",
+        "minify": "تصغير",
+        "escape": "تهريب",
+        "unescape": "إلغاء التهريب"
+      },
+      "indent": "المسافة البادئة",
+      "indents": {
+        "spaces2": "مسافتان",
+        "spaces4": "4 مسافات",
+        "tab": "علامة جدولة"
+      },
+      "sortKeys": "ترتيب المفاتيح",
+      "placeholder": "الصق JSON أو سلسلة JSON مهرّبة",
+      "empty": "سيظهر الناتج المنسّق هنا",
+      "errors": {
+        "invalidJson": "JSON غير صالح",
+        "invalidEscapedString": "سلسلة JSON المهرّبة غير صالحة"
+      }
     }
   },
   "crypto": {
@@ -173,6 +265,42 @@
     "uuid": {
       "label": "مولّد UUID",
       "description": "توليد معرّف فريد عالمي (UUID)"
+    },
+    "jwtDecoder": {
+      "label": "فك ترميز JWT",
+      "description": "فك ترميز ترويسة JWT والحمولة والتوقيع ومطالبات الطوابع الزمنية محليًا",
+      "sample": "إدراج مثال",
+      "placeholder": "الصق رمز JWT (eyJ...)",
+      "header": "الترويسة",
+      "payload": "الحمولة",
+      "signature": "التوقيع",
+      "claims": "المطالبات",
+      "algorithm": "الخوارزمية",
+      "type": "النوع",
+      "status": {
+        "valid": "صالح (لم تنتهِ صلاحيته)",
+        "expired": "منتهي الصلاحية",
+        "notYetValid": "لم يصبح صالحًا بعد",
+        "noExpiry": "لا توجد مطالبة انتهاء صلاحية"
+      },
+      "timestamps": {
+        "title": "الطوابع الزمنية",
+        "claim": "المطالبة",
+        "local": "محلي",
+        "utc": "UTC",
+        "relative": "نسبي",
+        "iat": "تاريخ الإصدار (iat)",
+        "exp": "تاريخ انتهاء الصلاحية (exp)",
+        "nbf": "غير صالح قبل (nbf)"
+      },
+      "noVerificationNote": "تم فك الترميز محليًا في الذاكرة. يُعرض التوقيع كما هو دون التحقق منه تشفيريًا.",
+      "empty": "الصق رمز JWT أعلاه لفحص ترويسته وحمولته وطوابعه الزمنية",
+      "errors": {
+        "invalidFormat": "يجب أن يتكون JWT من 3 أجزاء مفصولة بنقاط (header.payload.signature)",
+        "invalidBase64": "ترميز Base64URL غير صالح في أحد أجزاء JWT",
+        "invalidHeaderJson": "ترويسة JWT ليست كائن JSON صالحًا",
+        "invalidPayloadJson": "حمولة JWT ليست كائن JSON صالحًا"
+      }
     }
   },
   "web": {
@@ -192,6 +320,50 @@
     "slugify": {
       "label": "Slugify",
       "description": "تحويل النص إلى slug مناسب لـ URL"
+    },
+    "regexTester": {
+      "label": "اختبار RegEx",
+      "description": "اختبار التعبيرات النمطية مع تمييز فوري للمطابقات وعرض مجموعات الالتقاط",
+      "pattern": "النمط",
+      "patternPlaceholder": "أدخل تعبيرًا نمطيًا",
+      "flags": "الرايات",
+      "presets": "أنماط جاهزة",
+      "testString": "نص الاختبار",
+      "testStringPlaceholder": "أدخل نصًا لاختبار النمط عليه",
+      "highlightedMatches": "المطابقات المميّزة",
+      "matches": "المطابقات",
+      "matchCount": "عدد المطابقات: {{count}}",
+      "noMatches": "لا توجد مطابقات",
+      "truncated": "عرض أول {{max}} من المطابقات",
+      "groups": "المجموعات",
+      "namedGroups": "المجموعات المسمّاة",
+      "position": "الموضع: من {{start}} إلى {{end}}",
+      "copyMatches": "نسخ المطابقات",
+      "presetItems": {
+        "email": "البريد الإلكتروني",
+        "url": "URL",
+        "ipv4": "IPv4",
+        "uuid": "UUID",
+        "date": "تاريخ ISO",
+        "hexColor": "لون Hex"
+      },
+      "flagDescriptions": {
+        "g": "شامل: إيجاد كل المطابقات",
+        "i": "تجاهل حالة الأحرف",
+        "m": "متعدد الأسطر: يطابق الرمزان ^ و $ بداية كل سطر ونهايته",
+        "s": "DotAll: النقطة (.) تطابق فواصل الأسطر",
+        "u": "وضع Unicode"
+      }
+    },
+    "htmlEntities": {
+      "label": "كيانات HTML",
+      "description": "ترميز كيانات أحرف HTML أو فك ترميزها",
+      "modes": {
+        "encode": "ترميز",
+        "decode": "فك الترميز"
+      },
+      "encodeNonAscii": "ترميز الأحرف من خارج ASCII",
+      "placeholder": "أدخل HTML أو نصًا مرمّزًا بالكيانات"
     }
   },
   "compare": {
@@ -211,6 +383,34 @@
         "invalidJson": "JSON غير صالح",
         "diffFailed": "تعذّر حساب الفروق"
       }
+    },
+    "textDiff": {
+      "label": "مقارنة النصوص",
+      "description": "مقارنة نصين عاديين جنبًا إلى جنب أو في عرض مدمج",
+      "original": "الأصلي",
+      "modified": "المعدّل",
+      "originalPlaceholder": "الصق النص الأصلي",
+      "modifiedPlaceholder": "الصق النص المعدّل",
+      "modes": {
+        "sideBySide": "جنبًا إلى جنب",
+        "inline": "مدمج"
+      },
+      "options": {
+        "ignoreWhitespace": "تجاهل الفراغات",
+        "ignoreCase": "تجاهل حالة الأحرف",
+        "collapseUnchanged": "طي الأسطر غير المتغيرة"
+      },
+      "swap": "تبديل",
+      "clear": "مسح",
+      "stats": {
+        "added": "المضاف: +{{count}}",
+        "removed": "المحذوف: -{{count}}"
+      },
+      "identical": "النصان متطابقان",
+      "empty": "الصق نصًا في أحد الحقلين لعرض الفروق",
+      "lineEndingsChanged": "نهايات الأسطر مختلفة ({{before}} ← {{after}})",
+      "unchangedLines": "عدد الأسطر غير المتغيرة: $",
+      "expand": "توسيع"
     }
   },
   "form": {

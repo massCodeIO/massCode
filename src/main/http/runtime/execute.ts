@@ -13,6 +13,7 @@ import type {
   HttpMethod,
 } from '../../types/http'
 import type { ResolvedHttpCollection } from '../collection'
+import type { RuntimeHttpTransport } from './transportCore'
 import { Buffer } from 'node:buffer'
 import { randomUUID } from 'node:crypto'
 import { basename } from 'node:path'
@@ -78,6 +79,10 @@ import {
   isHttpSessionCurrent,
 } from './session'
 import { getHttpDispatcher, requestWithRedirects } from './transport'
+import {
+  BLOCKED_METADATA_HOST_ERROR,
+  isBlockedMetadataUrl,
+} from './transportCore'
 import { variableScopeLimit } from './variables'
 
 export {
@@ -584,6 +589,10 @@ export async function executeHttpRequest(
     requestRuntime.transport,
     scripted || interpolated.bodyType === 'graphql',
   )
+  const runtimeTransport: RuntimeHttpTransport = {
+    ...transport,
+    blockMetadataHosts: payload.blockMetadataHosts === true,
+  }
   const { timeoutMs } = transport
   const controller = new AbortController()
   const abort = () => controller.abort()
@@ -798,7 +807,7 @@ export async function executeHttpRequest(
         sessionGeneration: session.generation,
         isRun: Boolean(run),
         variables,
-        transport,
+        transport: runtimeTransport,
         signal: controller.signal,
         secretsToMask: [
           ...secretValues,
@@ -852,6 +861,8 @@ export async function executeHttpRequest(
       interpolated.query,
       transport.encodeUrl,
     )
+    if (runtimeTransport.blockMetadataHosts && isBlockedMetadataUrl(finalUrl))
+      throw new Error(BLOCKED_METADATA_HOST_ERROR)
     if (interpolated.auth.type === 'awssigv4') {
       secretValues.push(...collectAwsSigV4Secrets(interpolated.auth.awsSigV4))
       headersObj = signAwsSigV4({
@@ -903,9 +914,9 @@ export async function executeHttpRequest(
                 maxRedirections: transport.followRedirects
                   ? transport.maxRedirects
                   : 0,
-                dispatcher: getHttpDispatcher(transport),
+                dispatcher: getHttpDispatcher(runtimeTransport),
               },
-              transport,
+              runtimeTransport,
             ),
         ),
     )
@@ -1155,6 +1166,7 @@ export async function executeHttpRequest(
         ? `Timeout after ${timeoutMs}ms`
         : message === 'HTTP_SCRIPT_FAILED'
           || message === 'HTTP_BODY_FILE_UNAVAILABLE'
+          || message === BLOCKED_METADATA_HOST_ERROR
           || message.startsWith('HTTP_OAUTH2_')
           || message.startsWith('HTTP_AWS_SIGV4_')
           ? message

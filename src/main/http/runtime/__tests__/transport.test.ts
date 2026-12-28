@@ -11,7 +11,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { HttpCookieJar } from '../../cookies/jar'
 import { httpConsole } from '../../devtools/console'
 import { captureExecutionTrace, executeHttpRequest } from '../execute'
-import { resetHttpSession } from '../session'
+import { commitHttpSession, getHttpSession, resetHttpSession } from '../session'
 
 const state = vi.hoisted(() => ({ jar: null as any }))
 vi.mock('../../cookies/store', () => ({ getHttpCookieJar: () => state.jar }))
@@ -837,4 +837,62 @@ it('strips AWS SigV4 security/date/content-sha256 headers on cross-origin redire
   expect(hop2Headers?.['x-amz-security-token']).toBeUndefined()
   expect(hop2Headers?.['x-amz-date']).toBeUndefined()
   expect(hop2Headers?.['x-amz-content-sha256']).toBeUndefined()
+})
+
+it('blocks post-interpolation metadata URLs and preserves BLOCKED_HOST even with session secrets', async () => {
+  const session = getHttpSession('/transport-test', null)
+  commitHttpSession(
+    session.generation,
+    new Map([
+      ['metaHost', '169.254.169.254'],
+      ['secretMaskToken', 'HOST'],
+    ]),
+  )
+  const input = payload('http://{{metaHost}}/latest/meta-data/')
+  input.request.method = 'GET'
+  input.request.bodyType = 'none'
+  input.request.body = null
+  input.blockMetadataHosts = true
+  const result = await executeHttpRequest(input)
+  expect(result.status).toBeNull()
+  expect(result.error).toBe('BLOCKED_HOST')
+})
+
+it('blocks 302 redirects to metadata endpoints inside executeHttpRequest when blockMetadataHosts is enabled', async () => {
+  const origin = await server((_req, res) => {
+    res.writeHead(302, { location: 'http://169.254.169.254/latest/meta-data/' })
+    res.end()
+  })
+  const input = payload(`${origin}/start`)
+  input.request.method = 'GET'
+  input.request.bodyType = 'none'
+  input.request.body = null
+  input.blockMetadataHosts = true
+  const result = await executeHttpRequest(input)
+  expect(result.status).toBeNull()
+  expect(result.error).toBe('BLOCKED_HOST')
+})
+
+it('blocks OAuth2 token requests to metadata endpoints and preserves BLOCKED_HOST against secret masking', async () => {
+  const origin = await server((_req, res) => {
+    res.writeHead(200)
+    res.end('ok')
+  })
+  const input = payload(`${origin}/api`)
+  input.request.method = 'GET'
+  input.request.bodyType = 'none'
+  input.request.body = null
+  input.request.auth = {
+    type: 'oauth2',
+    oauth2: {
+      grantType: 'client_credentials',
+      tokenUrl: 'http://169.254.169.254/latest/meta-data/',
+      clientId: 'client',
+      clientSecret: 'HOST',
+    },
+  }
+  input.blockMetadataHosts = true
+  const result = await executeHttpRequest(input)
+  expect(result.status).toBeNull()
+  expect(result.error).toBe('BLOCKED_HOST')
 })

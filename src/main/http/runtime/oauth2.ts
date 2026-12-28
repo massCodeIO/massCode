@@ -6,6 +6,7 @@ import type {
   HttpOAuth2TokenResult,
   HttpOAuth2TokenStatus,
 } from '../../types/http'
+import type { RuntimeHttpTransport } from './transportCore'
 import { Buffer } from 'node:buffer'
 import { createHash, randomBytes } from 'node:crypto'
 import { createServer } from 'node:http'
@@ -29,6 +30,7 @@ import {
   readHttpSession,
 } from './session'
 import { getHttpDispatcher, requestWithRedirects } from './transport'
+import { BLOCKED_METADATA_HOST_ERROR } from './transportCore'
 
 const TOKEN_EXPIRY_BUFFER_MS = 30_000
 const PKCE_CALLBACK_TIMEOUT_MS = 5 * 60_000
@@ -501,7 +503,7 @@ async function readTokenBody(body: NodeJS.ReadableStream): Promise<string> {
 async function postTokenEndpoint(options: {
   config: HttpOAuth2Config
   params: URLSearchParams
-  transport: HttpTransport
+  transport: RuntimeHttpTransport
   signal: AbortSignal
   secretsToMask: string[]
 }): Promise<TokenResponseData> {
@@ -540,7 +542,7 @@ async function postTokenEndpoint(options: {
       params.set('client_secret', clientSecret)
   }
 
-  const tokenTransport: HttpTransport = {
+  const tokenTransport: RuntimeHttpTransport = {
     ...options.transport,
     followRedirects: false,
     maxRedirects: 0,
@@ -635,6 +637,9 @@ async function postTokenEndpoint(options: {
   }
   catch (error) {
     if (error instanceof Error) {
+      if (error.message === BLOCKED_METADATA_HOST_ERROR) {
+        throw error
+      }
       if (error.name === 'AbortError' && error.message !== 'HTTP_OAUTH2_CANCELLED') {
         throw new Error('HTTP_OAUTH2_TIMEOUT')
       }
@@ -789,7 +794,7 @@ export function clearOAuth2Token(
 
 async function fetchClientCredentials(options: {
   config: HttpOAuth2Config
-  transport: HttpTransport
+  transport: RuntimeHttpTransport
   signal: AbortSignal
   secretsToMask: string[]
 }): Promise<TokenResponseData> {
@@ -810,7 +815,7 @@ async function fetchClientCredentials(options: {
 async function refreshWithToken(options: {
   config: HttpOAuth2Config
   refreshToken: string
-  transport: HttpTransport
+  transport: RuntimeHttpTransport
   signal: AbortSignal
   secretsToMask: string[]
 }): Promise<TokenResponseData> {
@@ -1072,7 +1077,7 @@ export async function resolveOAuth2TokenForExecution(options: {
   sessionGeneration: number
   isRun: boolean
   variables: Record<string, string>
-  transport: HttpTransport
+  transport: RuntimeHttpTransport
   signal: AbortSignal
   secretsToMask: string[]
   onToken?: (tokenVariable: string, token: string) => void
